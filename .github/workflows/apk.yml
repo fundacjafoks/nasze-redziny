@@ -12,20 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
-      - uses: actions/setup-java@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
-      - name: Aktualizuj index.html na GitHub Pages
-        run: |
-          if ! grep -q 'rel="icon"' index.html; then
-            sed -i 's#<meta name="theme-color" content="#1d4d3b">#<meta name="theme-color" content="#1d4d3b">\n<link rel="icon" type="image/jpeg" href="icon.jpg">\n<link rel="apple-touch-icon" href="icon.jpg">#' index.html
-          fi
-          sed -i 's/\.logo{background:#fff/\.logo{background:#F4EFE6/g' index.html
-          sed -i 's#<img[^>]*Logo Fundacji FOKS[^>]*>#<img src="splash.jpg" alt="Nasze Rędziny">#g' index.html
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@://github.com"
-          git add index.html
-          git diff --staged --quiet || (git commit -m "Podmiana logo na Nasze Rędziny" && git push)
       - name: Projekt aplikacji
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
