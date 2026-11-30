@@ -29,6 +29,7 @@ jobs:
           mkdir www
           cp ../index.html www/index.html
           sed -i 's#fetch("news.json?"#fetch("https://fundacjafoks.github.io/nasze-redziny/news.json?"#' www/index.html
+          sed -i 's#fetch("schedule.json?"#fetch("https://fundacjafoks.github.io/nasze-redziny/schedule.json?"#' www/index.html
           npm install
           npx cap add android
           npx cap sync android
