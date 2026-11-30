@@ -20,11 +20,12 @@ jobs:
           def get(u):
               return urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30).read()
           def clean(t):
-              t = re.sub(r"<[^>]+>", " ", t or "")
+              t = re.sub(r"<style[^>]*>.*?</style>", " ", t or "", flags=re.S | re.I)
+              t = re.sub(r"<[^>]+>", " ", t)
               return re.sub(r"\s+", " ", html.unescape(t)).strip()
           items = []
           try:
-              api = "https://redziny.pl/wp-json/wp/v2/posts?per_page=15&_fields=id,date,link,title,excerpt"
+              api = "https://redziny.pl"
               for p in json.loads(get(api)):
                   items.append({"title": clean(p["title"]["rendered"]), "link": p["link"],
                                 "date": p["date"], "excerpt": clean(p["excerpt"]["rendered"])[:200]})
@@ -32,7 +33,7 @@ jobs:
               print("api:", e)
           if not items:
               try:
-                  for it in ET.fromstring(get("https://redziny.pl/feed/")).iter("item"):
+                  for it in ET.fromstring(get("https://redziny.pl")).iter("item"):
                       items.append({"title": clean(it.findtext("title")), "link": (it.findtext("link") or "").strip(),
                                     "date": parsedate_to_datetime(it.findtext("pubDate")).isoformat(),
                                     "excerpt": clean(it.findtext("description"))[:200]})
@@ -45,6 +46,7 @@ jobs:
       - name: Zapisz zmiany
         run: |
           git config user.name "news-bot"
-          git config user.email "news-bot@users.noreply.github.com"
+          git config user.email "news-bot@://github.com"
           git add news.json
           git diff --staged --quiet || (git commit -m "Aktualizacja aktualności" && git push)
+          
