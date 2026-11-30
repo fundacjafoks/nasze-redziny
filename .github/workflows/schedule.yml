@@ -15,53 +15,112 @@ jobs:
           FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
         run: |
           python3 - <<'EOF'
-          import os, re, json, datetime, urllib.request
-          KEY = os.environ["FIRECRAWL_API_KEY"]
-          PAGE = "https://redziny.pl/dla-mieszkancow/odpady/"
+          import os, re, json, time, datetime, urllib.request, urllib.error
+
           MON = {"styczeń":1,"luty":2,"marzec":3,"kwiecień":4,"maj":5,"czerwiec":6,"lipiec":7,
                  "sierpień":8,"wrzesień":9,"październik":10,"listopad":11,"grudzień":12}
-          KEYS = ["z","w","s","b","p"]
-          def scrape(url, fmts):
-              req = urllib.request.Request(
-                  "https://api.firecrawl.dev/v1/scrape",
-                  data=json.dumps({"url": url, "formats": fmts}).encode(),
-                  headers={"Authorization": "Bearer " + KEY, "Content-Type": "application/json"})
-              return json.load(urllib.request.urlopen(req, timeout=180))["data"]
-          links = scrape(PAGE, ["links"]).get("links", [])
-          pdfs = sorted({l for l in links if l.lower().split("?")[0].endswith(".pdf")})
-          print("PDF-ów na stronie:", len(pdfs))
-          groups = []
-          for url in pdfs:
-              try:
-                  md = scrape(url, ["markdown"]).get("markdown", "")
-              except Exception as e:
-                  print("pominięto", url, e)
-                  continue
+          KEYS = ["z", "w", "s", "b", "p"]
+          PAGE = "https://redziny.pl/dla-mieszkancow/odpady/"
+
+          def clean(t):
+              t = re.sub(r"<[^>]+>", "", t or "")
+              t = t.replace("*", "").replace("#", "")
+              return re.sub(r"\s+", " ", t).strip()
+
+          def parse_pdf(md, url):
               yr = re.search(r"ROK\s*(\d{4})", md)
-              year = int(yr.group(1)) if yr else datetime.date.today().year
+              if not yr:
+                  return None
+              year = int(yr.group(1))
               rows = []
-              for line in md.splitlines():
-                  cells = [c.strip() for c in line.strip().strip("|").split("|")]
+              for ln in md.splitlines():
+                  cells = [clean(c) for c in ln.strip().strip("|").split("|")]
                   if len(cells) == 6 and cells[0].lower() in MON:
                       rows.append(cells)
               if not rows:
-                  continue
-              dot = re.search(r"Dotyczy:\s*(.+)", md)
-              streets = re.sub(r"\s+", " ", dot.group(1)).strip() if dot else url.rsplit("/", 1)[-1]
-              dates = {k: [] for k in KEYS}
+                  return None
+              lines = md.splitlines()
+              streets = None
+              for i, ln in enumerate(lines):
+                  m = re.search(r"Dotyczy:\s*(.*)", clean(ln))
+                  if m:
+                      parts = [m.group(1)]
+                      j = i + 1
+                      while j < len(lines) and lines[j].strip() and not lines[j].lstrip().startswith(("#", "|")):
+                          parts.append(clean(lines[j]))
+                          j += 1
+                      streets = " ".join(p for p in parts if p).strip()
+                      break
+              if not streets:
+                  streets = url.rsplit("/", 1)[-1].replace(".pdf", "").replace("-", " ")
+              dates = {k: set() for k in KEYS}
               for c in rows:
                   m = MON[c[0].lower()]
                   for k, cell in zip(KEYS, c[1:]):
                       for n in re.findall(r"\d+", cell):
-                          dates[k].append("%d-%02d-%02d" % (year, m, int(n)))
-              name = streets if len(streets) <= 48 else streets[:47].rstrip(", ") + "…"
-              groups.append({"name": name, "streets": streets, "pdf": url, "dates": dates})
-          if len(groups) < 5:
-              print("Za mało grup (%d), zostawiam poprzedni plik" % len(groups))
-              raise SystemExit(0)
-          out = {"updated": datetime.date.today().isoformat(), "groups": groups}
-          json.dump(out, open("schedule.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-          print("Zapisano grup:", len(groups))
+                          dates[k].add("%d-%02d-%02d" % (year, m, int(n)))
+              name = streets if len(streets) <= 48 else streets[:47].rstrip(", ;") + "…"
+              return {"name": name, "streets": streets, "pdf": url,
+                      "dates": {k: sorted(v) for k, v in dates.items()}}
+
+          def scrape(url, fmts):
+              key = os.environ["FIRECRAWL_API_KEY"]
+              for attempt in range(4):
+                  try:
+                      req = urllib.request.Request(
+                          "https://api.firecrawl.dev/v1/scrape",
+                          data=json.dumps({"url": url, "formats": fmts}).encode(),
+                          headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+                      return json.load(urllib.request.urlopen(req, timeout=180))["data"]
+                  except urllib.error.HTTPError as e:
+                      print("HTTP", e.code, url)
+                      if e.code not in (429, 500, 502, 503, 504):
+                          raise
+                  except Exception as e:
+                      print("błąd:", e)
+                  time.sleep(5 * (attempt + 1))
+              raise RuntimeError("scrape nieudany: " + url)
+
+          def main():
+              links = scrape(PAGE, ["links"]).get("links", [])
+              pdfs = [l for l in links if re.search(r"/uploads/\d{4}/\d{2}/[^/]+\.pdf$", l)]
+              by = {}
+              for l in pdfs:
+                  by.setdefault(re.search(r"/uploads/(\d{4}/\d{2})/", l).group(1), []).append(l)
+              cands = sorted([f for f, v in by.items() if len(v) >= 10])
+              print("foldery z harmonogramami:", cands)
+              if not cands:
+                  print("Nie znaleziono harmonogramów, zostawiam poprzedni plik")
+                  return
+              latest = cands[-1]
+              try:
+                  old = json.load(open("schedule.json", encoding="utf-8"))
+              except Exception:
+                  old = {}
+              if old.get("folder") == latest and len(old.get("groups", [])) >= 10:
+                  print("Folder", latest, "bez zmian, pomijam")
+                  return
+              groups = []
+              for url in by[latest]:
+                  try:
+                      md = scrape(url, ["markdown"]).get("markdown", "")
+                  except Exception as e:
+                      print("pominięto", url, e)
+                      continue
+                  g = parse_pdf(md, url)
+                  if g:
+                      groups.append(g)
+                  time.sleep(1)
+              print("Grup z tabelą:", len(groups), "z", len(by[latest]))
+              if len(groups) < 10:
+                  print("Za mało grup, zostawiam poprzedni plik")
+                  return
+              out = {"updated": datetime.date.today().isoformat(), "folder": latest, "groups": groups}
+              json.dump(out, open("schedule.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              print("Zapisano grup:", len(groups))
+
+          if __name__ == "__main__":
+              main()
           EOF
       - name: Zapisz zmiany
         run: |
