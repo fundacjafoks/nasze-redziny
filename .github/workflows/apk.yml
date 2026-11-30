@@ -15,6 +15,17 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
+      - name: Aktualizuj index.html na GitHub Pages
+        run: |
+          if ! grep -q 'rel="icon"' index.html; then
+            sed -i 's#<meta name="theme-color" content="#1d4d3b">#<meta name="theme-color" content="#1d4d3b">\n<link rel="icon" type="image/jpeg" href="icon.jpg">\n<link rel="apple-touch-icon" href="icon.jpg">#' index.html
+          fi
+          sed -i 's/\.logo{background:#fff/\.logo{background:#F4EFE6/g' index.html
+          sed -i 's#<img[^>]*Logo Fundacji FOKS[^>]*>#<img src="splash.jpg" alt="Nasze Rędziny">#g' index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@://github.com"
+          git add index.html
+          git diff --staged --quiet || (git commit -m "Podmiana logo na Nasze Rędziny" && git push)
       - name: Projekt aplikacji
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
@@ -30,16 +41,14 @@ jobs:
           EOF
           mkdir www assets
           cp ../index.html www/index.html
-          cp ../splash.jpg www/logo.jpg
+          cp ../splash.jpg www/splash.jpg
           convert ../icon.jpg -resize 1024x1024 -gravity center -background "#F4EFE6" -extent 1024x1024 PNG32:assets/icon-only.png
           convert ../icon.jpg -resize 720x720 -gravity center -background "#F4EFE6" -extent 1024x1024 PNG32:assets/icon-foreground.png
           convert -size 1024x1024 xc:"#F4EFE6" PNG32:assets/icon-background.png
           convert ../splash.jpg -resize 1400x1400 -gravity center -background "#F4EFE6" -extent 2732x2732 PNG32:assets/splash.png
-          sed -i 's/\.logo{background:#fff/\.logo{background:#F4EFE6/g' www/index.html
-          sed -i 's#<div class="logo"><img[^>]*>#<div class="logo"><img src="logo.jpg" alt="Nasze Rędziny">#g' www/index.html
           BASE="https://github.io"
-          sed -i "s#news\.json#$BASE/news.json#g" www/index.html
-          sed -i "s#schedule\.json#$BASE/schedule.json#g" www/index.html
+          sed -i "s#fetch(\"news\.json?#fetch(\"$BASE/news.json?#g" www/index.html
+          sed -i "s#fetch(\"schedule\.json?#fetch(\"$BASE/schedule.json?#g" www/index.html
           npm install
           npx cap add android
           npx capacitor-assets generate --android
