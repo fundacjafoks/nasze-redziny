@@ -26,7 +26,7 @@ jobs:
           EOF
           cat > capacitor.config.json <<'EOF'
           {"appId":"pl.fundacjafoks.nasze.redziny","appName":"Nasze Rędziny","webDir":"www",
-           "plugins":{"CapacitorHttp":{"enabled":true}}}
+           "server":{"androidScheme":"https"}}
           EOF
           mkdir www assets
           cp ../index.html www/index.html
@@ -37,8 +37,8 @@ jobs:
           convert ../splash.jpg -resize 1400x1400 -gravity center -background "#F4EFE6" -extent 2732x2732 PNG32:assets/splash.png
           sed -i 's/\.logo{background:#fff/\.logo{background:#F4EFE6/g' www/index.html
           sed -i 's#<div class="logo"><img[^>]*>#<div class="logo"><img src="logo.jpg" alt="Nasze Rędziny">#g' www/index.html
-          sed -i 's#fetch("news.json?"#fetch("https://github.io?"#' www/index.html
-          sed -i 's#fetch("schedule.json?"#fetch("https://github.io?"#' www/index.html
+          sed -i 's#news\.json#https://github.io' www/index.html
+          sed -i 's#schedule\.json#https://github.io' www/index.html
           npm install
           npx cap add android
           npx capacitor-assets generate --android
@@ -52,3 +52,4 @@ jobs:
           gh release delete apk-latest -y --cleanup-tag || true
           gh release create apk-latest apk/android/app/build/outputs/apk/debug/app-debug.apk \
             --title "Nasze Rędziny (APK)" --notes "Wersja testowa"
+            
