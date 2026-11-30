@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [index.html]
+    paths: [index.html, icon.png, splash.png]
 permissions:
   contents: write
 jobs:
@@ -20,18 +20,23 @@ jobs:
           mkdir apk && cd apk
           cat > package.json <<'EOF'
           {"name":"nasze-redziny","version":"1.0.0","private":true,
-           "dependencies":{"@capacitor/android":"^6.2.0","@capacitor/cli":"^6.2.0","@capacitor/core":"^6.2.0"}}
+           "dependencies":{"@capacitor/android":"^6.2.0","@capacitor/cli":"^6.2.0","@capacitor/core":"^6.2.0"},
+           "devDependencies":{"@capacitor/assets":"^3.0.5"}}
           EOF
           cat > capacitor.config.json <<'EOF'
           {"appId":"pl.fundacjafoks.nasze.redziny","appName":"Nasze Rędziny","webDir":"www",
            "plugins":{"CapacitorHttp":{"enabled":true}}}
           EOF
-          mkdir www
+          mkdir www assets
           cp ../index.html www/index.html
+          cp ../splash.png www/logo.png
+          cp ../icon.png assets/icon-only.png
+          cp ../splash.png assets/splash.png
           sed -i 's#fetch("news.json?"#fetch("https://fundacjafoks.github.io/nasze-redziny/news.json?"#' www/index.html
           sed -i 's#fetch("schedule.json?"#fetch("https://fundacjafoks.github.io/nasze-redziny/schedule.json?"#' www/index.html
           npm install
           npx cap add android
+          npx capacitor-assets generate --android
           npx cap sync android
       - name: Buduj
         run: cd apk/android && chmod +x gradlew && ./gradlew assembleDebug
