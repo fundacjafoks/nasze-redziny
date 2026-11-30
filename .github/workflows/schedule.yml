@@ -1,0 +1,71 @@
+name: Harmonogram odpadów
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wczytaj PDF-y przez Firecrawl
+        env:
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+        run: |
+          python3 - <<'EOF'
+          import os, re, json, datetime, urllib.request
+          KEY = os.environ["FIRECRAWL_API_KEY"]
+          PAGE = "https://redziny.pl/dla-mieszkancow/odpady/"
+          MON = {"styczeń":1,"luty":2,"marzec":3,"kwiecień":4,"maj":5,"czerwiec":6,"lipiec":7,
+                 "sierpień":8,"wrzesień":9,"październik":10,"listopad":11,"grudzień":12}
+          KEYS = ["z","w","s","b","p"]
+          def scrape(url, fmts):
+              req = urllib.request.Request(
+                  "https://api.firecrawl.dev/v1/scrape",
+                  data=json.dumps({"url": url, "formats": fmts}).encode(),
+                  headers={"Authorization": "Bearer " + KEY, "Content-Type": "application/json"})
+              return json.load(urllib.request.urlopen(req, timeout=180))["data"]
+          links = scrape(PAGE, ["links"]).get("links", [])
+          pdfs = sorted({l for l in links if l.lower().split("?")[0].endswith(".pdf")})
+          print("PDF-ów na stronie:", len(pdfs))
+          groups = []
+          for url in pdfs:
+              try:
+                  md = scrape(url, ["markdown"]).get("markdown", "")
+              except Exception as e:
+                  print("pominięto", url, e)
+                  continue
+              yr = re.search(r"ROK\s*(\d{4})", md)
+              year = int(yr.group(1)) if yr else datetime.date.today().year
+              rows = []
+              for line in md.splitlines():
+                  cells = [c.strip() for c in line.strip().strip("|").split("|")]
+                  if len(cells) == 6 and cells[0].lower() in MON:
+                      rows.append(cells)
+              if not rows:
+                  continue
+              dot = re.search(r"Dotyczy:\s*(.+)", md)
+              streets = re.sub(r"\s+", " ", dot.group(1)).strip() if dot else url.rsplit("/", 1)[-1]
+              dates = {k: [] for k in KEYS}
+              for c in rows:
+                  m = MON[c[0].lower()]
+                  for k, cell in zip(KEYS, c[1:]):
+                      for n in re.findall(r"\d+", cell):
+                          dates[k].append("%d-%02d-%02d" % (year, m, int(n)))
+              name = streets if len(streets) <= 48 else streets[:47].rstrip(", ") + "…"
+              groups.append({"name": name, "streets": streets, "pdf": url, "dates": dates})
+          if len(groups) < 5:
+              print("Za mało grup (%d), zostawiam poprzedni plik" % len(groups))
+              raise SystemExit(0)
+          out = {"updated": datetime.date.today().isoformat(), "groups": groups}
+          json.dump(out, open("schedule.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print("Zapisano grup:", len(groups))
+          EOF
+      - name: Zapisz zmiany
+        run: |
+          git config user.name "schedule-bot"
+          git config user.email "schedule-bot@users.noreply.github.com"
+          git add schedule.json
+          git diff --staged --quiet || (git commit -m "Aktualizacja harmonogramu odpadów" && git push)
