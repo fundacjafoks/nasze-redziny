@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [index.html, icon.png, splash.png]
+    paths: [index.html, icon.jpg, splash.jpg]
 permissions:
   contents: write
 jobs:
@@ -29,11 +29,13 @@ jobs:
           EOF
           mkdir www assets
           cp ../index.html www/index.html
-          cp ../splash.png www/logo.png
-          cp ../icon.png assets/icon-only.png
-          cp ../splash.png assets/splash.png
-          sed -i 's#fetch("news.json?"#fetch("https://fundacjafoks.github.io/nasze-redziny/news.json?"#' www/index.html
-          sed -i 's#fetch("schedule.json?"#fetch("https://fundacjafoks.github.io/nasze-redziny/schedule.json?"#' www/index.html
+          cp ../splash.jpg www/logo.jpg
+          convert ../icon.jpg -resize 1024x1024 -gravity center -background "#F4EFE6" -extent 1024x1024 PNG32:assets/icon-only.png
+          convert ../splash.jpg -resize 1400x1400 -gravity center -background "#F4EFE6" -extent 2732x2732 PNG32:assets/splash.png
+          sed -i 's/\.logo{background:#fff/\.logo{background:#F4EFE6/g' www/index.html
+          sed -i 's#<div class="logo"><img[^>]*>#<div class="logo"><img src="logo.jpg" alt="Nasze Rędziny">#g' www/index.html
+          sed -i 's#fetch("news.json?"#fetch("https://github.io?"#' www/index.html
+          sed -i 's#fetch("schedule.json?"#fetch("https://github.io?"#' www/index.html
           npm install
           npx cap add android
           npx capacitor-assets generate --android
