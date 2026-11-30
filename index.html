@@ -274,6 +274,8 @@ function dateOf(i){return midnight(new Date(i+"T00:00:00"))}
 function midnight(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
 var DNS=["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"];
 function relD(d){var diff=Math.round((d-midnight(new Date()))/864e5);var b=DNS[d.getDay()]+" "+d.getDate()+"."+String(d.getMonth()+1).padStart(2,"0");return diff===0?"dziś ("+b+")":diff===1?"jutro ("+b+")":"za "+diff+" dni ("+b+")"}
+function hasFut(a){var t=midnight(new Date());return a.some(function(g){return g.dates&&Object.keys(g.dates).some(function(k){return(g.dates[k]||[]).some(function(x){return dateOf(x)>=t})})})}
+function good(a){return a.every(function(g){return g&&g.name&&g.dates&&g.pdf})}
 function nextFor(g){var t=midnight(new Date());return FR.map(function(f){var c=(g.dates[f[0]]||[]).map(dateOf).filter(function(d){return d>=t}).sort(function(a,b){return a-b});return{f:f,d:c[0]||null}})}
 function dots(f){return f[2].map(function(c){return'<i class="dot" style="background:'+c+'"></i>'}).join("")}
 function renderNext(){
@@ -295,7 +297,7 @@ function renderHome(){
 }
 function fillSel(){$("#grp").innerHTML=SCHED.map(function(g,i){return'<option value="'+i+'">'+g.name+'</option>'}).join("");var v=null;try{v=localStorage.getItem("grp")}catch(e){}if(v!==null&&SCHED[v])$("#grp").value=v;renderNext()}
 $("#grp").addEventListener("change",renderNext);fillSel();
-fetch("schedule.json?"+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&Array.isArray(d.groups)&&d.groups.length){SCHED=d.groups;fillSel()}}).catch(function(){});
+fetch("schedule.json?"+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&Array.isArray(d.groups)&&d.groups.length>=10&&good(d.groups)&&(hasFut(d.groups)||!hasFut(SCHED))){SCHED=d.groups;fillSel()}}).catch(function(){});
 function setMail(){
  var s=encodeURIComponent("Zgłoszenie: "+$("#cat").value);
  var b=encodeURIComponent("Miejsce: "+$("#where").value+"\n\nOpis: "+$("#desc").value+"\n\n(wysłane z aplikacji mieszkańca – wersja pokazowa)");
