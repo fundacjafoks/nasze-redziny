@@ -2,8 +2,8 @@
  "updated": "2026-11-30",
  "groups": [
   {
-   "name": "</u> Konin",
-   "streets": "</u> Konin",
+   "name": "Konin",
+   "streets": "Konin",
    "pdf": "https://redziny.pl/wp-content/uploads/2025/09/Konin.pdf",
    "dates": {
     "z": [
@@ -49,8 +49,8 @@
    }
   },
   {
-   "name": "</strong></u> **Kościelec** ul. Krótka, Miodowa…",
-   "streets": "</strong></u> **Kościelec** ul. Krótka, Miodowa, Ogrodowa, Wiatrakowa,",
+   "name": "** **Kościelec** ul. Krótka, Miodowa, Ogrodowa…",
+   "streets": "** **Kościelec** ul. Krótka, Miodowa, Ogrodowa, Wiatrakowa,",
    "pdf": "https://redziny.pl/wp-content/uploads/2025/09/Koscielec-Karolina-Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
    "dates": {
     "z": [
@@ -96,8 +96,8 @@
    }
   },
   {
-   "name": "</strong></u> **Kościelec** ul. Jana Pawła II…",
-   "streets": "</strong></u> **Kościelec** ul. Jana Pawła II, Madalińska, Młyńska,",
+   "name": "** **Kościelec** ul. Jana Pawła II, Madalińska…",
+   "streets": "** **Kościelec** ul. Jana Pawła II, Madalińska, Młyńska,",
    "pdf": "https://redziny.pl/wp-content/uploads/2025/09/Koscielec-Madalin.pdf",
    "dates": {
     "z": [
@@ -143,8 +143,8 @@
    }
   },
   {
-   "name": "</strong></u> **Kościelec** ul. Mykanowska",
-   "streets": "</strong></u> **Kościelec** ul. Mykanowska",
+   "name": "** **Kościelec** ul. Mykanowska",
+   "streets": "** **Kościelec** ul. Mykanowska",
    "pdf": "https://redziny.pl/wp-content/uploads/2025/09/Koscielec-ul.-Mykanowska.pdf",
    "dates": {
     "z": [
@@ -190,8 +190,8 @@
    }
   },
   {
-   "name": "</strong></u> **Marianka Rędzińska** ul. Kwiato…",
-   "streets": "</strong></u> **Marianka Rędzińska** ul. Kwiatowa, Prosta, Srebrna;",
+   "name": "** **Marianka Rędzińska** ul. Kwiatowa, Prosta…",
+   "streets": "** **Marianka Rędzińska** ul. Kwiatowa, Prosta, Srebrna;",
    "pdf": "https://redziny.pl/wp-content/uploads/2025/09/Marianka-Redzinska-Rudniki-ul.-Willowa.pdf",
    "dates": {
     "z": [
@@ -237,8 +237,8 @@
    }
   },
   {
-   "name": "</strong></u> **Rędziny** ul. Baczyńskiego, Brz…",
-   "streets": "</strong></u> **Rędziny** ul. Baczyńskiego, Brzozowa, Dębowa, Herberta,",
+   "name": "** **Rędziny** ul. Baczyńskiego, Brzozowa, Dębo…",
+   "streets": "** **Rędziny** ul. Baczyńskiego, Brzozowa, Dębowa, Herberta,",
    "pdf": "https://redziny.pl/wp-content/uploads/2025/09/Redziny-ul.-Baczynskiego-Zeromskiego.pdf",
    "dates": {
     "z": [
@@ -284,8 +284,8 @@
    }
   },
   {
-   "name": "</strong></u> **Rędziny** ul. Bankowa, Cmentarn…",
-   "streets": "</strong></u> **Rędziny** ul. Bankowa, Cmentarna, Piaskowa, Wolności,",
+   "name": "** **Rędziny** ul. Bankowa, Cmentarna, Piaskowa…",
+   "streets": "** **Rędziny** ul. Bankowa, Cmentarna, Piaskowa, Wolności,",
    "pdf": "https://redziny.pl/wp-content/uploads/2025/09/Redziny-ul.-Bankowa-Cmentarna-Piaskowa-Wolnosci-Wrzosowa.pdf",
    "dates": {
     "z": [
@@ -331,8 +331,8 @@
    }
   },
   {
-   "name": "</strong></u> **Rędziny** ul. Cicha, Nowa, Pogo…",
-   "streets": "</strong></u> **Rędziny** ul. Cicha, Nowa, Pogodna, Spokojna",
+   "name": "** **Rędziny** ul. Cicha, Nowa, Pogodna, Spokoj…",
+   "streets": "** **Rędziny** ul. Cicha, Nowa, Pogodna, Spokojna",
    "pdf": "https://redziny.pl/wp-content/uploads/2025/09/Redziny-ul.-Cicha-Nowa-Pogodna-Spokojna.pdf",
    "dates": {
     "z": [
@@ -378,8 +378,8 @@
    }
   },
   {
-   "name": "</strong></u> **Rędziny** ul. Działkowiczów, Fa…",
-   "streets": "</strong></u> **Rędziny** ul. Działkowiczów, Fabryczna, Konwaliowa",
+   "name": "** **Rędziny** ul. Działkowiczów, Fabryczna, Ko…",
+   "streets": "** **Rędziny** ul. Działkowiczów, Fabryczna, Konwaliowa",
    "pdf": "https://redziny.pl/wp-content/uploads/2025/09/Redziny-ul.-Dzialkowiczow-Wiznera.pdf",
    "dates": {
     "z": [
