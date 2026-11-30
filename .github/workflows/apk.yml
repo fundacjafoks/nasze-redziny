@@ -37,8 +37,9 @@ jobs:
           convert ../splash.jpg -resize 1400x1400 -gravity center -background "#F4EFE6" -extent 2732x2732 PNG32:assets/splash.png
           sed -i 's/\.logo{background:#fff/\.logo{background:#F4EFE6/g' www/index.html
           sed -i 's#<div class="logo"><img[^>]*>#<div class="logo"><img src="logo.jpg" alt="Nasze Rędziny">#g' www/index.html
-          sed -i 's#news\.json#https://github.io' www/index.html
-          sed -i 's#schedule\.json#https://github.io' www/index.html
+          BASE="https://github.io"
+          sed -i "s#news\.json#$BASE/news.json#g" www/index.html
+          sed -i "s#schedule\.json#$BASE/schedule.json#g" www/index.html
           npm install
           npx cap add android
           npx capacitor-assets generate --android
