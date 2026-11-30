@@ -42,15 +42,13 @@ jobs:
           mkdir www assets
           cp ../index.html www/index.html
           cp ../splash.jpg www/splash.jpg
+          cp ../news.json www/news.json
+          cp ../schedule.json www/schedule.json
           convert ../icon.jpg -resize 1024x1024 -gravity center -background "#F4EFE6" -extent 1024x1024 PNG32:assets/icon-only.png
           convert ../icon.jpg -resize 720x720 -gravity center -background "#F4EFE6" -extent 1024x1024 PNG32:assets/icon-foreground.png
           convert -size 1024x1024 xc:"#F4EFE6" PNG32:assets/icon-background.png
           convert ../splash.jpg -resize 1400x1400 -gravity center -background "#F4EFE6" -extent 2732x2732 PNG32:assets/splash.png
-          BASE="https://github.io"
-          sed -i "s#\"news\.json#\"$BASE/news.json#g" www/index.html
-          sed -i "s#'news\.json#'$BASE/news.json#g" www/index.html
-          sed -i "s#\"schedule\.json#\"$BASE/schedule.json#g" www/index.html
-          sed -i "s#'schedule\.json#'$BASE/schedule.json#g" www/index.html
+          sed -i 's#<head>#<head>\n<script>(function(){var f=window.fetch,b="https://github.io";window.fetch=function(u,o){if(typeof u==="string"\&\&(u.startsWith("news.json")||u.startsWith("schedule.json")))u=b+u;return f.call(this,u,o)};})();</script>#' www/index.html
           npm install
           npx cap add android
           npx capacitor-assets generate --android
