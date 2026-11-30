@@ -17,6 +17,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - name: Projekt aplikacji
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
           mkdir apk && cd apk
           cat > package.json <<'EOF'
           {"name":"nasze-redziny","version":"1.0.0","private":true,
@@ -49,3 +50,4 @@ jobs:
           gh release delete apk-latest -y --cleanup-tag || true
           gh release create apk-latest apk/android/app/build/outputs/apk/debug/app-debug.apk \
             --title "Nasze Rędziny (APK)" --notes "Wersja testowa"
+            
