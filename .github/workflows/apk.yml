@@ -21,7 +21,12 @@ jobs:
           mkdir apk && cd apk
           cat > package.json <<'EOF'
           {"name":"nasze-redziny","version":"1.0.0","private":true,
-           "dependencies":{"@capacitor/android":"^6.2.0","@capacitor/cli":"^6.2.0","@capacitor/core":"^6.2.0"},
+           "dependencies":{
+             "@capacitor/android":"^6.2.0",
+             "@capacitor/cli":"^6.2.0",
+             "@capacitor/core":"^6.2.0",
+             "@capacitor/local-notifications":"^6.1.0"
+           },
            "devDependencies":{"@capacitor/assets":"^3.0.5"}}
           EOF
           cat > capacitor.config.json <<'EOF'
@@ -37,7 +42,19 @@ jobs:
           convert ../icon.jpg -resize 720x720 -gravity center -background "#F4EFE6" -extent 1024x1024 PNG32:assets/icon-foreground.png
           convert -size 1024x1024 xc:"#F4EFE6" PNG32:assets/icon-background.png
           convert ../splash.jpg -resize 1400x1400 -gravity center -background "#F4EFE6" -extent 2732x2732 PNG32:assets/splash.png
-          sed -i 's#<head>#<head>\n<script>(function(){var f=window.fetch,b="https://github.io";window.fetch=function(u,o){if(typeof u==="string"\&\&(u.startsWith("news.json")||u.startsWith("schedule.json")))u=b+u;return f.call(this,u,o)};})();</script>#' www/index.html
+          cat > www/app-bridge.js <<'EOF'
+          (function(){
+            var f = window.fetch;
+            var b = "https://github.io";
+            window.fetch = function(u, o) {
+              if (typeof u === "string" && (u.indexOf("news.json") !== -1 || u.indexOf("schedule.json") !== -1)) {
+                if (u.indexOf("http") !== 0) u = b + u.replace(/^\.?\//, "");
+              }
+              return f.call(this, u, o);
+            };
+          })();
+          EOF
+          sed -i 's#<head>#<head>\n<script src="app-bridge.js"></script>#' www/index.html
           npm install
           npx cap add android
           npx capacitor-assets generate --android
@@ -50,5 +67,5 @@ jobs:
         run: |
           gh release delete apk-latest -y --cleanup-tag || true
           gh release create apk-latest apk/android/app/build/outputs/apk/debug/app-debug.apk \
-            --title "Nasze Rędziny (APK)" --notes "Wersja testowa"
+            --title "Nasze Rędziny (APK)" --notes "Wersja z poprawionym pobieraniem online"
             
