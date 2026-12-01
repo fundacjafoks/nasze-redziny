@@ -38,14 +38,14 @@ jobs:
           cp ../splash.jpg www/splash.jpg
           cp ../news.json www/news.json
           cp ../schedule.json www/schedule.json
-          convert ../icon.jpg -resize 1024x1024 -gravity center -background "#F4EFE6" -extent 1024x1024 PNG32:assets/icon-only.png
-          convert ../icon.jpg -resize 720x720 -gravity center -background "#F4EFE6" -extent 1024x1024 PNG32:assets/icon-foreground.png
-          convert -size 1024x1024 xc:"#F4EFE6" PNG32:assets/icon-background.png
-          convert ../splash.jpg -resize 1400x1400 -gravity center -background "#F4EFE6" -extent 2732x2732 PNG32:assets/splash.png
+          convert ../icon.jpg -resize 1024x1024 -gravity center -background "#F7F3E7" -extent 1024x1024 PNG32:assets/icon-only.png
+          convert ../icon.jpg -resize 720x720 -gravity center -background "#F7F3E7" -extent 1024x1024 PNG32:assets/icon-foreground.png
+          convert -size 1024x1024 xc:"#F7F3E7" PNG32:assets/icon-background.png
+          convert ../splash.jpg -resize 1400x1400 -gravity center -background "#F7F3E7" -extent 2732x2732 PNG32:assets/splash.png
           cat > www/app-bridge.js <<'EOF'
           (function(){
             var f = window.fetch;
-            var b = "https://github.io";
+            var b = "https://fundacjafoks.github.io/nasze-redziny/";
             window.fetch = function(u, o) {
               if (typeof u === "string" && (u.indexOf("news.json") !== -1 || u.indexOf("schedule.json") !== -1)) {
                 if (u.indexOf("http") !== 0) u = b + u.replace(/^\.?\//, "");
