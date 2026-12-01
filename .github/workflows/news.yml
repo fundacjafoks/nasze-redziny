@@ -1,7 +1,7 @@
 name: Aktualności
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "0 */3 * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,42 +11,116 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Pobierz aktualności
+        env:
+          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
         run: |
           python3 - <<'EOF'
-          import json, re, html, urllib.request
+          import os, re, json, html, time, urllib.request, urllib.error
           import xml.etree.ElementTree as ET
           from email.utils import parsedate_to_datetime
-          H = {"User-Agent": "Mozilla/5.0 (compatible; NaszeRedziny/1.0)"}
-          def get(u):
-              return urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30).read()
+
+          SITE = "https://redziny.pl"
+          APIS = [SITE + "/wp-json/wp/v2/posts?per_page=15&_fields=id,date,link,title,excerpt",
+                  SITE + "/wp-json/wp/v2/posts?per_page=15"]
+          RSS = SITE + "/feed/"
+          H = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+               "Accept": "application/json,application/xml,text/xml;q=0.9,*/*;q=0.8",
+               "Accept-Language": "pl-PL,pl;q=0.9"}
+
           def clean(t):
-              t = re.sub(r"<style[^>]*>.*?</style>", " ", t or "", flags=re.S | re.I)
-              t = re.sub(r"<[^>]+>", " ", t)
+              t = re.sub(r"<[^>]+>", " ", t or "")
               return re.sub(r"\s+", " ", html.unescape(t)).strip()
-          items = []
-          try:
-              api = "https://redziny.pl"
-              for p in json.loads(get(api)):
-                  items.append({"title": clean(p["title"]["rendered"]), "link": p["link"],
-                                "date": p["date"], "excerpt": clean(p["excerpt"]["rendered"])[:200]})
-          except Exception as e:
-              print("api:", e)
-          if not items:
+
+          def get(u):
+              last = None
+              for _ in range(2):
+                  try:
+                      return urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30).read()
+                  except urllib.error.HTTPError as e:
+                      print("HTTP", e.code, u)
+                      last = e
+                  except Exception as e:
+                      print("błąd", u, e)
+                      last = e
+                  time.sleep(3)
+              raise last
+
+          def from_posts(posts):
+              out = []
+              for p in posts:
+                  out.append({"title": clean(p["title"]["rendered"]), "link": p["link"], "date": p["date"],
+                              "excerpt": clean(p["excerpt"]["rendered"])[:200]})
+              return out
+
+          def posts_from_text(s):
+              i, j = s.find("["), s.rfind("]")
+              if i < 0 or j < i:
+                  return []
+              chunk = s[i:j + 1]
+              if re.search(r"<(pre|html|body)", s[:i], re.I):
+                  chunk = html.unescape(chunk)
+              return from_posts(json.loads(chunk))
+
+          def api_items():
+              for u in APIS:
+                  try:
+                      raw = get(u)
+                      try:
+                          items = from_posts(json.loads(raw))
+                      except Exception as e:
+                          print("api: odpowiedź nie jest JSON-em:", repr(raw[:120]), e)
+                          continue
+                      if items:
+                          return items
+                  except Exception as e:
+                      print("api:", e)
+              return []
+
+          def rss_items():
               try:
-                  for it in ET.fromstring(get("https://redziny.pl")).iter("item"):
-                      items.append({"title": clean(it.findtext("title")), "link": (it.findtext("link") or "").strip(),
-                                    "date": parsedate_to_datetime(it.findtext("pubDate")).isoformat(),
-                                    "excerpt": clean(it.findtext("description"))[:200]})
+                  raw = get(RSS)
+                  out = []
+                  for it in ET.fromstring(raw).iter("item"):
+                      out.append({"title": clean(it.findtext("title")), "link": (it.findtext("link") or "").strip(),
+                                  "date": parsedate_to_datetime(it.findtext("pubDate")).isoformat(),
+                                  "excerpt": clean(it.findtext("description"))[:200]})
+                  return out
               except Exception as e:
                   print("rss:", e)
-          if not items:
-              raise SystemExit("brak danych z redziny.pl")
-          json.dump(items[:15], open("news.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+                  return []
+
+          def firecrawl_items():
+              key = os.environ.get("FIRECRAWL_API_KEY")
+              if not key:
+                  return []
+              for fmt in ("rawHtml", "markdown"):
+                  try:
+                      req = urllib.request.Request("https://api.firecrawl.dev/v1/scrape",
+                          data=json.dumps({"url": APIS[0], "formats": [fmt]}).encode(),
+                          headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
+                      data = json.load(urllib.request.urlopen(req, timeout=120))["data"]
+                      items = posts_from_text(data.get(fmt) or "")
+                      if items:
+                          print("pobrano przez Firecrawl")
+                          return items
+                  except Exception as e:
+                      print("firecrawl", fmt, e)
+              return []
+
+          def main():
+              items = api_items() or rss_items() or firecrawl_items()
+              if not items:
+                  print("::warning::Nie udało się pobrać aktualności z redziny.pl. Zostawiam poprzedni plik news.json.")
+                  return
+              json.dump(items[:15], open("news.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              print("Zapisano wpisów:", len(items[:15]))
+
+          if __name__ == "__main__":
+              main()
           EOF
       - name: Zapisz zmiany
         run: |
           git config user.name "news-bot"
-          git config user.email "news-bot@://github.com"
+          git config user.email "news-bot@users.noreply.github.com"
           git add news.json
           git diff --staged --quiet || (git commit -m "Aktualizacja aktualności" && git push)
-          
