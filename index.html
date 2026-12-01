@@ -316,8 +316,11 @@ var API="https://redziny.pl/wp-json/wp/v2/posts?per_page=15&_fields=id,date,link
 function clean(h){var d=document.createElement("div");d.innerHTML=h||"";return(d.textContent||"").replace(/\s+/g," ").trim()}
 function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function fmt(d){var x=new Date(d);return isNaN(x)?"":x.getDate()+"."+String(x.getMonth()+1).padStart(2,"0")+"."+x.getFullYear()}
+function fixT(t){t=String(t);return(t===t.toUpperCase()&&t.length<=24)?t.charAt(0)+t.slice(1).toLowerCase():t}
+function okEx(e){return !!e&&e.indexOf("_")<0}
+function cutEx(e){e=String(e);if(e.length<190)return e;var i=e.lastIndexOf(" ",190);return e.slice(0,i>80?i:190)+"…"}
 function renderNews(list,live){
- $("#newsList").innerHTML=list.map(function(n){return'<a class="card" target="_blank" rel="noopener" href="'+esc(n.link)+'"><div class="meta">'+(n.date?fmt(n.date):"")+'</div><h3>'+esc(n.title)+'</h3>'+(n.excerpt?'<p>'+esc(n.excerpt)+'</p>':"")+'</a>'}).join("");
+ $("#newsList").innerHTML=list.map(function(n){return'<a class="card" target="_blank" rel="noopener" href="'+esc(n.link)+'"><div class="meta">'+(n.date?fmt(n.date):"")+'</div><h3>'+esc(fixT(n.title))+'</h3>'+(okEx(n.excerpt)?'<p>'+esc(cutEx(n.excerpt))+'</p>':"")+'</a>'}).join("");
  $("#newsSrc").textContent=live?"Źródło: redziny.pl · aktualizowane automatycznie":"Źródło: redziny.pl · tryb offline, zapisana lista z 26.11.2026";
 }
 renderNews(NEWS.map(function(n){return{title:n[1],link:n[3],date:n[0]?n[0].split(".").reverse().join("-"):""}}),false);
