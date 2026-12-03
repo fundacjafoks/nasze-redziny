@@ -2,47 +2,16 @@ import json
 import urllib.request
 import urllib.parse
 
-SERVERS = [
-    "https://overpass-api.de",
-    "https://kumi.systems"
-]
+QUERY = '[out:json][timeout:25][bbox:50.82,19.16,50.92,19.28];(nwr["amenity"~"pharmacy|clinic|doctors|dentist|veterinary"];nwr["shop"];nwr["office"];nwr["craft"];nwr["amenity"~"restaurant|cafe|fast_food|car_wash"];nwr["tourism"~"hotel|guest_house|motel"];nwr["amenity"~"bank|atm|post_office|parcel_locker|fuel|kindergarten|school|library|community_centre"];nwr["tourism"="attraction"];nwr["leisure"~"sports_centre|pitch|playground|park"];nwr["highway"="bus_stop"];);out center tags;'
 
-QUERY = """
-[out:json][timeout:25][bbox:50.82,19.16,50.92,19.28];
-(
-  nwr["amenity"~"pharmacy|clinic|doctors|dentist|veterinary"];
-  nwr["shop"];
-  nwr["office"];
-  nwr["craft"];
-  nwr["amenity"~"restaurant|cafe|fast_food|car_wash"];
-  nwr["tourism"~"hotel|guest_house|motel"];
-  nwr["amenity"~"bank|atm|post_office|parcel_locker|fuel|kindergarten|school|library|community_centre"];
-  nwr["tourism"="attraction"];
-  nwr["leisure"~"sports_centre|pitch|playground|park"];
-  nwr["highway"="bus_stop"];
-);
-out center tags;
-"""
+host = "https://overpass-api.de"
+path = "/api/" + "interpreter" + "?data="
+url = host + path + urllib.parse.quote(QUERY)
 
-headers = {
-    "User-Agent": "NaszeRedzinyApp/1.0 (https://github.com; fundacja.foks@gmail.com)",
-    "Accept": "application/json"
-}
+req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 NaszeRedziny/1.0"})
 
-raw_data = None
-data_bytes = urllib.parse.urlencode({'data': QUERY}).encode('utf-8')
-
-for url in SERVERS:
-    try:
-        req = urllib.request.Request(url, data=data_bytes, headers=headers)
-        with urllib.request.urlopen(req, timeout=30) as response:
-            raw_data = json.loads(response.read().decode('utf-8'))
-            break
-    except Exception as e:
-        print(f"Błąd serwera {url}: {e}")
-
-if not raw_data:
-    raise RuntimeError("Nie udało się pobrać danych z żadnego serwera Overpass API.")
+with urllib.request.urlopen(req, timeout=30) as response:
+    raw_data = json.loads(response.read().decode('utf-8'))
 
 GMINA_REDZINY = {'rędziny', 'rudniki', 'kościelec', 'konin', 'marianka rędzińska', 'karolina', 'madalin'}
 zdrowie_apteki, partnerzy_biznes, uzytecznosc_pub = [], [], []
@@ -88,4 +57,4 @@ for filename, dataset in [
     with open(filename, 'w', encoding='utf-8') as out:
         json.dump(dataset, out, ensure_ascii=False, indent=2)
 
-print(f"Sukces! Zdrowie: {len(zdrowie_apteki)}, Biznes: {len(partnerzy_biznes)}, Informator: {len(uzytecznosc_pub)}")
+print(f"Gotowe! Zdrowie: {len(zdrowie_apteki)}, Biznes: {len(partnerzy_biznes)}, Informator: {len(uzytecznosc_pub)}")
