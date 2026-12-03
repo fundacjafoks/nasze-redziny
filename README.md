@@ -26,3 +26,13 @@ Projekt Fundacji Oświatowo-Kulturalno-Sportowej „FOKS". Aplikacja korzysta z 
 
 Uwagi i pomysły: fundacja.foks@gmail.com
 
+
+
+## Autobusy GZK Rędziny
+
+Aplikacja zawiera lokalny plik `gzk-data.json` z tabelami odjazdów dla 74 dokumentów/przystanków, przepisanymi z materiałów GZK ważnych od 1 lipca 2026 r. Wybór przystanku i tabeli działa bez połączenia z internetem. Funkcja lokalizacji autobusu otwiera zewnętrzny serwis KiedyPrzyjedzie i wymaga internetu. Dane należy aktualizować po każdej zmianie rozkładu przez przewoźnika.
+
+
+## Zdrowie i firmy lokalne
+
+Aplikacja zawiera kafelki „Zdrowie” oraz „Firmy i usługi”. Listy placówek i firm są dołączone do APK jako dane awaryjne, a aplikacja próbuje pobrać nowsze pliki JSON z GitHub Pages. Interaktywna mapa w obu działach działa wyłącznie online i korzysta z biblioteki Leaflet oraz kafelków OpenStreetMap; mapa nie jest pobierana do trybu offline. Na mapie pojawiają się wpisy, dla których baza zawiera współrzędne GPS. Wpisy bez współrzędnych nadal mają przycisk otwarcia wyszukiwania lokalizacji w OpenStreetMap. Workflow `sync_osm.yml` aktualizuje bazę z OpenStreetMap raz w tygodniu; po zmianie plików danych workflow APK buduje nową wersję aplikacji. Ręcznie zweryfikowane wpisy aptek są dodatkowo przechowywane w `apteki_zweryfikowane.json`, a początkowa lista firm w `partnerzy_biznes_startowe.json` i jest zachowywana przy aktualizacji.

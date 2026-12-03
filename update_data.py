@@ -3,7 +3,7 @@ import time
 import urllib.request
 import urllib.parse
 
-QUERY = '[out:json][timeout:120][bbox:50.82,19.16,50.92,19.28];(nwr["amenity"~"pharmacy|clinic|doctors|dentist|veterinary"];nwr["shop"];nwr["office"];nwr["craft"];nwr["amenity"~"restaurant|cafe|fast_food|car_wash"];nwr["tourism"~"hotel|guest_house|motel"];nwr["amenity"~"bank|atm|post_office|parcel_locker|fuel|kindergarten|school|library|community_centre"];nwr["tourism"="attraction"];nwr["leisure"~"sports_centre|pitch|playground|park"];nwr["highway"="bus_stop"];);out center tags;'
+QUERY = '[out:json][timeout:120][bbox:50.82,19.16,50.92,19.28];(nwr["amenity"~"pharmacy|clinic|doctors|dentist|veterinary"];nwr["shop"];nwr["office"];nwr["craft"];nwr["amenity"~"restaurant|cafe|fast_food|car_wash"];nwr["tourism"~"hotel|guest_house|motel"];nwr["amenity"~"bank|atm|post_office|parcel_locker|fuel|kindergarten|school|library|community_centre"];nwr["tourism"="attraction"];nwr["leisure"~"sports_centre|pitch|playground|park|bowling_alley"];nwr["highway"="bus_stop"];);out center tags;'
 
 p_api = "/api/" + "interpreter" + "?data="
 hosts = [
@@ -58,7 +58,13 @@ for el in raw_data.get('elements', []):
         "city": tags.get('addr:city', 'Rędziny'),
         "phone": tags.get('phone') or tags.get('contact:phone', ''),
         "opening_hours": tags.get('opening_hours', ''),
-        "website": tags.get('website') or tags.get('contact:website', '')
+        "website": tags.get('website') or tags.get('contact:website', ''),
+        "amenity": tags.get('amenity', ''),
+        "shop": tags.get('shop', ''),
+        "office": tags.get('office', ''),
+        "craft": tags.get('craft', ''),
+        "tourism": tags.get('tourism', ''),
+        "leisure": tags.get('leisure', '')
     }
 
     amenity = tags.get('amenity', '')
@@ -66,12 +72,28 @@ for el in raw_data.get('elements', []):
     if amenity in ['pharmacy', 'clinic', 'doctors', 'dentist', 'veterinary']:
         poi.update({'category': 'zdrowie', 'allow_discounts': False, 'allow_promotions': False})
         zdrowie_apteki.append(poi)
-    elif 'shop' in tags or 'craft' in tags or 'office' in tags or amenity in ['restaurant', 'cafe', 'fast_food', 'car_wash'] or tags.get('tourism') in ['hotel', 'guest_house', 'motel']:
+    elif 'shop' in tags or 'craft' in tags or 'office' in tags or amenity in ['restaurant', 'cafe', 'fast_food', 'car_wash'] or tags.get('tourism') in ['hotel', 'guest_house', 'motel'] or tags.get('leisure') == 'bowling_alley':
         poi.update({'category': 'biznes', 'allow_discounts': True, 'allow_promotions': True})
         partnerzy_biznes.append(poi)
     else:
         poi.update({'category': 'informator', 'allow_discounts': False, 'allow_promotions': False})
         uzytecznosc_pub.append(poi)
+
+# Zachowaj startową listę lokalnych firm i połącz ją z danymi OSM.
+try:
+    with open('partnerzy_biznes_startowe.json', encoding='utf-8') as src:
+        seed_businesses = json.load(src)
+except (OSError, ValueError):
+    seed_businesses = []
+merged_businesses = {}
+for item in seed_businesses + partnerzy_biznes:
+    key = '|'.join(str(item.get(k, '')).strip().lower() for k in ('name', 'address', 'city'))
+    if key not in merged_businesses:
+        merged_businesses[key] = item
+    else:
+        # Dane OSM uzupełniają rekord startowy, nie kasując ręcznie podanych kontaktów.
+        merged_businesses[key] = {**merged_businesses[key], **{k: v for k, v in item.items() if v not in ('', None)}}
+partnerzy_biznes = list(merged_businesses.values())
 
 for filename, dataset in [
     ('zdrowie_apteki.json', zdrowie_apteki),
