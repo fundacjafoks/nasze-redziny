@@ -2,7 +2,11 @@ import json
 import urllib.request
 import urllib.parse
 
-OVERPASS_URL = "https://overpass-api.de"
+SERVERS = [
+    "https://overpass-api.de",
+    "https://kumi.systems"
+]
+
 QUERY = """
 [out:json][timeout:25][bbox:50.82,19.16,50.92,19.28];
 (
@@ -20,9 +24,25 @@ QUERY = """
 out center tags;
 """
 
-req = urllib.request.Request(OVERPASS_URL, data=urllib.parse.urlencode({'data': QUERY}).encode('utf-8'))
-with urllib.request.urlopen(req) as response:
-    raw_data = json.loads(response.read().decode('utf-8'))
+headers = {
+    "User-Agent": "NaszeRedzinyApp/1.0 (https://github.com; fundacja.foks@gmail.com)",
+    "Accept": "application/json"
+}
+
+raw_data = None
+data_bytes = urllib.parse.urlencode({'data': QUERY}).encode('utf-8')
+
+for url in SERVERS:
+    try:
+        req = urllib.request.Request(url, data=data_bytes, headers=headers)
+        with urllib.request.urlopen(req, timeout=30) as response:
+            raw_data = json.loads(response.read().decode('utf-8'))
+            break
+    except Exception as e:
+        print(f"Błąd serwera {url}: {e}")
+
+if not raw_data:
+    raise RuntimeError("Nie udało się pobrać danych z żadnego serwera Overpass API.")
 
 GMINA_REDZINY = {'rędziny', 'rudniki', 'kościelec', 'konin', 'marianka rędzińska', 'karolina', 'madalin'}
 zdrowie_apteki, partnerzy_biznes, uzytecznosc_pub = [], [], []
@@ -67,3 +87,5 @@ for filename, dataset in [
 ]:
     with open(filename, 'w', encoding='utf-8') as out:
         json.dump(dataset, out, ensure_ascii=False, indent=2)
+
+print(f"Sukces! Zdrowie: {len(zdrowie_apteki)}, Biznes: {len(partnerzy_biznes)}, Informator: {len(uzytecznosc_pub)}")
