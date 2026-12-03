@@ -1,8 +1,9 @@
 import json
+import time
 import urllib.request
 import urllib.parse
 
-QUERY = '[out:json][timeout:25][bbox:50.82,19.16,50.92,19.28];(nwr["amenity"~"pharmacy|clinic|doctors|dentist|veterinary"];nwr["shop"];nwr["office"];nwr["craft"];nwr["amenity"~"restaurant|cafe|fast_food|car_wash"];nwr["tourism"~"hotel|guest_house|motel"];nwr["amenity"~"bank|atm|post_office|parcel_locker|fuel|kindergarten|school|library|community_centre"];nwr["tourism"="attraction"];nwr["leisure"~"sports_centre|pitch|playground|park"];nwr["highway"="bus_stop"];);out center tags;'
+QUERY = '[out:json][timeout:120][bbox:50.82,19.16,50.92,19.28];(nwr["amenity"~"pharmacy|clinic|doctors|dentist|veterinary"];nwr["shop"];nwr["office"];nwr["craft"];nwr["amenity"~"restaurant|cafe|fast_food|car_wash"];nwr["tourism"~"hotel|guest_house|motel"];nwr["amenity"~"bank|atm|post_office|parcel_locker|fuel|kindergarten|school|library|community_centre"];nwr["tourism"="attraction"];nwr["leisure"~"sports_centre|pitch|playground|park"];nwr["highway"="bus_stop"];);out center tags;'
 
 p_api = "/api/" + "interpreter" + "?data="
 hosts = [
@@ -18,16 +19,20 @@ headers = {
 raw_data = None
 encoded_q = urllib.parse.quote(QUERY)
 
-for h in hosts:
-    try:
-        url = h + p_api + encoded_q
-        req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=30) as response:
-            raw_data = json.loads(response.read().decode('utf-8'))
-            print("Pobrano z:", h)
-            break
-    except Exception as e:
-        print("Błąd dla", h, ":", e)
+for attempt in range(3):
+    for h in hosts:
+        try:
+            url = h + p_api + encoded_q
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=180) as response:
+                raw_data = json.loads(response.read().decode('utf-8'))
+                print("Pobrano z:", h)
+                break
+        except Exception as e:
+            print("Błąd dla", h, ":", e)
+    if raw_data:
+        break
+    time.sleep(20 * (attempt + 1))
 
 if not raw_data:
     raise RuntimeError("Nie udało się pobrać danych z Overpass API.")
