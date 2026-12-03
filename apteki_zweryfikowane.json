@@ -1,0 +1,16 @@
+[
+  {
+    "osm_id": "manual-apteka-redziny-1",
+    "name": "Apteka w Rędzinach",
+    "address": "ul. Wolności",
+    "city": "Rędziny",
+    "phone": "",
+    "opening_hours": "Poniedziałek – Piątek: 8:00 – 18:00",
+    "lat": 50.8655,
+    "lon": 19.2185,
+    "category": "zdrowie",
+    "allow_discounts": false,
+    "allow_promotions": false,
+    "verified": true
+  }
+]
