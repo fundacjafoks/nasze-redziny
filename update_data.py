@@ -7,7 +7,7 @@ QUERY = '[out:json][timeout:25][bbox:50.82,19.16,50.92,19.28];(nwr["amenity"~"ph
 p_api = "/api/" + "interpreter" + "?data="
 hosts = [
     "https://overpass-api.de",
-    "https://private.coffee"
+    "https://overpass.private.coffee"
 ]
 
 headers = {
