@@ -241,6 +241,21 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <select id="healthType"><option value="all">Wszystkie placówki</option><option value="pharmacy">Apteki</option><option value="clinic">Przychodnie</option><option value="doctors">Lekarze</option><option value="dentist">Dentyści</option><option value="veterinary">Weterynarze</option></select>
   <h2 style="margin-top:18px">Mapa placówek</h2><div id="healthMap" class="poi-map" role="application" aria-label="Interaktywna mapa placówek zdrowia"></div><p id="healthMapStatus" class="poi-map-status" aria-live="polite">Mapa wymaga połączenia z internetem.</p>
   <div id="healthList" aria-live="polite"><p class="meta">Wczytywanie danych…</p></div>
+  <div class="card" style="margin-top:16px">
+    <h2>Zgłoś aptekę lub placówkę zdrowia</h2>
+    <p class="meta">Mieszkańcy mogą zgłosić aptekę, przychodnię, gabinet lekarski, stomatologiczny lub weterynaryjny. Wpis pojawi się w katalogu dopiero po sprawdzeniu przez administratora Fundacji FOKS.</p>
+    <form id="nrHealthSubmissionForm">
+      <label for="nrHealthName">Nazwa placówki *</label><input id="nrHealthName" required maxlength="150">
+      <label for="nrHealthType">Rodzaj placówki *</label><select id="nrHealthType" required><option value="pharmacy">Apteka</option><option value="clinic">Przychodnia</option><option value="doctors">Gabinet lekarski</option><option value="dentist">Gabinet stomatologiczny</option><option value="veterinary">Gabinet weterynaryjny</option></select>
+      <label for="nrHealthAddress">Adres *</label><input id="nrHealthAddress" required maxlength="250" placeholder="Ulica, numer, miejscowość">
+      <label for="nrHealthPhone">Telefon</label><input id="nrHealthPhone" type="tel" maxlength="40">
+      <label for="nrHealthEmail">E-mail osoby zgłaszającej</label><input id="nrHealthEmail" type="email" maxlength="254">
+      <label for="nrHealthWebsite">Strona internetowa</label><input id="nrHealthWebsite" type="url" maxlength="500">
+      <label for="nrHealthHours">Godziny otwarcia</label><input id="nrHealthHours" maxlength="250">
+      <label for="nrHealthDescription">Dodatkowe informacje</label><textarea id="nrHealthDescription" rows="3" maxlength="1500"></textarea>
+      <button class="btn full" type="submit">Wyślij zgłoszenie placówki</button><p id="nrHealthSubmitStatus" class="meta" aria-live="polite"></p>
+    </form>
+  </div>
   <p class="note">Dane mapowe: OpenStreetMap oraz ręcznie zweryfikowane wpisy. Godziny otwarcia i numery telefonów mogą wymagać potwierdzenia telefonicznego.</p>
 </section>
 <section class="view" id="v-firmy">
@@ -276,7 +291,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <button class="btn full" type="submit">Zaloguj administratora</button>
     </form>
     <p id="nrAdminStatus" class="meta" aria-live="polite"></p>
-    <div id="nrAdminPanel" hidden><h3>Oczekujące zgłoszenia firm</h3><button class="btn sm" type="button" id="nrRefreshPending">Odśwież listę</button><div id="nrPending"></div><button class="btn sm" type="button" id="nrAdminLogout">Wyloguj</button></div>
+    <div id="nrAdminPanel" hidden><h3>Oczekujące zgłoszenia firm</h3><button class="btn sm" type="button" id="nrRefreshPending">Odśwież listę</button><div id="nrPending"></div><h3 style="margin-top:18px">Oczekujące zgłoszenia placówek zdrowia</h3><div id="nrHealthPending"></div><button class="btn sm" type="button" id="nrAdminLogout">Wyloguj</button></div>
   </div>
 </section>
 
