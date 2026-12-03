@@ -5,9 +5,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: data-push
+  cancel-in-progress: false
 jobs:
   schedule:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Wczytaj PDF-y przez Firecrawl
@@ -21,6 +25,8 @@ jobs:
                  "sierpień":8,"wrzesień":9,"październik":10,"listopad":11,"grudzień":12}
           KEYS = ["z", "w", "s", "b", "p"]
           PAGE = "https://redziny.pl/dla-mieszkancow/odpady/"
+          TIMEOUT = 300
+          TRIES = 5
 
           def clean(t):
               t = re.sub(r"<[^>]+>", "", t or "")
@@ -65,20 +71,20 @@ jobs:
 
           def scrape(url, fmts):
               key = os.environ["FIRECRAWL_API_KEY"]
-              for attempt in range(4):
+              for attempt in range(TRIES):
                   try:
                       req = urllib.request.Request(
                           "https://api.firecrawl.dev/v1/scrape",
-                          data=json.dumps({"url": url, "formats": fmts}).encode(),
+                          data=json.dumps({"url": url, "formats": fmts, "timeout": 180000}).encode(),
                           headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
-                      return json.load(urllib.request.urlopen(req, timeout=180))["data"]
+                      return json.load(urllib.request.urlopen(req, timeout=TIMEOUT))["data"]
                   except urllib.error.HTTPError as e:
                       print("HTTP", e.code, url)
-                      if e.code not in (429, 500, 502, 503, 504):
+                      if e.code not in (408, 429, 500, 502, 503, 504):
                           raise
                   except Exception as e:
                       print("błąd:", e)
-                  time.sleep(5 * (attempt + 1))
+                  time.sleep(10 * (attempt + 1))
               raise RuntimeError("scrape nieudany: " + url)
 
           def main():
@@ -90,18 +96,20 @@ jobs:
               cands = sorted([f for f, v in by.items() if len(v) >= 10])
               print("foldery z harmonogramami:", cands)
               if not cands:
-                  print("Nie znaleziono harmonogramów, zostawiam poprzedni plik")
+                  print("::warning::Nie znaleziono harmonogramów, zostawiam poprzedni plik")
                   return
               latest = cands[-1]
+              urls = sorted(set(by[latest]))
               try:
                   old = json.load(open("schedule.json", encoding="utf-8"))
               except Exception:
                   old = {}
-              if old.get("folder") == latest and len(old.get("groups", [])) >= 10:
-                  print("Folder", latest, "bez zmian, pomijam")
+              if (old.get("folder") == latest and len(old.get("groups", [])) >= 10
+                      and sorted(old.get("pdfs", [])) == urls):
+                  print("Folder", latest, "i lista PDF bez zmian, pomijam")
                   return
               groups = []
-              for url in by[latest]:
+              for url in urls:
                   try:
                       md = scrape(url, ["markdown"]).get("markdown", "")
                   except Exception as e:
@@ -110,12 +118,13 @@ jobs:
                   g = parse_pdf(md, url)
                   if g:
                       groups.append(g)
-                  time.sleep(1)
-              print("Grup z tabelą:", len(groups), "z", len(by[latest]))
+                  time.sleep(2)
+              print("Grup z tabelą:", len(groups), "z", len(urls))
               if len(groups) < 10:
-                  print("Za mało grup, zostawiam poprzedni plik")
+                  print("::warning::Za mało grup (%d), zostawiam poprzedni plik" % len(groups))
                   return
-              out = {"updated": datetime.date.today().isoformat(), "folder": latest, "groups": groups}
+              out = {"updated": datetime.date.today().isoformat(), "folder": latest,
+                     "pdfs": urls, "groups": groups}
               json.dump(out, open("schedule.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
               print("Zapisano grup:", len(groups))
 
@@ -127,4 +136,10 @@ jobs:
           git config user.name "schedule-bot"
           git config user.email "schedule-bot@users.noreply.github.com"
           git add schedule.json
-          git diff --staged --quiet || (git commit -m "Aktualizacja harmonogramu odpadów" && git push)
+          if git diff --staged --quiet; then echo "Brak zmian"; exit 0; fi
+          git commit -m "Aktualizacja harmonogramu odpadów"
+          for i in 1 2 3 4; do
+            git pull --rebase --autostash && git push && exit 0
+            echo "Push nieudany (próba $i), ponawiam"; sleep $((i * 5))
+          done
+          echo "::error::Nie udało się wypchnąć zmian"; exit 1

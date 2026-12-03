@@ -5,9 +5,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: data-push
+  cancel-in-progress: false
 jobs:
   news:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Pobierz aktualności
@@ -26,6 +30,8 @@ jobs:
           H = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
                "Accept": "application/json,application/xml,text/xml;q=0.9,*/*;q=0.8",
                "Accept-Language": "pl-PL,pl;q=0.9"}
+          TIMEOUT = 90
+          TRIES = 4
 
           def clean(t):
               t = re.sub(r"<[^>]+>", " ", t or "")
@@ -33,16 +39,16 @@ jobs:
 
           def get(u):
               last = None
-              for _ in range(2):
+              for i in range(TRIES):
                   try:
-                      return urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30).read()
+                      return urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=TIMEOUT).read()
                   except urllib.error.HTTPError as e:
                       print("HTTP", e.code, u)
                       last = e
                   except Exception as e:
                       print("błąd", u, e)
                       last = e
-                  time.sleep(3)
+                  time.sleep(5 * (i + 1))
               raise last
 
           def from_posts(posts):
@@ -96,9 +102,9 @@ jobs:
               for fmt in ("rawHtml", "markdown"):
                   try:
                       req = urllib.request.Request("https://api.firecrawl.dev/v1/scrape",
-                          data=json.dumps({"url": APIS[0], "formats": [fmt]}).encode(),
+                          data=json.dumps({"url": APIS[0], "formats": [fmt], "timeout": 120000}).encode(),
                           headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
-                      data = json.load(urllib.request.urlopen(req, timeout=120))["data"]
+                      data = json.load(urllib.request.urlopen(req, timeout=240))["data"]
                       items = posts_from_text(data.get(fmt) or "")
                       if items:
                           print("pobrano przez Firecrawl")
@@ -123,4 +129,10 @@ jobs:
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
           git add news.json
-          git diff --staged --quiet || (git commit -m "Aktualizacja aktualności" && git push)
+          if git diff --staged --quiet; then echo "Brak zmian"; exit 0; fi
+          git commit -m "Aktualizacja aktualności"
+          for i in 1 2 3 4; do
+            git pull --rebase --autostash && git push && exit 0
+            echo "Push nieudany (próba $i), ponawiam"; sleep $((i * 5))
+          done
+          echo "::error::Nie udało się wypchnąć zmian"; exit 1
