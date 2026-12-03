@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - .github/workflows/apk.yml
       - index.html
       - supabase-config.js
       - supabase-app.js
