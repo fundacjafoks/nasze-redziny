@@ -79,8 +79,8 @@ for el in raw_data.get('elements', []):
         poi.update({'category': 'informator', 'allow_discounts': False, 'allow_promotions': False})
         uzytecznosc_pub.append(poi)
 
-# Zachowaj dotychczas opublikowane firmy. Nowe firmy OSM trafiają do kolejki
-# i nie są publikowane bez decyzji administratora.
+# Zachowaj wyłącznie firmy już obecne w opublikowanym katalogu.
+# Plik startowy nie jest już źródłem publikacji; nowe firmy OSM trafiają do kolejki.
 def business_key(item):
     return '|'.join(str(item.get(k, '')).strip().casefold() for k in ('name', 'address', 'city'))
 
@@ -100,11 +100,10 @@ def save_json_atomic(filename, dataset):
     os.replace(temporary, filename)
 
 previous_approved = load_json('partnerzy_biznes.json')
-seed_businesses = load_json('partnerzy_biznes_startowe.json')
 previous_pending = load_json('partnerzy_biznes_oczekujace.json')
 
 approved = {}
-for item in previous_approved + seed_businesses:
+for item in previous_approved:
     approved[business_key(item)] = item
 
 pending = {business_key(item): item for item in previous_pending}
