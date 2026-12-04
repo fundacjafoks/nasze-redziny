@@ -20,7 +20,7 @@ function addHealthSubmission(e){
  api('/rest/v1/health_submissions',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(data)}).then(function(){el('nrHealthSubmissionForm').reset();status('nrHealthSubmitStatus','Dziękujemy! Zgłoszenie placówki zostało wysłane do weryfikacji.')}).catch(function(err){status('nrHealthSubmitStatus','Nie udało się wysłać zgłoszenia: '+err.message,true)})
 }
 function addSubmission(e){e.preventDefault();var data={company_name:el('nrCompanyName').value.trim(),contact_person:el('nrContact').value.trim(),phone:el('nrPhone').value.trim(),email:el('nrEmail').value.trim(),address:el('nrAddress').value.trim(),category_name:el('nrCategory').value,description:el('nrDescription').value.trim(),website:el('nrWebsite').value.trim(),status:'pending'};if(data.company_name.length<2){status('nrSubmitStatus','Podaj nazwę firmy.',true);return}api('/rest/v1/company_submissions',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(data)}).then(function(){el('nrSubmissionForm').reset();status('nrSubmitStatus','Dziękujemy! Zgłoszenie zostało wysłane do weryfikacji.')}).catch(function(err){status('nrSubmitStatus','Nie udało się wysłać zgłoszenia: '+err.message,true)})}
-function login(e){e.preventDefault();status('nrAdminStatus','Logowanie…');fetch(BASE+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({email:el('nrAdminEmail').value.trim(),password:el('nrAdminPassword').value})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.msg||d.message||'Nieprawidłowy e-mail lub hasło');return d})}).then(function(d){token=d.access_token;user=d.user;return api('/rest/v1/rpc/is_app_admin',{method:'POST',body:'{}'})}).then(function(ok){if(ok!==true)throw new Error('To konto nie ma uprawnień administratora.');status('nrAdminStatus','Zalogowano jako administrator.');el('nrAdminLogin').hidden=true;el('nrAdminPanel').hidden=false;loadAdminCompanies();return refreshAdmin()}).catch(function(err){token=null;user=null;status('nrAdminStatus',err.message,true)})}
+function login(e){e.preventDefault();status('nrAdminStatus','Logowanie…');fetch(BASE+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({email:el('nrAdminEmail').value.trim(),password:el('nrAdminPassword').value})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.msg||d.message||'Nieprawidłowy e-mail lub hasło');return d})}).then(function(d){token=d.access_token;user=d.user;return api('/rest/v1/rpc/is_app_admin',{method:'POST',body:'{}'})}).then(function(ok){if(ok!==true)throw new Error('To konto nie ma uprawnień administratora.');status('nrAdminStatus','Zalogowano jako administrator.');el('nrAdminLogin').hidden=true;el('nrAdminPanel').hidden=false;loadAdminCompanies();loadAdminHealth();return refreshAdmin()}).catch(function(err){token=null;user=null;status('nrAdminStatus',err.message,true)})}
 function loadAdminCompanies(){
  return Promise.all([
   fetch('partnerzy_biznes.json?'+Date.now()).then(function(r){if(!r.ok)throw new Error('Nie można pobrać katalogu firm');return r.json()}),
@@ -35,6 +35,32 @@ function loadAdminCompanies(){
    if(!box.innerHTML)box.innerHTML='<p class="meta">Brak firm w katalogu.</p>';
   });
  }).catch(function(err){status('nrAdminStatus','Nie można pobrać firm: '+err.message,true)})
+}
+function loadAdminHealth(){
+ return Promise.all([
+  fetch('zdrowie_apteki.json?'+Date.now()).then(function(r){if(!r.ok)throw new Error('Nie można pobrać katalogu zdrowia');return r.json()}),
+  fetch('apteki_zweryfikowane.json?'+Date.now()).then(function(r){return r.ok?r.json():[]}).catch(function(){return []}),
+  api('/rest/v1/health_removals?select=osm_id')
+ ]).then(function(a){
+  var removed={};(a[2]||[]).forEach(function(x){removed[x.osm_id]=true});
+  var seeds=(a[0]||[]).concat(a[1]||[]).filter(function(x){return x.osm_id&&!removed[x.osm_id]});
+  var box=el('nrAdminHealthPlaces');
+  box.innerHTML=seeds.map(function(x){return '<article class="card"><b>'+esc(x.name)+'</b><p>'+esc(x.address||'')+' · '+esc(x.city||'')+'</p><button class="btn sm" type="button" data-health-seed-delete="'+esc(x.osm_id)+'">Usuń placówkę</button></article>'}).join('');
+  return api('/rest/v1/health_places?select=*&order=name.asc').then(function(rows){
+   box.innerHTML+=(rows||[]).map(function(x){return '<article class="card"><b>'+esc(x.name)+'</b><p>'+esc(x.address||'')+' · '+esc(x.phone||'')+'</p><button class="btn sm" type="button" data-health-place-delete="'+esc(x.id)+'">Usuń placówkę</button></article>'}).join('');
+   if(!box.innerHTML)box.innerHTML='<p class="meta">Brak placówek w katalogu.</p>';
+  });
+ }).catch(function(err){status('nrAdminStatus','Nie można pobrać placówek zdrowia: '+err.message,true)})
+}
+function deleteSeedHealth(osmId){
+ if(!window.confirm('Czy na pewno chcesz usunąć tę placówkę zdrowia z katalogu?'))return;
+ api('/rest/v1/health_removals',{method:'POST',headers:{'Prefer':'return=minimal,resolution=ignore-duplicates'},body:JSON.stringify({osm_id:osmId})})
+ .then(function(){status('nrAdminStatus','Placówka została usunięta z katalogu.');loadAdminHealth();loadRemote()})
+ .catch(function(err){status('nrAdminStatus','Nie udało się usunąć placówki: '+err.message,true)})
+}
+function deleteHealthPlace(id){
+ if(!window.confirm('Czy na pewno chcesz trwale usunąć tę placówkę zdrowia?'))return;
+ api('/rest/v1/health_places?id=eq.'+encodeURIComponent(id),{method:'DELETE'}).then(function(){status('nrAdminStatus','Placówka została usunięta z katalogu.');loadAdminHealth();loadRemote()}).catch(function(err){status('nrAdminStatus','Nie udało się usunąć placówki: '+err.message,true)})
 }
 function deleteSeedCompany(osmId){
  if(!window.confirm('Czy na pewno chcesz usunąć tę firmę z katalogu?'))return;
@@ -62,5 +88,5 @@ function decideHealth(id,approved){
  }).then(function(){refreshAdmin();loadRemote()}).catch(function(err){status('nrAdminStatus','Błąd zapisu placówki: '+err.message,true);refreshAdmin()})
 }
 function logout(){token=null;user=null;el('nrAdminLogin').hidden=false;el('nrAdminPanel').hidden=true;el('nrAdminPassword').value='';status('nrAdminStatus','Wylogowano.')}
-document.addEventListener('DOMContentLoaded',function(){if(!BASE||!KEY)return;el('nrSubmissionForm')&&el('nrSubmissionForm').addEventListener('submit',addSubmission);el('nrHealthSubmissionForm')&&el('nrHealthSubmissionForm').addEventListener('submit',addHealthSubmission);el('nrAdminLogin')&&el('nrAdminLogin').addEventListener('submit',login);el('nrAdminLogout')&&el('nrAdminLogout').addEventListener('click',logout);el('nrRefreshPending')&&el('nrRefreshPending').addEventListener('click',refreshAdmin);document.addEventListener('click',function(e){var a=e.target.closest('[data-approve]'),r=e.target.closest('[data-reject]');if(a)decide(a.getAttribute('data-approve'),true);if(r)decide(r.getAttribute('data-reject'),false);var sd=e.target.closest('[data-seed-delete]');if(sd)deleteSeedCompany(sd.getAttribute('data-seed-delete'));var cd=e.target.closest('[data-company-delete]');if(cd)deleteCompany(cd.getAttribute('data-company-delete'));var ha=e.target.closest('[data-health-approve]'),hr=e.target.closest('[data-health-reject]');if(ha)decideHealth(ha.getAttribute('data-health-approve'),true);if(hr)decideHealth(hr.getAttribute('data-health-reject'),false)})});
+document.addEventListener('DOMContentLoaded',function(){if(!BASE||!KEY)return;el('nrSubmissionForm')&&el('nrSubmissionForm').addEventListener('submit',addSubmission);el('nrHealthSubmissionForm')&&el('nrHealthSubmissionForm').addEventListener('submit',addHealthSubmission);el('nrAdminLogin')&&el('nrAdminLogin').addEventListener('submit',login);el('nrAdminLogout')&&el('nrAdminLogout').addEventListener('click',logout);el('nrRefreshPending')&&el('nrRefreshPending').addEventListener('click',refreshAdmin);document.addEventListener('click',function(e){var a=e.target.closest('[data-approve]'),r=e.target.closest('[data-reject]');if(a)decide(a.getAttribute('data-approve'),true);if(r)decide(r.getAttribute('data-reject'),false);var sd=e.target.closest('[data-seed-delete]');if(sd)deleteSeedCompany(sd.getAttribute('data-seed-delete'));var cd=e.target.closest('[data-company-delete]');if(cd)deleteCompany(cd.getAttribute('data-company-delete'));var hsd=e.target.closest('[data-health-seed-delete]');if(hsd)deleteSeedHealth(hsd.getAttribute('data-health-seed-delete'));var hpd=e.target.closest('[data-health-place-delete]');if(hpd)deleteHealthPlace(hpd.getAttribute('data-health-place-delete'));var ha=e.target.closest('[data-health-approve]'),hr=e.target.closest('[data-health-reject]');if(ha)decideHealth(ha.getAttribute('data-health-approve'),true);if(hr)decideHealth(hr.getAttribute('data-health-reject'),false)})});
 })();
