@@ -93,7 +93,7 @@ jobs:
             var B = "https://fundacjafoks.github.io/nasze-redziny/";
             var TIMEOUT = 25000;
             window.fetch = function(u, o) {
-              var m = typeof u === "string" && u.match(/(news|schedule|zdrowie_apteki|partnerzy_biznes|apteki_zweryfikowane|informator_gminny)\\.json/);
+              var m = typeof u === "string" && u.match(/(news|schedule|zdrowie_apteki|partnerzy_biznes|apteki_zweryfikowane|informator_gminny)\.json/);
               if (!m) return f(u, o);
               var name = m[0];
               var q = u.indexOf("?") > -1 ? u.slice(u.indexOf("?")) : "";
