@@ -196,7 +196,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     <p class="meta">Dziękujemy za każdą okazaną pomoc i wsparcie!</p>
   </div>
   <div class="logo" style="max-width:8rem;margin:20px auto 0"><img data-logo alt="Logo Fundacji FOKS" width="180" height="193" style="cursor:pointer;touch-action:manipulation"></div>
-  <p class="note" style="text-align:center">Wersja 1.0. Dane pochodzą z oficjalnej strony redziny.pl. Nie jest to aplikacja Urzędu Gminy. Tworzy ją <a href="https://spis.ngo.pl/550835-fundacja-oswiatowo-kulturalno-sportowa-foks" target="_blank" rel="noopener" style="text-decoration:underline">Fundacja FOKS</a>.</p>
+  <p class="note" style="text-align:center">Wersja <strong id="appVersionHero">1.0.000</strong>. Dane pochodzą z oficjalnej strony redziny.pl. Nie jest to aplikacja Urzędu Gminy. Tworzy ją <a href="https://spis.ngo.pl/550835-fundacja-oswiatowo-kulturalno-sportowa-foks" target="_blank" rel="noopener" style="text-decoration:underline">Fundacja FOKS</a>.</p>
 </section>
 
 <section class="view" id="v-news">
@@ -393,7 +393,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <h2>O aplikacji</h2>
   <div class="card">
     <div class="logo"><img id="nrAdminSecretLogo" data-logo alt="Logo Fundacji FOKS" width="180" height="193" style="cursor:pointer;touch-action:manipulation"></div>
-    <p style="margin:0 0 10px">Aplikację tworzy Fundacja Oświatowo - Kulturalno - Sportowa „FOKS” z Rędzin. Wersja 1.0. Aplikacja nie jest oficjalną aplikacją Urzędu Gminy.</p>
+    <p style="margin:0 0 10px">Aplikację tworzy Fundacja Oświatowo - Kulturalno - Sportowa „FOKS” z Rędzin. Wersja <strong id="appVersionAbout">1.0.000</strong>. Aplikacja nie jest oficjalną aplikacją Urzędu Gminy.</p>
     <a class="btn" style="margin:8px 8px 0 0" target="_blank" rel="noopener" href="https://spis.ngo.pl/550835-fundacja-oswiatowo-kulturalno-sportowa-foks"><svg class="bi" aria-hidden="true" focusable="false"><use href="#l-w"/></svg>Strona Fundacji FOKS</a>
     <a class="btn" style="margin:8px 8px 0 0" target="_blank" rel="noopener" href="https://www.facebook.com/FundacjaFoks/"><svg class="bi" aria-hidden="true" focusable="false"><use href="#l-f"/></svg>Facebook Fundacji</a>
     <p style="margin:18px 0 0;text-align:center"><button type="button" class="author-link" data-go="autor" aria-label="Otwórz informacje o autorze aplikacji"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.5 3.2-5.5 7-5.5s6.5 2 7 5.5"/></svg>Autor i wykonanie</button></p>
@@ -844,6 +844,9 @@ document.getElementById("copyDonationAccount")?.addEventListener("click",async f
 var h=(location.hash||"").slice(1);
 go(VIEWS.indexOf(h)>-1?h:"start",true);
 window.addEventListener("hashchange",function(){var x=location.hash.slice(1);if(VIEWS.indexOf(x)>-1)go(x)});
+</script>
+<script>
+fetch("app-version.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Error("version");return r.json()}).then(function(v){if(!v||!/^\\d+\\.\\d+\\.\\d{3}$/.test(v.version))return;document.querySelectorAll("#appVersionHero,#appVersionAbout").forEach(function(el){el.textContent=v.version})}).catch(function(){});
 </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-app.js?v=ngo-map-20261204-1"></script>
