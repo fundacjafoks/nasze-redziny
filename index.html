@@ -283,6 +283,17 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <label for="nrCategory">Branża</label><select id="nrCategory"><option>Inne</option><option>Gastronomia</option><option>Sklepy</option><option>Usługi</option><option>Budownictwo i remonty</option><option>Transport</option><option>Zdrowie i uroda</option><option>Edukacja</option><option>Sport i rekreacja</option></select>
       <label for="nrWebsite">Strona internetowa</label><input id="nrWebsite" type="url" maxlength="500">
       <label for="nrDescription">Opis działalności</label><textarea id="nrDescription" rows="3" maxlength="2000"></textarea>
+      <div class="form-rules" style="margin-top:1rem;font-size:.9rem">
+        <p><strong>Zasady publikacji:</strong> Dodanie wizytówki jest całkowicie bezpłatne. Przyjmujemy wyłącznie zgłoszenia podmiotów posiadających siedzibę, stałe miejsce wykonywania działalności lub rozliczających podatki na terenie gminy Rędziny. Wpis pojawi się w katalogu po weryfikacji przez administratora Fundacji „FOKS”.</p>
+        <label style="display:flex;align-items:flex-start;gap:.5rem;margin:1rem 0;cursor:pointer">
+          <input type="checkbox" id="nrRodoConsent" name="rodo_consent" required style="margin-top:.25rem;min-width:20px;min-height:20px">
+          <span>Akceptuję zasady katalogu, potwierdzam powiązanie podmiotu z gminą Rędziny i wyrażam zgodę na przetwarzanie podanych danych osobowych przez Fundację „FOKS” w celu weryfikacji i publikacji wpisu w aplikacji. *</span>
+        </label>
+        <details>
+          <summary style="cursor:pointer;text-decoration:underline">Informacja o przetwarzaniu danych (RODO)</summary>
+          <p style="margin-top:.5rem;opacity:.9">Administratorem danych jest Fundacja Oświatowo-Kulturalno-Sportowa „FOKS” z siedzibą w Rędzinach. Dane przetwarzane są dobrowolnie na podstawie zgody (art. 6 ust. 1 lit. a RODO) wyłącznie w celu weryfikacji i prezentacji wizytówki w aplikacji „Nasze Rędziny”. Masz prawo wglądu do danych, ich poprawiania oraz żądania ich usunięcia z katalogu w dowolnym momencie.</p>
+        </details>
+      </div>
       <button class="btn full" type="submit">Wyślij zgłoszenie do weryfikacji</button><p id="nrSubmitStatus" class="meta" aria-live="polite"></p>
     </form>
   </div>
