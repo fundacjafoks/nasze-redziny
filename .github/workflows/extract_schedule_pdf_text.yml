@@ -1,0 +1,23 @@
+name: Odczyt tekstu z archiwum PDF
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "45 5 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: schedule-pdf-text-extraction
+  cancel-in-progress: false
+jobs:
+  extract-text:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Przygotuj narzędzie do odczytu PDF
+        run: python3 -m pip install --disable-pip-version-check "PyMuPDF>=1.24,<2"
+      - name: Odczytaj tekst z oczekujących dokumentów
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 scripts/extract_schedule_pdf_text.py
