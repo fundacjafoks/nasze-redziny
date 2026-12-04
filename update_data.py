@@ -79,28 +79,60 @@ for el in raw_data.get('elements', []):
         poi.update({'category': 'informator', 'allow_discounts': False, 'allow_promotions': False})
         uzytecznosc_pub.append(poi)
 
-# Zachowaj startową listę lokalnych firm i połącz ją z danymi OSM.
-try:
-    with open('partnerzy_biznes_startowe.json', encoding='utf-8') as src:
-        seed_businesses = json.load(src)
-except (OSError, ValueError):
-    seed_businesses = []
-merged_businesses = {}
-for item in seed_businesses + partnerzy_biznes:
-    key = '|'.join(str(item.get(k, '')).strip().lower() for k in ('name', 'address', 'city'))
-    if key not in merged_businesses:
-        merged_businesses[key] = item
+# Zachowaj dotychczas opublikowane firmy. Nowe firmy OSM trafiają do kolejki
+# i nie są publikowane bez decyzji administratora.
+def business_key(item):
+    return '|'.join(str(item.get(k, '')).strip().casefold() for k in ('name', 'address', 'city'))
+
+def load_json(filename):
+    try:
+        with open(filename, encoding='utf-8') as src:
+            data = json.load(src)
+            return data if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+def save_json_atomic(filename, dataset):
+    temporary = filename + '.tmp'
+    with open(temporary, 'w', encoding='utf-8') as out:
+        json.dump(dataset, out, ensure_ascii=False, indent=2)
+    import os
+    os.replace(temporary, filename)
+
+previous_approved = load_json('partnerzy_biznes.json')
+seed_businesses = load_json('partnerzy_biznes_startowe.json')
+previous_pending = load_json('partnerzy_biznes_oczekujace.json')
+
+approved = {}
+for item in previous_approved + seed_businesses:
+    approved[business_key(item)] = item
+
+pending = {business_key(item): item for item in previous_pending}
+for item in partnerzy_biznes:
+    key = business_key(item)
+    if key in approved:
+        # Aktualizuj dane istniejącej, już opublikowanej firmy.
+        approved[key] = {**approved[key], **{k: v for k, v in item.items() if v not in ('', None)}}
+        pending.pop(key, None)
     else:
-        # Dane OSM uzupełniają rekord startowy, nie kasując ręcznie podanych kontaktów.
-        merged_businesses[key] = {**merged_businesses[key], **{k: v for k, v in item.items() if v not in ('', None)}}
-partnerzy_biznes = list(merged_businesses.values())
+        # Nowe firmy pozostają ukryte do czasu decyzji administratora.
+        pending[key] = item
+
+# Nie kasuj wcześniej opublikowanych wpisów tylko dlatego, że OSM chwilowo ich nie zwrócił.
+approved_businesses = list(approved.values())
+pending_businesses = list(pending.values())
 
 for filename, dataset in [
     ('zdrowie_apteki.json', zdrowie_apteki),
-    ('partnerzy_biznes.json', partnerzy_biznes),
+    ('partnerzy_biznes.json', approved_businesses),
+    ('partnerzy_biznes_oczekujace.json', pending_businesses),
     ('informator_gminny.json', uzytecznosc_pub)
 ]:
-    with open(filename, 'w', encoding='utf-8') as out:
-        json.dump(dataset, out, ensure_ascii=False, indent=2)
+    save_json_atomic(filename, dataset)
 
-print(f"Gotowe! Zdrowie: {len(zdrowie_apteki)}, Biznes: {len(partnerzy_biznes)}, Informator: {len(uzytecznosc_pub)}")
+print(
+    f"Gotowe! Zdrowie: {len(zdrowie_apteki)}, "
+    f"Firmy opublikowane: {len(approved_businesses)}, "
+    f"Firmy oczekujące na zatwierdzenie: {len(pending_businesses)}, "
+    f"Informator: {len(uzytecznosc_pub)}"
+)
