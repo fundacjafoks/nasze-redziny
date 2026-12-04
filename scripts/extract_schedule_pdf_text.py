@@ -30,7 +30,7 @@ def request(url, key, method="GET", body=None, headers=None, timeout=90):
 
 
 def main():
-    import fitz  # PyMuPDF
+    import pymupdf
 
     base = os.environ["SUPABASE_URL"].rstrip("/")
     key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
@@ -53,7 +53,7 @@ def main():
             if len(pdf) > MAX_PDF_BYTES:
                 raise RuntimeError("PDF exceeds the 20 MB processing limit")
 
-            with fitz.open(stream=pdf, filetype="pdf") as source:
+            with pymupdf.open(stream=pdf, filetype="pdf") as source:
                 page_count = source.page_count
                 if page_count > MAX_PAGES:
                     raise RuntimeError(f"PDF has too many pages ({page_count}; limit {MAX_PAGES})")
