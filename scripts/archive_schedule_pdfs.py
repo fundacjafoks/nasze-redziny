@@ -93,15 +93,41 @@ def supabase(method, path, body=None, extra=None):
         headers["Content-Type"] = "application/json"
     return request(base + path, data=data, headers=headers, method=method)[0]
 
-def already_archived(url):
-    query = urllib.parse.urlencode({"select": "id", "source_url": "eq." + url, "limit": "1"})
+def find_archived(url):
+    query = urllib.parse.urlencode({
+        "select": "id,kind,storage_path,file_name,sha256",
+        "source_url": "eq." + url,
+        "limit": "1"
+    })
     rows = json.loads(supabase("GET", "/rest/v1/schedule_documents?" + query))
-    return bool(rows)
+    return rows[0] if rows else None
+
+def storage_object_path(storage_path):
+    return "/storage/v1/object/schedule-pdfs/" + "/".join(
+        urllib.parse.quote(part, safe="") for part in storage_path.split("/")
+    )
+
+def archive_history(doc, action, message, details):
+    supabase("POST", "/rest/v1/schedule_import_history", {
+        "document_id": doc["id"], "kind": doc["kind"], "action": action,
+        "status": "success", "message": message, "details": details
+    }, {"Prefer": "return=minimal"})
 
 def archive(kind, url, title):
-    if already_archived(url):
-        print("Already archived:", url)
-        return
+    existing = find_archived(url)
+    repair_existing = False
+    if existing:
+        try:
+            stored = supabase("GET", storage_object_path(existing["storage_path"]))
+            if stored.startswith(b"%PDF-"):
+                print("Already archived:", url)
+                return
+            repair_existing = True
+        except RuntimeError as error:
+            if "NoSuchKey" not in str(error) and '"404"' not in str(error) and "not_found" not in str(error):
+                raise
+            repair_existing = True
+            print("ARCHIVE_REPAIR needed: missing Storage object for", existing["file_name"])
     try:
         pdf, _ = request(url, timeout=90)
     except RuntimeError as e:
@@ -120,10 +146,16 @@ def archive(kind, url, title):
     filename = urllib.parse.unquote(parsed.path.rsplit("/", 1)[-1]) or (digest + ".pdf")
     filename = re.sub(r"[^A-Za-z0-9._-]+", "_", filename)[:120]
     stamp = datetime.now(timezone.utc).strftime("%Y/%m")
-    storage_path = f"{kind}/{stamp}/{digest[:16]}_{filename}"
-    encoded_path = "/".join(urllib.parse.quote(p, safe="") for p in storage_path.split("/"))
-    supabase("POST", "/storage/v1/object/schedule-pdfs/" + encoded_path, pdf,
-             {"Content-Type": "application/pdf", "x-upsert": "false"})
+    storage_path = existing["storage_path"] if repair_existing else f"{kind}/{stamp}/{digest[:16]}_{filename}"
+    object_path = storage_object_path(storage_path)
+    supabase("POST", object_path, pdf,
+             {"Content-Type": "application/pdf", "x-upsert": "true" if repair_existing else "false"})
+    if repair_existing:
+        archive_history(existing, "storage_repair",
+                        "Brakujący plik PDF odtworzono z oficjalnego źródła. Dokument pozostaje nieopublikowany.",
+                        {"source_url": url, "sha256": digest, "file_size": len(pdf)})
+        print("REPAIRED", kind, filename, len(pdf), "bytes")
+        return
     record = {
         "kind": kind, "title": title[:250], "source_url": url,
         "storage_path": storage_path, "file_name": filename,
