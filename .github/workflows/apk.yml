@@ -1,4 +1,4 @@
-name: Zbuduj APK
+name: Zbuduj APK — Release 1.0
 on:
   workflow_dispatch:
   push:
@@ -124,7 +124,7 @@ jobs:
           s = p.read_text()
           block = """android {
               signingConfigs {
-                  debug {
+                  release {
                       storeFile file(System.getProperty("user.home") + "/.android/debug.keystore")
                       storePassword System.getenv("DEBUG_KEYSTORE_PASSWORD")
                       keyAlias "naszeredziny"
@@ -137,6 +137,11 @@ jobs:
           if "android {" not in s:
               raise SystemExit("Nie znaleziono bloku android w app/build.gradle.")
           s = s.replace("android {", block, 1)
+          import re
+          pattern = r"(buildTypes\s*\{\s*release\s*\{)"
+          s, count = re.subn(pattern, r"\1\n            signingConfig signingConfigs.release", s, count=1)
+          if count != 1:
+              raise SystemExit("Nie znaleziono sekcji buildTypes.release — nie można bezpiecznie skonfigurować podpisu.")
           p.write_text(s)
           PY
       - name: Buduj (ponawiaj przy limitach Maven)
@@ -153,7 +158,7 @@ jobs:
           chmod +x gradlew
           for attempt in 1 2 3; do
             echo "Budowanie APK — próba $attempt/3"
-            if ./gradlew assembleDebug --no-daemon --stacktrace; then
+            if ./gradlew assembleRelease --no-daemon --stacktrace; then
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
@@ -170,7 +175,7 @@ jobs:
         run: |
           gh release delete apk-latest -y --cleanup-tag || true
           for i in 1 2 3; do
-            gh release create apk-latest apk/android/app/build/outputs/apk/debug/app-debug.apk \
-              --title "Nasze Rędziny (APK)" --notes "Wersja z podstronami i działaniem offline" && break
+            gh release create apk-latest apk/android/app/build/outputs/apk/release/app-release.apk \
+              --title "Nasze Rędziny 1.0 — Release" --notes "Pierwsze wydanie produkcyjne aplikacji Nasze Rędziny. APK podpisany stałym kluczem aplikacji." && break
             echo "Próba $i nieudana, ponawiam"; sleep 15
           done
