@@ -846,7 +846,7 @@ go(VIEWS.indexOf(h)>-1?h:"start",true);
 window.addEventListener("hashchange",function(){var x=location.hash.slice(1);if(VIEWS.indexOf(x)>-1)go(x)});
 </script>
 <script>
-fetch("app-version.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Error("version");return r.json()}).then(function(v){if(!v||!/^\\d+\\.\\d+\\.\\d{3}$/.test(v.version))return;document.querySelectorAll("#appVersionHero,#appVersionAbout").forEach(function(el){el.textContent=v.version})}).catch(function(){});
+fetch("app-version.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Error("version");return r.json()}).then(function(v){if(!v||!/^\d+\.\d+\.\d{3}$/.test(v.version))return;document.querySelectorAll("#appVersionHero,#appVersionAbout").forEach(function(el){el.textContent=v.version})}).catch(function(){});
 </script>
 <script src="supabase-config.js"></script>
 <script src="supabase-app.js?v=ngo-map-20261204-1"></script>
