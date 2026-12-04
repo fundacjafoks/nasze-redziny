@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/apk.yml
+      - app-version.json
       - index.html
       - supabase-config.js
       - supabase-app.js
@@ -33,6 +34,38 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Zwiększ numer wersji wydania
+        run: |
+          set -e
+          VERSION_INFO="$(python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          p = Path("app-version.json")
+          data = json.loads(p.read_text())
+          match = re.fullmatch(r"(\d+)\.(\d+)\.(\d{3})", data.get("version", ""))
+          if not match:
+              raise SystemExit("Nieprawidłowy format wersji w app-version.json (oczekiwano X.Y.ZZZ).")
+          major, minor, patch = map(int, match.groups())
+          patch += 1
+          if patch > 999:
+              raise SystemExit("Wyczerpano numerację poprawek. Wymagana zmiana wersji funkcjonalnej.")
+          version = f"{major}.{minor}.{patch:03d}"
+          code = major * 100000 + minor * 1000 + patch
+          data["version"] = version
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+          print(version, code)
+          PY
+          )"
+          APP_VERSION="$(echo "$VERSION_INFO" | awk '{print $1}')"
+          APP_VERSION_CODE="$(echo "$VERSION_INFO" | awk '{print $2}')"
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+          echo "APP_VERSION_CODE=$APP_VERSION_CODE" >> "$GITHUB_ENV"
+          echo "Budowana wersja: $APP_VERSION (versionCode $APP_VERSION_CODE)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app-version.json
+          git commit -m "Wersja aplikacji $APP_VERSION"
+          git push
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v5
@@ -80,7 +113,7 @@ jobs:
                    zdrowie_apteki.json partnerzy_biznes.json apteki_zweryfikowane.json informator_gminny.json \
                    senior.html senior.css senior.js \
                    standardy.html standardy.css standardy.js standardy-tresc.js \
-                   standardy-ochrony-maloletnich.pdf; do
+                   standardy-ochrony-maloletnich.pdf app-version.json; do
             if [ -f "../$f" ]; then cp "../$f" "www/$f"; else echo "::warning::Brak pliku $f w repo, pomijam"; fi
           done
           convert ../icon.jpg -resize 1024x1024 -gravity center -background "#F7F3E7" -extent 1024x1024 PNG32:assets/icon-only.png
@@ -137,6 +170,13 @@ jobs:
           if "android {" not in s:
               raise SystemExit("Nie znaleziono bloku android w app/build.gradle.")
           s = s.replace("android {", block, 1)
+          import re, os
+          version_name = os.environ["APP_VERSION"]
+          version_code = os.environ["APP_VERSION_CODE"]
+          s, version_code_count = re.subn(r"(?m)^(\\s*versionCode\\s+)\\d+", r"\\g<1>" + version_code, s, count=1)
+          s, version_name_count = re.subn(r'(?m)^(\\s*versionName\\s+)[\\"\\'].*?[\\"\\']', lambda m: m.group(1) + '"' + version_name + '"', s, count=1)
+          if version_code_count != 1 or version_name_count != 1:
+              raise SystemExit("Nie udało się ustawić versionCode/versionName w Gradle.")
           import re
           pattern = r"(buildTypes\s*\{\s*release\s*\{)"
           s, count = re.subn(pattern, r"\1\n            signingConfig signingConfigs.release", s, count=1)
@@ -176,6 +216,6 @@ jobs:
           gh release delete apk-latest -y --cleanup-tag || true
           for i in 1 2 3; do
             gh release create apk-latest apk/android/app/build/outputs/apk/release/app-release.apk \
-              --title "Nasze Rędziny 1.0 — Release" --notes "Pierwsze wydanie produkcyjne aplikacji Nasze Rędziny. APK podpisany stałym kluczem aplikacji." && break
+              --title "Nasze Rędziny $APP_VERSION" --notes "Wersja aplikacji: $APP_VERSION. Numer Android versionCode: $APP_VERSION_CODE. APK podpisany stałym kluczem aplikacji." && break
             echo "Próba $i nieudana, ponawiam"; sleep 15
           done
