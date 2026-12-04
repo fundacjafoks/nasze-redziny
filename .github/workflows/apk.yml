@@ -173,8 +173,8 @@ jobs:
           import re, os
           version_name = os.environ["APP_VERSION"]
           version_code = os.environ["APP_VERSION_CODE"]
-          s, version_code_count = re.subn(r"(?m)^(\\s*versionCode\\s+)\\d+", r"\\g<1>" + version_code, s, count=1)
-          s, version_name_count = re.subn(r'(?m)^(\\s*versionName\\s+)[\\"\\'].*?[\\"\\']', lambda m: m.group(1) + '"' + version_name + '"', s, count=1)
+          s, version_code_count = re.subn(r"(?m)^(\s*versionCode\s+)\d+", lambda m: m.group(1) + version_code, s, count=1)
+          s, version_name_count = re.subn(r'(?m)^(\s*versionName\s+)"[^"]*"', lambda m: m.group(1) + '"' + version_name + '"', s, count=1)
           if version_code_count != 1 or version_name_count != 1:
               raise SystemExit("Nie udało się ustawić versionCode/versionName w Gradle.")
           import re
