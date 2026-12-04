@@ -59,7 +59,25 @@ nav button[aria-current="page"]{color:var(--pine);font-weight:700}
 .view{display:none}.view.on{display:block}
 .note{font-size:0.75rem;color:var(--mute);margin-top:18px}.author-link{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:0;background:transparent;color:var(--mute);font:inherit;font-size:.78rem;cursor:pointer}.author-link svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .src{font-size:0.75rem;color:var(--mute);margin:-4px 0 12px}
-#gzkStop{font-size:.9rem;padding:11px 12px}#gzkStop option{font-size:13px;line-height:1.7;padding:12px 10px}.gzk-row{display:grid;grid-template-columns:3rem 1fr;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);align-items:start}.gzk-row:last-child{border:0}.gzk-hour{font-weight:800;font-variant-numeric:tabular-nums;color:var(--pine)}.gzk-times{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.gzk-empty{color:var(--mute);font-size:.875rem;padding:10px 0}
+/* Czytelniejsze pola wyboru i własne listy w aplikacji */
+select{font-size:1rem;min-height:48px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 20px,calc(100% - 12px) 20px;background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:38px}
+.nr-native-select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;clip:rect(0 0 0 0)!important}
+.nr-picker{position:relative;width:100%;margin:0}
+.nr-picker-trigger{width:100%;min-height:50px;padding:12px 42px 12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surf);color:var(--ink);font:inherit;font-size:.96rem;line-height:1.35;text-align:left;position:relative;cursor:pointer}
+.nr-picker-trigger:after{content:"";position:absolute;right:17px;top:50%;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg)}
+.nr-picker-shade{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px}
+.nr-picker-panel{width:min(100%,560px);max-height:min(78vh,720px);display:flex;flex-direction:column;background:var(--surf);color:var(--ink);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.35)}
+.nr-picker-heading{padding:16px 18px 10px;font-size:.9rem;font-weight:700;color:var(--mute)}
+.nr-picker-search{margin:0 14px 10px;width:calc(100% - 28px);min-height:44px;font-size:1rem}
+.nr-picker-options{overflow-y:auto;overscroll-behavior:contain}
+.nr-picker-option{width:100%;min-height:56px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:transparent;color:var(--ink);border:0;border-top:1px solid var(--line);font:inherit;font-size:1rem;line-height:1.35;cursor:pointer}
+.nr-picker-option[aria-selected="true"]{background:color-mix(in srgb,var(--pine) 14%,var(--surf));font-weight:700}
+.nr-picker-check{color:var(--pine);font-size:1.15rem;flex:none}
+.nr-direction{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;background:color-mix(in srgb,var(--pine) 16%,var(--surf));color:var(--pine);font-size:.78rem;font-weight:700;white-space:nowrap}
+.nr-direction .nr-dir-dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .nr-direction{color:#8ed8b8}}
+:root[data-theme="dark"] .nr-direction{color:#8ed8b8}
+#gzkStop{font-size:.9rem;padding:11px 12px}.gzk-row{display:grid;grid-template-columns:3rem 1fr;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);align-items:start}.gzk-row:last-child{border:0}.gzk-hour{font-weight:800;font-variant-numeric:tabular-nums;color:var(--pine)}.gzk-times{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.gzk-empty{color:var(--mute);font-size:.875rem;padding:10px 0}
 .poi-map{display:block;box-sizing:border-box;height:min(72vh,680px);min-height:360px;width:100%;max-width:100%;min-width:0;position:relative;left:auto;transform:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surf);margin:10px 0 8px;z-index:1}.poi-map .leaflet-container{width:100%;height:100%;overflow:hidden}.poi-map .leaflet-tile-container img,.poi-map img.leaflet-tile{display:block!important;position:absolute!important;width:256px!important;height:256px!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;box-sizing:content-box!important}.poi-map .leaflet-pane,.poi-map .leaflet-tile,.poi-map .leaflet-marker-icon,.poi-map .leaflet-marker-shadow{box-sizing:content-box}.poi-map-controls{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surf)}.poi-map-controls label{margin:0;white-space:nowrap;font-size:.85rem}.poi-map-controls input[type=range]{flex:1;min-width:0;width:auto;padding:0;accent-color:var(--pine)}.poi-map-controls output{min-width:2.5rem;text-align:right;font-size:.85rem;font-variant-numeric:tabular-nums;color:var(--mute)}.poi-map-status{font-size:.8rem;color:var(--mute);margin:4px 0 8px}.leaflet-container{font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
 
 
@@ -573,6 +591,45 @@ function setMail(){
 }
 ["#cat","#where","#desc"].forEach(function(q){$(q).addEventListener("input",setMail)});setMail();
 var GZK=[];
+/* Wspólny, czytelny wybór zamiast natywnego okna Androida. */
+function nrPickerLabel(sel){var o=sel.options[sel.selectedIndex];return o?o.textContent.trim():"Wybierz…"}
+function nrRefreshPicker(sel){var w=sel._nrPicker;if(w){var b=w.querySelector(".nr-picker-trigger");if(b)b.textContent=nrPickerLabel(sel)}}
+function nrOpenPicker(sel){
+ var old=document.querySelector(".nr-picker-shade");if(old)old.remove();
+ var shade=document.createElement("div");shade.className="nr-picker-shade";
+ var panel=document.createElement("div");panel.className="nr-picker-panel";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");
+ var heading=document.createElement("div");heading.className="nr-picker-heading";heading.textContent=sel.getAttribute("aria-label")||((sel.labels&&sel.labels[0]&&sel.labels[0].textContent)||"Wybierz pozycję");panel.appendChild(heading);
+ var searchable=sel.options.length>8,search=null;
+ if(searchable){search=document.createElement("input");search.className="nr-picker-search";search.type="search";search.placeholder="Szukaj na liście…";search.setAttribute("aria-label","Szukaj na liście");panel.appendChild(search)}
+ var list=document.createElement("div");list.className="nr-picker-options";panel.appendChild(list);
+ Array.from(sel.options).forEach(function(opt){
+  var b=document.createElement("button");b.type="button";b.className="nr-picker-option";b.setAttribute("role","option");b.setAttribute("aria-selected",opt.value===sel.value?"true":"false");b.dataset.value=opt.value;
+  var label=document.createElement("span");label.textContent=opt.textContent.trim();b.appendChild(label);
+  if(opt.value===sel.value){var check=document.createElement("span");check.className="nr-picker-check";check.textContent="✓";b.appendChild(check)}
+  b.addEventListener("click",function(){sel.value=opt.value;sel.dispatchEvent(new Event("change",{bubbles:true}));nrRefreshPicker(sel);shade.remove()});
+  list.appendChild(b);
+ });
+ shade.appendChild(panel);document.body.appendChild(shade);
+ shade.addEventListener("click",function(e){if(e.target===shade)shade.remove()});
+ if(search){search.addEventListener("input",function(){var q=search.value.toLocaleLowerCase("pl");Array.from(list.children).forEach(function(b){b.hidden=!b.textContent.toLocaleLowerCase("pl").includes(q)})});search.focus()}
+ var chosen=list.querySelector('[aria-selected="true"]');if(chosen)chosen.scrollIntoView({block:"nearest"});
+}
+function nrEnhanceSelect(sel){
+ if(sel._nrPicker||!sel.options.length)return;
+ var wrap=document.createElement("div");wrap.className="nr-picker";
+ var trigger=document.createElement("button");trigger.type="button";trigger.className="nr-picker-trigger";trigger.textContent=nrPickerLabel(sel);trigger.setAttribute("aria-haspopup","dialog");trigger.setAttribute("aria-expanded","false");
+ trigger.addEventListener("click",function(){nrOpenPicker(sel)});
+ sel.classList.add("nr-native-select");sel.parentNode.insertBefore(wrap,sel);wrap.appendChild(trigger);wrap.appendChild(sel);sel._nrPicker=wrap;
+ var mo=new MutationObserver(function(){nrRefreshPicker(sel)});mo.observe(sel,{childList:true,subtree:true,attributes:true});
+}
+function nrInitPickers(){
+ document.querySelectorAll("select").forEach(nrEnhanceSelect);
+ var observer=new MutationObserver(function(records){records.forEach(function(rec){rec.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.matches&&n.matches("select"))nrEnhanceSelect(n);if(n.querySelectorAll)n.querySelectorAll("select").forEach(nrEnhanceSelect)})})});
+ observer.observe(document.body,{childList:true,subtree:true});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){var shade=document.querySelector(".nr-picker-shade");if(shade)shade.remove()}});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",nrInitPickers);else nrInitPickers();
+function gzkDirectionBadge(direction){var toCity=String(direction||"").toLocaleUpperCase("pl").includes("CZĘSTOCHOWA");return '<span class="nr-direction"><i class="nr-dir-dot"></i> W stronę '+(toCity?"Częstochowy":"Rędzin")+'</span>'}
 function gzkEsc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function gzkCell(v,h){
  if(!v)return "";
@@ -583,7 +640,7 @@ function gzkCell(v,h){
 function renderGzk(){
  var sel=$("#gzkStop"),day=$("#gzkDay"),idx=Number(sel.value),g=GZK[idx];
  if(!g){$("#gzkTable").innerHTML='<p class="gzk-empty">Nie udało się wczytać rozkładów. Spróbuj ponownie po uruchomieniu aplikacji.</p>';return}
- $("#gzkDirection").textContent="Kierunek: "+g.direction;
+ $("#gzkDirection").innerHTML=gzkDirectionBadge(g.direction)+' <span class="meta">Kierunek na tablicy: '+gzkEsc(g.direction)+'</span>';
  var col=g.columns[day.value]||{},hours=Object.keys(col).map(Number).sort(function(a,b){return a-b});
  $("#gzkTable").innerHTML=hours.length?hours.map(function(h){return'<div class="gzk-row"><span class="gzk-hour">'+String(h).padStart(2,"0")+':00</span><span class="gzk-times">'+gzkCell(col[String(h)],h)+'</span></div>'}).join(""):'<p class="gzk-empty">Brak kursów w wybranym rodzaju dnia.</p>';
  try{localStorage.setItem("gzkStop",g.id);localStorage.setItem("gzkDay",day.value)}catch(e){}
@@ -608,7 +665,7 @@ function renderHomeBus(){
  });
  if(!next){info.textContent="Brak kolejnych odjazdów dzisiaj. Sprawdź rozkład jazdy.";count.textContent="";return}
  var diff=next.minutes-nowMin;
- info.textContent="Przystanek: "+g.stop+" · Kierunek: "+g.direction+" · Odjazd "+next.time+(next.mark?" ("+next.mark+")":"");
+ info.innerHTML="Przystanek: "+gzkEsc(g.stop)+" · "+gzkDirectionBadge(g.direction)+"<br>Odjazd "+next.time+(next.mark?" ("+gzkEsc(next.mark)+")":"");
  count.textContent=diff===0?"Teraz":diff<60?"Za "+diff+" min":"Za "+Math.floor(diff/60)+" godz. "+(diff%60)+" min";
  try{localStorage.setItem("homeBusStop",g.id)}catch(e){}
 }
@@ -618,10 +675,10 @@ function loadGzk(){
   var search=$("#gzkSearch"),sel=$("#gzkStop"),saved=null;try{saved=localStorage.getItem("gzkStop")}catch(e){}
   var homeSel=$("#homeBusStop"),homeSaved=null;try{homeSaved=localStorage.getItem("homeBusStop")||saved}catch(e){}
   function fill(){var q=search.value.trim().toLocaleLowerCase("pl");var filtered=GZK.map(function(g,i){return{g:g,i:i}}).filter(function(x){return !q||(x.g.stop+" "+x.g.direction).toLocaleLowerCase("pl").includes(q)});
-   sel.innerHTML=filtered.map(function(x){return'<option value="'+x.i+'">'+gzkEsc(x.g.stop)+' – '+gzkEsc(x.g.direction)+'</option>'}).join("");
+   sel.innerHTML=filtered.map(function(x){return'<option value="'+x.i+'">'+(String(x.g.direction).includes('CZĘSTOCHOWA')?'● W stronę Częstochowy':'● W stronę Rędzin')+' · '+gzkEsc(x.g.stop)+' – '+gzkEsc(x.g.direction)+'</option>'}).join("");
    var found=filtered.find(function(x){return x.g.id===saved});if(found)sel.value=String(found.i);renderGzk();
   }
-  if(homeSel){homeSel.innerHTML=GZK.map(function(g,i){return'<option value="'+i+'">'+gzkEsc(g.stop)+' – '+gzkEsc(g.direction)+'</option>'}).join("");var hf=GZK.findIndex(function(g){return g.id===homeSaved});homeSel.value=String(hf>=0?hf:0);homeSel.addEventListener("change",renderHomeBus);}
+  if(homeSel){homeSel.innerHTML=GZK.map(function(g,i){return'<option value="'+i+'">'+(String(g.direction).includes('CZĘSTOCHOWA')?'● W stronę Częstochowy':'● W stronę Rędzin')+' · '+gzkEsc(g.stop)+' – '+gzkEsc(g.direction)+'</option>'}).join("");var hf=GZK.findIndex(function(g){return g.id===homeSaved});homeSel.value=String(hf>=0?hf:0);homeSel.addEventListener("change",renderHomeBus);}
   renderHomeBus();setInterval(renderHomeBus,30000);
   var sd=null;try{sd=localStorage.getItem("gzkDay")}catch(e){}if(sd&&Array.from($("#gzkDay").options).some(function(o){return o.value===sd}))$("#gzkDay").value=sd;
   search.addEventListener("input",fill);sel.addEventListener("change",renderGzk);$("#gzkDay").addEventListener("change",renderGzk);fill();
