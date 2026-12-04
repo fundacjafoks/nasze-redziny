@@ -747,7 +747,7 @@ function nrInitPickers(){
  document.addEventListener("keydown",function(e){if(e.key==="Escape"){var shade=document.querySelector(".nr-picker-shade");if(shade)shade.remove()}});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",nrInitPickers);else nrInitPickers();
-function gzkDirectionBadge(direction){var toCity=String(direction||"").toLocaleUpperCase("pl").includes("CZĘSTOCHOWA");return '<span class="nr-direction"><i class="nr-dir-dot"></i> W stronę '+(toCity?"Częstochowy":"Rędzin")+'</span>'}
+function gzkDirectionBadge(direction){var label=String(direction||"").trim();return '<span class="nr-direction"><i class="nr-dir-dot"></i> Kierunek: '+gzkEsc(label||"nieokreślony")+'</span>'}
 function gzkEsc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function gzkCell(v,h){
  if(!v)return "";
@@ -793,10 +793,10 @@ function loadGzk(){
   var search=$("#gzkSearch"),sel=$("#gzkStop"),saved=null;try{saved=localStorage.getItem("gzkStop")}catch(e){}
   var homeSel=$("#homeBusStop"),homeSaved=null;try{homeSaved=localStorage.getItem("homeBusStop")||saved}catch(e){}
   function fill(){var q=search.value.trim().toLocaleLowerCase("pl");var filtered=GZK.map(function(g,i){return{g:g,i:i}}).filter(function(x){return !q||(x.g.stop+" "+x.g.direction).toLocaleLowerCase("pl").includes(q)});
-   sel.innerHTML=filtered.map(function(x){return'<option value="'+x.i+'">'+(String(x.g.direction).includes('CZĘSTOCHOWA')?'● W stronę Częstochowy':'● W stronę Rędzin')+' · '+gzkEsc(x.g.stop)+' – '+gzkEsc(x.g.direction)+'</option>'}).join("");
+   sel.innerHTML=filtered.map(function(x){return'<option value="'+x.i+'">'+('● '+gzkEsc(x.g.direction||"Kierunek nieokreślony"))+' · '+gzkEsc(x.g.stop)+' – '+gzkEsc(x.g.direction)+'</option>'}).join("");
    var found=filtered.find(function(x){return x.g.id===saved});if(found)sel.value=String(found.i);renderGzk();
   }
-  if(homeSel){homeSel.innerHTML=GZK.map(function(g,i){return'<option value="'+i+'">'+(String(g.direction).includes('CZĘSTOCHOWA')?'● W stronę Częstochowy':'● W stronę Rędzin')+' · '+gzkEsc(g.stop)+' – '+gzkEsc(g.direction)+'</option>'}).join("");var hf=GZK.findIndex(function(g){return g.id===homeSaved});homeSel.value=String(hf>=0?hf:0);homeSel.addEventListener("change",renderHomeBus);}
+  if(homeSel){homeSel.innerHTML=GZK.map(function(g,i){return'<option value="'+i+'">'+('● '+gzkEsc(g.direction||"Kierunek nieokreślony"))+' · '+gzkEsc(g.stop)+' – '+gzkEsc(g.direction)+'</option>'}).join("");var hf=GZK.findIndex(function(g){return g.id===homeSaved});homeSel.value=String(hf>=0?hf:0);homeSel.addEventListener("change",renderHomeBus);}
   renderHomeBus();setInterval(renderHomeBus,30000);
   var sd=null;try{sd=localStorage.getItem("gzkDay")}catch(e){}if(sd&&Array.from($("#gzkDay").options).some(function(o){return o.value===sd}))$("#gzkDay").value=sd;nrRefreshPicker($("#gzkDay"));
   search.addEventListener("input",fill);sel.addEventListener("change",renderGzk);$("#gzkDay").addEventListener("change",renderGzk);fill();
