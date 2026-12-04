@@ -20,11 +20,11 @@ function addHealthSubmission(e){
  api('/rest/v1/health_submissions',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(data)}).then(function(){el('nrHealthSubmissionForm').reset();status('nrHealthSubmitStatus','Dziękujemy! Zgłoszenie placówki zostało wysłane do weryfikacji.')}).catch(function(err){status('nrHealthSubmitStatus','Nie udało się wysłać zgłoszenia: '+err.message,true)})
 }
 var NGO_SEEDS=[
- {category:'Fundacje i stowarzyszenia',name:'Fundacja FOKS (Facebook)',url:'https://www.facebook.com/FundacjaFoks/',description:'Profil Fundacji FOKS na Facebooku.'},
- {category:'Fundacje i stowarzyszenia',name:'Fundacja FOKS (spis.ngo.pl)',url:'https://spis.ngo.pl/550835-fundacja-oswiatowo-kulturalno-sportowa-foks',description:'Wpis Fundacji FOKS w spis.ngo.pl.'},
- {category:'Fundacje i stowarzyszenia',name:'Stowarzyszenie',url:'https://www.facebook.com/share/1A2NhM7tzr/',description:''},
- {category:'Gmina i instytucje',name:'Wójt Gminy Rędziny',url:'https://www.facebook.com/share/14weSdLyuxY/',description:''},
- {category:'Szkoły i edukacja',name:'Szkoła',url:'https://www.facebook.com/share/1AB3wQ1qoJ/',description:''}
+ {category:'NGO',name:'Fundacja FOKS (Facebook)',url:'https://www.facebook.com/FundacjaFoks/',description:'Profil Fundacji FOKS na Facebooku.'},
+ {category:'NGO',name:'Fundacja FOKS (spis.ngo.pl)',url:'https://spis.ngo.pl/550835-fundacja-oswiatowo-kulturalno-sportowa-foks',description:'Wpis Fundacji FOKS w spis.ngo.pl.'},
+ {category:'NGO',name:'Stowarzyszenie',url:'https://www.facebook.com/share/1A2NhM7tzr/',description:''},
+ {category:'Instytucje',name:'Wójt Gminy Rędziny',url:'https://www.facebook.com/share/14weSdLyuxY/',description:''},
+ {category:'Instytucje',name:'Szkoła',url:'https://www.facebook.com/share/1AB3wQ1qoJ/',description:''}
 ];
 function loadNgo(){api('/rest/v1/ngo_entries?select=*&order=category.asc,name.asc').then(function(rows){if(window.renderNgo)window.renderNgo(rows.length?rows:null)}).catch(function(err){status('nrNgoSubmitStatus','Nie udało się pobrać aktualnego spisu: '+err.message,true)})}
 function addNgoSubmission(e){e.preventDefault();var url=el('nrNgoUrl').value.trim();if(!/^https?:\/\//i.test(url)){status('nrNgoSubmitStatus','Podaj prawidłowy link zaczynający się od https:// lub http://.',true);return}var data={category:el('nrNgoCategory').value,name:el('nrNgoName').value.trim(),url:url,description:el('nrNgoDescription').value.trim(),contact_person:el('nrNgoContact').value.trim(),email:el('nrNgoEmail').value.trim(),status:'pending'};if(data.name.length<2){status('nrNgoSubmitStatus','Podaj nazwę organizacji lub profilu.',true);return}api('/rest/v1/ngo_submissions',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(data)}).then(function(){el('nrNgoSubmissionForm').reset();status('nrNgoSubmitStatus','Dziękujemy! Zgłoszenie zostało wysłane do weryfikacji.')}).catch(function(err){status('nrNgoSubmitStatus','Nie udało się wysłać zgłoszenia: '+err.message,true)})}
