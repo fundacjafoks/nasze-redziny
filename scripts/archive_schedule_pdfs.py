@@ -73,7 +73,11 @@ def discover():
 def supabase(method, path, body=None, extra=None):
     base = os.environ["SUPABASE_URL"].rstrip("/")
     key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-    headers = {"apikey": key, "Authorization": "Bearer " + key}
+    # New Supabase sb_secret_* keys are opaque API keys, not JWTs:
+    # send them only via apikey. Legacy service_role JWTs also use Bearer.
+    headers = {"apikey": key}
+    if not key.startswith("sb_secret_"):
+        headers["Authorization"] = "Bearer " + key
     headers.update(extra or {})
     data = None if body is None else (body if isinstance(body, bytes) else json.dumps(body).encode())
     if data is not None and not isinstance(body, bytes):
