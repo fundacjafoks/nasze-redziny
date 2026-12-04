@@ -258,6 +258,16 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <label for="nrHealthWebsite">Strona internetowa</label><input id="nrHealthWebsite" type="url" maxlength="500">
       <label for="nrHealthHours">Godziny otwarcia</label><input id="nrHealthHours" maxlength="250">
       <label for="nrHealthDescription">Dodatkowe informacje</label><textarea id="nrHealthDescription" rows="3" maxlength="1500"></textarea>
+      <div class="form-rules" style="margin-top:1rem;font-size:.9rem">
+        <label style="display:flex;align-items:flex-start;gap:.5rem;margin:1rem 0;cursor:pointer">
+          <input type="checkbox" id="nrHealthRodoConsent" name="rodo_consent" required style="margin-top:.25rem;min-width:20px;min-height:20px">
+          <span>Potwierdzam, że podane informacje są prawdziwe i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia placówki, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanych informacji o placówce w aplikacji „Nasze Rędziny”. *</span>
+        </label>
+        <details>
+          <summary style="cursor:pointer;text-decoration:underline">Informacja o przetwarzaniu danych (RODO)</summary>
+          <p style="margin-top:.5rem;opacity:.9">Administratorem danych osobowych jest Fundacja Oświatowo-Kulturalno-Sportowa „FOKS” z siedzibą w Rędzinach. Dane kontaktowe podane w formularzu są przetwarzane w celu obsługi, weryfikacji i wyjaśnienia zgłoszenia oraz kontaktu z osobą zgłaszającą. Informacje o placówce mogą zostać opublikowane po weryfikacji; prywatne dane kontaktowe osoby zgłaszającej nie są automatycznie publikowane. Podanie danych jest dobrowolne, lecz niezbędne do obsługi zgłoszenia w zakresie, w jakim są wymagane. Osobie, której dane dotyczą, przysługują prawa wynikające z RODO, w tym dostęp do danych, ich sprostowanie, usunięcie lub ograniczenie przetwarzania oraz wycofanie zgody w zakresie, w jakim stanowi ona podstawę przetwarzania.</p>
+        </details>
+      </div>
       <button class="btn full" type="submit">Wyślij zgłoszenie placówki</button><p id="nrHealthSubmitStatus" class="meta" aria-live="polite"></p>
     </form>
   </div>
@@ -394,6 +404,16 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <label for="nrNgoDescription">Krótki opis</label><textarea id="nrNgoDescription" rows="3" maxlength="1500"></textarea>
       <label for="nrNgoContact">Osoba do kontaktu</label><input id="nrNgoContact" maxlength="120">
       <label for="nrNgoEmail">E-mail kontaktowy</label><input id="nrNgoEmail" type="email" maxlength="254">
+      <div class="form-rules" style="margin-top:1rem;font-size:.9rem">
+        <label style="display:flex;align-items:flex-start;gap:.5rem;margin:1rem 0;cursor:pointer">
+          <input type="checkbox" id="nrNgoRodoConsent" name="rodo_consent" required style="margin-top:.25rem;min-width:20px;min-height:20px">
+          <span>Potwierdzam, że mam prawo przekazać podane informacje i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia organizacji, instytucji lub inicjatywy, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanego wpisu w aplikacji „Nasze Rędziny”. *</span>
+        </label>
+        <details>
+          <summary style="cursor:pointer;text-decoration:underline">Informacja o przetwarzaniu danych (RODO)</summary>
+          <p style="margin-top:.5rem;opacity:.9">Administratorem danych osobowych jest Fundacja Oświatowo-Kulturalno-Sportowa „FOKS” z siedzibą w Rędzinach. Dane kontaktowe podane w formularzu są przetwarzane w celu obsługi, weryfikacji i wyjaśnienia zgłoszenia oraz kontaktu z osobą zgłaszającą. Dane organizacji, instytucji lub inicjatywy mogą zostać opublikowane po weryfikacji; prywatne dane kontaktowe osoby zgłaszającej nie są automatycznie publikowane. Podanie danych jest dobrowolne, lecz niezbędne do obsługi zgłoszenia w zakresie, w jakim są wymagane. Osobie, której dane dotyczą, przysługują prawa wynikające z RODO, w tym dostęp do danych, ich sprostowanie, usunięcie lub ograniczenie przetwarzania oraz wycofanie zgody w zakresie, w jakim stanowi ona podstawę przetwarzania.</p>
+        </details>
+      </div>
       <button class="btn full" type="submit">Wyślij zgłoszenie do weryfikacji</button><p id="nrNgoSubmitStatus" class="meta" aria-live="polite"></p>
     </form>
   </div>
