@@ -190,7 +190,14 @@ jobs:
           done
           echo "::error::Budowanie APK nie powiodło się po 3 próbach."
           exit 1
+      - name: Zachowaj APK do testu
+        uses: actions/upload-artifact@v4
+        with:
+          name: naszeredziny-release-${{ github.run_number }}
+          path: apk/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
       - name: Wydanie
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
