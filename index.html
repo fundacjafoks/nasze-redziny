@@ -165,6 +165,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     <button class="tile" data-go="autobusy"><svg class="ti" aria-hidden="true" focusable="false"><path d="M5 18V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12M5 14h14M8 18v2m8-2v2M8 8h8"/></svg><strong>Autobusy GZK</strong><span>Rozkład 74 przystanków offline</span></button>
     <button class="tile" data-go="zdrowie"><svg class="ti" aria-hidden="true" focusable="false"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/><path d="M12 8v7M8.5 11.5h7"/></svg><strong>Zdrowie i bezpieczeństwo</strong><span>Apteki, placówki medyczne i ważne punkty bezpieczeństwa</span></button>
     <button class="tile" data-go="firmy"><svg class="ti" aria-hidden="true" focusable="false"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.1M15 10h.1M9 14h.1M15 14h.1M10 21v-4h4v4"/></svg><strong>Firmy i usługi</strong><span>Lokalne sklepy, usługi i przedsiębiorstwa</span></button>
+    <button class="tile" data-go="ogloszenia"><svg class="ti" aria-hidden="true" focusable="false"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg><strong>Ogłoszenia i komunikaty</strong><span>Sprzedam, oddam, usługi, praca i ważne informacje</span></button>
     <button class="tile" data-go="dodaj"><svg class="ti" aria-hidden="true"><use href="#t-r"/></svg><strong>Dodaj zgłoszenie</strong><span>Dodaj firmę, punkt bezpieczeństwa lub organizację</span></button>
     <button class="tile" data-go="zglos"><svg class="ti" aria-hidden="true" focusable="false"><use href="#t-r"/></svg><strong>Zgłoś problem</strong><span>E-mail do urzędu</span></button>
     <button class="tile" data-go="news"><svg class="ti" aria-hidden="true" focusable="false"><use href="#t-n"/></svg><strong>Aktualności</strong><span>Ze strony gminy</span></button>
@@ -197,6 +198,38 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   </div>
   <div class="logo" style="max-width:8rem;margin:20px auto 0"><img data-logo alt="Logo Fundacji FOKS" width="180" height="193" style="cursor:pointer;touch-action:manipulation"></div>
   <p class="note" style="text-align:center">Wersja <strong id="appVersionHero">1.0.000</strong>. Dane pochodzą z oficjalnej strony redziny.pl. Nie jest to aplikacja Urzędu Gminy. Tworzy ją <a href="https://spis.ngo.pl/550835-fundacja-oswiatowo-kulturalno-sportowa-foks" target="_blank" rel="noopener" style="text-decoration:underline">Fundacja FOKS</a>.</p>
+</section>
+
+<section class="view" id="v-ogloszenia">
+  <button class="btn sm" data-go="start" aria-label="Wróć do ekranu głównego">← Wróć</button>
+  <h1 class="pg">Ogłoszenia i komunikaty</h1>
+  <p class="meta">Lokalne ogłoszenia mieszkańców oraz ważne komunikaty. Każdy wpis jest sprawdzany przez Fundację FOKS przed publikacją.</p>
+  <div class="grid" role="group" aria-label="Rodzaj ogłoszeń">
+    <button class="btn sm" type="button" data-ann-filter="all">Wszystkie</button>
+    <button class="btn sm" type="button" data-ann-filter="classified">Ogłoszenia mieszkańców</button>
+    <button class="btn sm" type="button" data-ann-filter="notice">Komunikaty</button>
+  </div>
+  <div id="nrAnnouncementsList" aria-live="polite"><p class="meta">Wczytywanie ogłoszeń…</p></div>
+  <div class="card" style="margin-top:16px">
+    <h2>Dodaj ogłoszenie</h2>
+    <p class="meta">Wypełnij formularz. Wpis pojawi się publicznie dopiero po zatwierdzeniu przez administratora.</p>
+    <form id="nrAnnouncementForm">
+      <label for="nrAnnType">Rodzaj wpisu *</label>
+      <select id="nrAnnType" required><option value="classified">Ogłoszenie mieszkańca</option><option value="notice">Propozycja komunikatu</option></select>
+      <label for="nrAnnCategory">Kategoria *</label>
+      <select id="nrAnnCategory" required><option value="Sprzedam">Sprzedam</option><option value="Kupię">Kupię</option><option value="Oddam za darmo">Oddam za darmo</option><option value="Usługi">Usługi</option><option value="Praca">Praca</option><option value="Zgubiono / znaleziono">Zgubiono / znaleziono</option><option value="Inne">Inne</option></select>
+      <label for="nrAnnTitle">Tytuł *</label><input id="nrAnnTitle" required maxlength="120">
+      <label for="nrAnnBody">Treść ogłoszenia *</label><textarea id="nrAnnBody" required rows="5" maxlength="3000"></textarea>
+      <label for="nrAnnContactName">Imię lub nazwa do kontaktu *</label><input id="nrAnnContactName" required maxlength="120">
+      <label for="nrAnnEmail">Prywatny e-mail do weryfikacji *</label><input id="nrAnnEmail" type="email" required maxlength="254" autocomplete="email">
+      <label for="nrAnnPhone">Telefon (opcjonalnie)</label><input id="nrAnnPhone" type="tel" maxlength="40">
+      <label class="opt"><input id="nrAnnShowPhone" type="checkbox"><span>Opublikuj mój numer telefonu w ogłoszeniu</span></label>
+      <label class="opt"><input id="nrAnnConsent" type="checkbox" required><span>Wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia, kontaktu w jego sprawie oraz ewentualnej publikacji ogłoszenia w aplikacji „Nasze Rędziny”. Wiem, że prywatny adres e-mail nie będzie publikowany.</span></label>
+      <p class="meta">Ogłoszenia są przeznaczone dla lokalnej społeczności. Nie publikuj danych wrażliwych, treści bezprawnych ani cudzych danych osobowych. Ogłoszenia mogą być usuwane lub wygaszane.</p>
+      <button class="btn full" type="submit">Wyślij do weryfikacji</button>
+      <p id="nrAnnSubmitStatus" class="meta" aria-live="polite"></p>
+    </form>
+  </div>
 </section>
 
 <section class="view" id="v-news">
@@ -409,6 +442,15 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     </form>
     <p id="nrAdminStatus" class="meta" aria-live="polite"></p>
     <div id="nrAdminPanel" hidden><h3>Oczekujące zgłoszenia firm</h3><button class="btn sm" type="button" id="nrRefreshPending">Odśwież listę</button><div id="nrPending"></div><h3 style="margin-top:18px">Nowe firmy z OpenStreetMap — do zatwierdzenia</h3><p class="meta">Nowe firmy nie są widoczne publicznie, dopóki administrator ich nie zatwierdzi.</p><div id="nrPoiBusinessPending"></div><h3 style="margin-top:18px">Zarządzaj firmami w katalogu</h3><p class="meta">Tutaj możesz usuwać firmy i usługi, które nie powinny już być widoczne w katalogu.</p><div id="nrAdminCompanies"></div><h3 style="margin-top:18px">Zarządzaj placówkami zdrowia</h3><p class="meta">Tutaj możesz usuwać apteki, przychodnie i pozostałe placówki z działu Zdrowie.</p><div id="nrAdminHealthPlaces"></div><h3 style="margin-top:18px">Oczekujące zgłoszenia placówek zdrowia</h3><div id="nrHealthPending"></div><h3 style="margin-top:18px">Oczekujące zgłoszenia NGO</h3><div id="nrNgoPending"></div><h3 style="margin-top:18px">Zarządzaj spisem NGO</h3><p class="meta">Możesz usuwać również wpisy dodane wcześniej do spisu.</p><div id="nrAdminNgo"></div>
+<h3 style="margin-top:18px">Oczekujące ogłoszenia i komunikaty</h3><div id="nrAdminAnnouncements"><p class="meta">Wczytywanie…</p></div>
+<h3 style="margin-top:18px">Dodaj oficjalny komunikat</h3>
+<form id="nrAdminAnnouncementForm">
+<label for="nrAdminAnnCategory">Kategoria</label><input id="nrAdminAnnCategory" maxlength="80" value="Komunikat Fundacji FOKS">
+<label for="nrAdminAnnTitle">Tytuł</label><input id="nrAdminAnnTitle" required maxlength="120">
+<label for="nrAdminAnnBody">Treść</label><textarea id="nrAdminAnnBody" required rows="4" maxlength="3000"></textarea>
+<label for="nrAdminAnnExpiry">Data wygaśnięcia (opcjonalnie)</label><input id="nrAdminAnnExpiry" type="date">
+<button class="btn sm" type="submit">Opublikuj komunikat</button><p id="nrAdminAnnStatus" class="meta" aria-live="polite"></p>
+</form>
 <h3 style="margin-top:20px">Rozkłady GZK i harmonogramy odpadów — dokumenty PDF</h3>
 <p class="meta">Dodaj oficjalny dokument PDF. Plik trafi do prywatnego archiwum i będzie oczekiwał na odczyt oraz weryfikację. Samo dodanie PDF nie zmienia danych widocznych w aplikacji.</p>
 <label for="nrScheduleKind">Rodzaj dokumentu</label>
@@ -774,7 +816,7 @@ function loadPoi(){var h=fetch("zdrowie_apteki.json").then(function(r){if(!r.ok)
 $("#healthSearch").addEventListener("input",renderHealth);$("#healthType").addEventListener("change",renderHealth);$("#businessSearch").addEventListener("input",renderBusinesses);window.addEventListener("online",function(){renderHealth();renderBusinesses()});
 loadPoi();
 
-var VIEWS=TABS.map(function(t){return t[0]}).concat(["dostepnosc","ngo","autobusy","zdrowie","firmy","dodaj","autor"]);
+var VIEWS=TABS.map(function(t){return t[0]}).concat(["dostepnosc","ngo","autobusy","zdrowie","firmy","dodaj","autor","ogloszenia"]);
 function go(id,initial){
  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+id)});
  document.querySelectorAll("#nav button").forEach(function(b){if(b.dataset.go===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
