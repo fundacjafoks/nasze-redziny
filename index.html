@@ -56,7 +56,7 @@ nav button svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;st
 nav button[aria-current="page"]{color:var(--pine);font-weight:700}
 @media (prefers-color-scheme:dark){:root:not([data-theme]) nav button[aria-current="page"]{color:#7fd1ad}}
 .view{display:none}.view.on{display:block}
-.note{font-size:0.75rem;color:var(--mute);margin-top:18px}
+.note{font-size:0.75rem;color:var(--mute);margin-top:18px}.author-link{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:0;background:transparent;color:var(--mute);font:inherit;font-size:.78rem;cursor:pointer}.author-link svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .src{font-size:0.75rem;color:var(--mute);margin:-4px 0 12px}
 #gzkStop{font-size:.9rem;padding:11px 12px}#gzkStop option{font-size:13px;line-height:1.7;padding:12px 10px}.gzk-row{display:grid;grid-template-columns:3rem 1fr;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);align-items:start}.gzk-row:last-child{border:0}.gzk-hour{font-weight:800;font-variant-numeric:tabular-nums;color:var(--pine)}.gzk-times{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.gzk-empty{color:var(--mute);font-size:.875rem;padding:10px 0}
 .poi-map{height:300px;width:100%;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surf);margin:10px 0 8px;z-index:1}.poi-map-controls{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surf)}.poi-map-controls label{margin:0;white-space:nowrap;font-size:.85rem}.poi-map-controls input[type=range]{flex:1;min-width:0;width:auto;padding:0;accent-color:var(--pine)}.poi-map-controls output{min-width:2.5rem;text-align:right;font-size:.85rem;font-variant-numeric:tabular-nums;color:var(--mute)}.poi-map-status{font-size:.8rem;color:var(--mute);margin:4px 0 8px}.leaflet-container{font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -346,6 +346,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     <p style="margin:0 0 10px">Aplikację tworzy Fundacja Oświatowo - Kulturalno - Sportowa „FOKS” z Rędzin. Wersja 1.0. Aplikacja nie jest oficjalną aplikacją Urzędu Gminy.</p>
     <a class="btn" style="margin:8px 8px 0 0" target="_blank" rel="noopener" href="https://spis.ngo.pl/550835-fundacja-oswiatowo-kulturalno-sportowa-foks"><svg class="bi" aria-hidden="true" focusable="false"><use href="#l-w"/></svg>Strona Fundacji FOKS</a>
     <a class="btn" style="margin:8px 8px 0 0" target="_blank" rel="noopener" href="https://www.facebook.com/FundacjaFoks/"><svg class="bi" aria-hidden="true" focusable="false"><use href="#l-f"/></svg>Facebook Fundacji</a>
+    <p style="margin:18px 0 0;text-align:center"><button type="button" class="author-link" data-go="autor" aria-label="Otwórz informacje o autorze aplikacji"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.5 3.2-5.5 7-5.5s6.5 2 7 5.5"/></svg>Autor i wykonanie</button></p>
   </div>
 </section>
 <section class="view" id="v-ngo">
@@ -375,6 +376,38 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <h2>Uwagi dotyczące dostępności</h2>
   <div class="card">
     <p style="margin:0">Jeśli napotkasz trudności w korzystaniu z aplikacji lub masz uwagi dotyczące jej dostępności, napisz do nas na adres: <a href="mailto:fundacja.foks@gmail.com?subject=Uwagi%20do%20aplikacji%20Nasze%20Rędziny" style="text-decoration:underline">fundacja.foks@gmail.com</a>.</p>
+  </div>
+</section>
+<section class="view" id="v-autor">
+  <button class="btn sm" data-go="kontakt" aria-label="Wróć do informacji o aplikacji">← Wróć</button>
+  <h1 class="pg">Autor i wykonanie</h1>
+  <p>Aplikację zaprojektował i stworzył Marcin Szuba na rzecz Fundacji Oświatowo-Kulturalno-Sportowej „FOKS” z Rędzin.</p>
+  <p>Autor posiada kwalifikacje potwierdzone certyfikatami i zaświadczeniami wydanymi przez różne instytucje, uczelnie i organizacje. Poniżej przedstawiono wybrane przykłady kwalifikacji, które mają zastosowanie przy projektowaniu, tworzeniu i rozwijaniu aplikacji.</p>
+  <h2>Wybrane obszary kwalifikacji</h2>
+  <div class="card">
+    <p><b>Dostępność cyfrowa i technologie:</b> WCAG, narzędzia ICT, programowanie (Python, C++, C oraz ponad 20 innych języków programowania), administracja sieciami komputerowymi i sztuczna inteligencja.</p>
+    <p><b>Samorząd i edukacja społeczna:</b> funkcjonowanie samorządu terytorialnego, partycypacja obywatelska, przeciwdziałanie przemocy domowej i tworzenie materiałów edukacyjnych.</p>
+    <p style="margin-bottom:0"><b>Zarządzanie i jakość:</b> zarządzanie projektami, kierowanie zespołem, audyt systemów zarządzania jakością, komunikacja i fundusze europejskie (FENG).</p>
+  </div>
+  <h2>Instytucje i organizacje</h2>
+  <p>Wybrane certyfikaty i zaświadczenia wydane przez polskie instytucje i organizacje pochodzą m.in. od:</p>
+  <div class="card">
+    <ul style="margin:0;padding-left:20px">
+      <li>Ośrodka Przetwarzania Informacji – Państwowego Instytutu Badawczego,</li>
+      <li>Ministerstwa Funduszy i Polityki Regionalnej,</li>
+      <li>Politechniki Białostockiej,</li>
+      <li>Uniwersytetu Śląskiego,</li>
+      <li>Uniwersytetu Marii Curie-Skłodowskiej,</li>
+      <li>Uniwersytetu Ekonomicznego w Poznaniu,</li>
+      <li>Zachodniopomorskiej Szkoły Biznesu,</li>
+      <li>Wrocławskiej Akademii Biznesu,</li>
+      <li>Akademii Ekonomiczno-Humanistycznej w Warszawie (obecnie Uniwersytet VIZJA).</li>
+    </ul>
+  </div>
+  <p class="meta">Przedstawione zestawienie ma charakter przykładowy i nie stanowi pełnego wykazu posiadanych kwalifikacji, w szczególności certyfikatów i zaświadczeń uzyskanych w ramach programów międzynarodowych.</p>
+  <h2>Informacje dodatkowe</h2>
+  <div class="card">
+    <p style="margin:0">Prezes Fundacji FOKS, działacz społeczny i pasjonat modelarstwa. Czuwa nad całością projektu, jego rozwojem i kierunkami dalszych prac.</p>
   </div>
 </section>
 </main>
@@ -518,7 +551,7 @@ function loadPoi(){var h=fetch("zdrowie_apteki.json").then(function(r){if(!r.ok)
 $("#healthSearch").addEventListener("input",renderHealth);$("#healthType").addEventListener("change",renderHealth);$("#businessSearch").addEventListener("input",renderBusinesses);window.addEventListener("online",function(){renderHealth();renderBusinesses()});
 loadPoi();
 
-var VIEWS=TABS.map(function(t){return t[0]}).concat(["dostepnosc","ngo","autobusy","zdrowie","firmy"]);
+var VIEWS=TABS.map(function(t){return t[0]}).concat(["dostepnosc","ngo","autobusy","zdrowie","firmy","autor"]);
 function go(id,initial){
  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+id)});
  document.querySelectorAll("#nav button").forEach(function(b){if(b.dataset.go===id)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
