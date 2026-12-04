@@ -407,7 +407,18 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <button class="btn full" type="submit">Zaloguj administratora</button>
     </form>
     <p id="nrAdminStatus" class="meta" aria-live="polite"></p>
-    <div id="nrAdminPanel" hidden><h3>Oczekujące zgłoszenia firm</h3><button class="btn sm" type="button" id="nrRefreshPending">Odśwież listę</button><div id="nrPending"></div><h3 style="margin-top:18px">Nowe firmy z OpenStreetMap — do zatwierdzenia</h3><p class="meta">Nowe firmy nie są widoczne publicznie, dopóki administrator ich nie zatwierdzi.</p><div id="nrPoiBusinessPending"></div><h3 style="margin-top:18px">Zarządzaj firmami w katalogu</h3><p class="meta">Tutaj możesz usuwać firmy i usługi, które nie powinny już być widoczne w katalogu.</p><div id="nrAdminCompanies"></div><h3 style="margin-top:18px">Zarządzaj placówkami zdrowia</h3><p class="meta">Tutaj możesz usuwać apteki, przychodnie i pozostałe placówki z działu Zdrowie.</p><div id="nrAdminHealthPlaces"></div><h3 style="margin-top:18px">Oczekujące zgłoszenia placówek zdrowia</h3><div id="nrHealthPending"></div><h3 style="margin-top:18px">Oczekujące zgłoszenia NGO</h3><div id="nrNgoPending"></div><h3 style="margin-top:18px">Zarządzaj spisem NGO</h3><p class="meta">Możesz usuwać również wpisy dodane wcześniej do spisu.</p><div id="nrAdminNgo"></div><button class="btn sm" type="button" id="nrAdminLogout">Wyloguj</button></div>
+    <div id="nrAdminPanel" hidden><h3>Oczekujące zgłoszenia firm</h3><button class="btn sm" type="button" id="nrRefreshPending">Odśwież listę</button><div id="nrPending"></div><h3 style="margin-top:18px">Nowe firmy z OpenStreetMap — do zatwierdzenia</h3><p class="meta">Nowe firmy nie są widoczne publicznie, dopóki administrator ich nie zatwierdzi.</p><div id="nrPoiBusinessPending"></div><h3 style="margin-top:18px">Zarządzaj firmami w katalogu</h3><p class="meta">Tutaj możesz usuwać firmy i usługi, które nie powinny już być widoczne w katalogu.</p><div id="nrAdminCompanies"></div><h3 style="margin-top:18px">Zarządzaj placówkami zdrowia</h3><p class="meta">Tutaj możesz usuwać apteki, przychodnie i pozostałe placówki z działu Zdrowie.</p><div id="nrAdminHealthPlaces"></div><h3 style="margin-top:18px">Oczekujące zgłoszenia placówek zdrowia</h3><div id="nrHealthPending"></div><h3 style="margin-top:18px">Oczekujące zgłoszenia NGO</h3><div id="nrNgoPending"></div><h3 style="margin-top:18px">Zarządzaj spisem NGO</h3><p class="meta">Możesz usuwać również wpisy dodane wcześniej do spisu.</p><div id="nrAdminNgo"></div>
+<h3 style="margin-top:20px">Rozkłady GZK i harmonogramy odpadów — dokumenty PDF</h3>
+<p class="meta">Dodaj oficjalny dokument PDF. Plik trafi do prywatnego archiwum i będzie oczekiwał na odczyt oraz weryfikację. Samo dodanie PDF nie zmienia danych widocznych w aplikacji.</p>
+<label for="nrScheduleKind">Rodzaj dokumentu</label>
+<select id="nrScheduleKind"><option value="gzk">Rozkład jazdy GZK Rędziny</option><option value="waste">Harmonogram odbioru odpadów</option></select>
+<label for="nrScheduleTitle">Nazwa dokumentu</label><input id="nrScheduleTitle" maxlength="180" placeholder="np. Rozkład jazdy od 1 stycznia 2027">
+<label for="nrScheduleSource">Adres strony lub źródła PDF (opcjonalnie)</label><input id="nrScheduleSource" type="url" maxlength="1000" placeholder="https://…">
+<label for="nrSchedulePdf">Plik PDF (maks. 20 MB)</label><input id="nrSchedulePdf" type="file" accept="application/pdf,.pdf">
+<button class="btn sm" type="button" id="nrScheduleUpload">Dodaj PDF do archiwum</button>
+<p id="nrScheduleStatus" class="meta" aria-live="polite"></p>
+<h3>Archiwum i status importów</h3><button class="btn sm" type="button" id="nrScheduleRefresh">Odśwież dokumenty</button><div id="nrScheduleDocuments"><p class="meta">Wczytywanie…</p></div>
+<button class="btn sm" type="button" id="nrAdminLogout">Wyloguj</button></div>
     </div>
   </div>
 
