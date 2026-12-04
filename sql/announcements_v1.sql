@@ -14,7 +14,7 @@ create table if not exists public.announcements (
   created_by_admin boolean not null default false,
   created_at timestamptz not null default now(),
   published_at timestamptz,
-  expires_at timestamptz
+  expires_at timestamptz default (now() + interval '30 days')
 );
 
 create table if not exists public.announcement_private_contacts (
@@ -22,6 +22,10 @@ create table if not exists public.announcement_private_contacts (
   contact_name text not null,
   contact_email text not null,
   contact_phone text,
+  consent_given boolean not null default true,
+  consent_version text not null default 'announcements-v1',
+  consent_text text not null default 'Wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację FOKS w celu weryfikacji zgłoszenia, kontaktu w jego sprawie oraz ewentualnej publikacji ogłoszenia w aplikacji Nasze Rędziny.',
+  consent_at timestamptz not null default now(),
   created_at timestamptz not null default now()
 );
 
@@ -92,8 +96,8 @@ begin
   values (p_type,coalesce(nullif(trim(p_category),''),'Inne'),trim(p_title),trim(p_body),trim(p_contact_name),nullif(trim(p_public_phone),''),'pending',false)
   returning id into new_id;
 
-  insert into public.announcement_private_contacts(announcement_id,contact_name,contact_email,contact_phone)
-  values (new_id,trim(p_contact_name),trim(p_contact_email),nullif(trim(p_contact_phone),''));
+  insert into public.announcement_private_contacts(announcement_id,contact_name,contact_email,contact_phone,consent_given,consent_version,consent_text,consent_at)
+  values (new_id,trim(p_contact_name),trim(p_contact_email),nullif(trim(p_contact_phone),''),true,'announcements-v1','Wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację FOKS w celu weryfikacji zgłoszenia, kontaktu w jego sprawie oraz ewentualnej publikacji ogłoszenia w aplikacji Nasze Rędziny.',now());
   return new_id;
 end;
 $$;
