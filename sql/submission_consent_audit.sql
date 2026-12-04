@@ -29,11 +29,25 @@ language plpgsql
 as $$
 declare
   expected_form text;
+  expected_version text;
+  expected_text text;
 begin
   expected_form := case tg_table_name
     when 'company_submissions' then 'company'
     when 'health_submissions' then 'health'
     when 'ngo_submissions' then 'ngo'
+    else null
+  end;
+  expected_version := case tg_table_name
+    when 'company_submissions' then 'company-v1'
+    when 'health_submissions' then 'health-v1'
+    when 'ngo_submissions' then 'ngo-v1'
+    else null
+  end;
+  expected_text := case tg_table_name
+    when 'company_submissions' then 'Akceptuję zasady katalogu, potwierdzam powiązanie podmiotu z gminą Rędziny i wyrażam zgodę na przetwarzanie podanych danych osobowych przez Fundację „FOKS” w celu weryfikacji i publikacji wpisu w aplikacji.'
+    when 'health_submissions' then 'Potwierdzam, że podane informacje są prawdziwe i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia placówki, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanych informacji o placówce w aplikacji „Nasze Rędziny”.'
+    when 'ngo_submissions' then 'Potwierdzam, że mam prawo przekazać podane informacje i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia organizacji, instytucji lub inicjatywy, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanego wpisu w aplikacji „Nasze Rędziny”.'
     else null
   end;
 
@@ -43,9 +57,9 @@ begin
   if new.consent_form is distinct from expected_form then
     raise exception 'Invalid consent form identifier';
   end if;
-  if nullif(btrim(new.consent_version), '') is null
-     or nullif(btrim(new.consent_text), '') is null then
-    raise exception 'Consent version and text are required';
+  if new.consent_version is distinct from expected_version
+     or new.consent_text is distinct from expected_text then
+    raise exception 'Consent version or text does not match the published form';
   end if;
 
   -- Timestamp nadawany przez bazę, nie przez przeglądarkę.
