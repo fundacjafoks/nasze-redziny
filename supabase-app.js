@@ -36,10 +36,14 @@ function login(e){e.preventDefault();status('nrAdminStatus','Logowanie…');fetc
 function loadAdminCompanies(){
  return Promise.all([
   fetch('partnerzy_biznes.json?'+Date.now()).then(function(r){if(!r.ok)throw new Error('Nie można pobrać katalogu firm');return r.json()}),
-  api('/rest/v1/company_removals?select=osm_id')
+  api('/rest/v1/company_removals?select=osm_id'),
+  fetch('partnerzy_biznes_oczekujace.json?'+Date.now()).then(function(r){if(!r.ok)throw new Error('Nie można pobrać kolejki firm OSM');return r.json()}),
+  api('/rest/v1/poi_business_reviews?select=osm_id,status')
  ]).then(function(a){
-  var removed={};(a[1]||[]).forEach(function(x){removed[x.osm_id]=true});
-  var seeds=(a[0]||[]).filter(function(x){return !removed[x.osm_id]});
+  var removed={};(a[1]||[]).forEach(function(x){removed[String(x.osm_id)]=true});
+  var approved={};(a[3]||[]).forEach(function(x){if(x.status==='approved')approved[String(x.osm_id)]=true});
+  var approvedOsm=(a[2]||[]).filter(function(x){return approved[String(x.osm_id)]});
+  var seeds=(a[0]||[]).concat(approvedOsm).filter(function(x){return !removed[String(x.osm_id)]});
   var box=el('nrAdminCompanies');
   box.innerHTML=seeds.map(function(x){return '<article class="card"><b>'+esc(x.name)+'</b><p>'+esc(x.address||'')+' · '+esc(x.city||'')+'</p><button class="btn sm" type="button" data-seed-delete="'+esc(x.osm_id)+'">Usuń firmę</button></article>'}).join('');
   return api('/rest/v1/companies?select=*,category:categories(name)&order=name.asc').then(function(rows){
