@@ -178,7 +178,7 @@ def archive(kind, url, title):
         print("ARCHIVED", kind, filename, len(pdf), "bytes")
     except Exception:
         try:
-            supabase("DELETE", "/storage/v1/object/schedule-pdfs/" + encoded_path)
+            supabase("DELETE", object_path)
         except Exception as cleanup_error:
             print("WARNING orphan cleanup failed:", cleanup_error)
         raise
