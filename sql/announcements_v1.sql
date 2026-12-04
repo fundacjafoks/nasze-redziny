@@ -47,7 +47,8 @@ create policy "Admins read private announcement contacts"
 
 revoke all on public.announcements from anon, authenticated;
 grant select (id,type,category,title,body,contact_name,public_phone,status,created_at,published_at,expires_at)
-  on public.announcements to anon, authenticated;
+  on public.announcements to anon;
+grant select on public.announcements to authenticated;
 grant insert, update, delete on public.announcements to authenticated;
 
 revoke all on public.announcement_private_contacts from anon, authenticated;
