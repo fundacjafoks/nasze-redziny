@@ -220,11 +220,11 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <select id="nrAnnCategory" required><option value="Sprzedam">Sprzedam</option><option value="Kupię">Kupię</option><option value="Oddam za darmo">Oddam za darmo</option><option value="Usługi">Usługi</option><option value="Praca">Praca</option><option value="Zgubiono / znaleziono">Zgubiono / znaleziono</option><option value="Inne">Inne</option></select>
       <label for="nrAnnTitle">Tytuł *</label><input id="nrAnnTitle" required maxlength="120">
       <label for="nrAnnBody">Treść ogłoszenia *</label><textarea id="nrAnnBody" required rows="5" maxlength="3000"></textarea>
-      <label for="nrAnnContactName">Imię lub nazwa do kontaktu *</label><input id="nrAnnContactName" required maxlength="120">
+      <label for="nrAnnContactName">Imię i nazwisko lub nazwa do kontaktu (nie będzie publikowana) *</label><input id="nrAnnContactName" required maxlength="120">
       <label for="nrAnnEmail">Prywatny e-mail do weryfikacji *</label><input id="nrAnnEmail" type="email" required maxlength="254" autocomplete="email">
       <label for="nrAnnPhone">Telefon (opcjonalnie)</label><input id="nrAnnPhone" type="tel" maxlength="40">
       <label class="opt"><input id="nrAnnShowPhone" type="checkbox"><span>Opublikuj mój numer telefonu w ogłoszeniu</span></label>
-      <label class="opt"><input id="nrAnnConsent" type="checkbox" required><span>Wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia, kontaktu w jego sprawie oraz ewentualnej publikacji ogłoszenia w aplikacji „Nasze Rędziny”. Wiem, że prywatny adres e-mail nie będzie publikowany.</span></label>
+      <label class="opt"><input id="nrAnnConsent" type="checkbox" required><span>Wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia, kontaktu w jego sprawie oraz ewentualnej publikacji ogłoszenia w aplikacji „Nasze Rędziny”. Wiem, że moje dane kontaktowe i adres e-mail nie będą publikowane; telefon zostanie pokazany tylko po zaznaczeniu osobnej zgody.</span></label>
       <p class="meta">Ogłoszenia są przeznaczone dla lokalnej społeczności. Nie publikuj danych wrażliwych, treści bezprawnych ani cudzych danych osobowych. Ogłoszenia mogą być usuwane lub wygaszane.</p>
       <button class="btn full" type="submit">Wyślij do weryfikacji</button>
       <p id="nrAnnSubmitStatus" class="meta" aria-live="polite"></p>
