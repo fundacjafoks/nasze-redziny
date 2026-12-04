@@ -42,7 +42,8 @@ function deleteSeedCompany(osmId){
  .then(function(){status('nrAdminStatus','Firma została usunięta z katalogu.');loadAdminCompanies();loadRemote();if(window.nrReloadPoi)window.nrReloadPoi()})
  .catch(function(err){status('nrAdminStatus','Nie udało się usunąć firmy: '+err.message,true)})
 }
-function deleteCompany(id){if(!window.confirm('Czy na pewno chcesz trwale usunąć tę firmę z katalogu?'))return;api('/rest/v1/companies?id=eq.'+encodeURIComponent(id),{method:'DELETE'}).then(function(){status('nrAdminStatus','Firma została usunięta z katalogu.');loadAdminCompanies();loadRemote()}).catch(function(err){status('nrAdminStatus','Nie udało się usunąć firmy: '+err.message,true)})}\nfunction refreshAdmin(){
+function deleteCompany(id){if(!window.confirm('Czy na pewno chcesz trwale usunąć tę firmę z katalogu?'))return;api('/rest/v1/companies?id=eq.'+encodeURIComponent(id),{method:'DELETE'}).then(function(){status('nrAdminStatus','Firma została usunięta z katalogu.');loadAdminCompanies();loadRemote()}).catch(function(err){status('nrAdminStatus','Nie udało się usunąć firmy: '+err.message,true)})}
+function refreshAdmin(){
  return Promise.all([
   api('/rest/v1/company_submissions?select=*&status=eq.pending&order=created_at.desc'),
   api('/rest/v1/health_submissions?select=*&status=eq.pending&order=created_at.desc')
