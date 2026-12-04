@@ -45,7 +45,9 @@
     "city": "Rędziny",
     "shop": "supermarket",
     "category_label": "Sklep spożywczy",
-    "source": "wpis startowy – katalog lokalnych firm; do potwierdzenia przez właściciela"
+    "source": "wpis startowy – katalog lokalnych firm; do potwierdzenia przez właściciela",
+    "lat": 50.8727188,
+    "lon": 19.2136465
   },
   {
     "osm_id": "seed-fabryka-przysmakow",
@@ -74,7 +76,9 @@
     "city": "Rędziny",
     "shop": "convenience",
     "category_label": "Sklep convenience",
-    "source": "wpis startowy – katalog lokalnych firm; do potwierdzenia przez właściciela"
+    "source": "wpis startowy – katalog lokalnych firm; do potwierdzenia przez właściciela",
+    "lat": 50.861,
+    "lon": 19.22004
   },
   {
     "osm_id": "seed-hula-kula",
@@ -84,7 +88,9 @@
     "phone": "607 341 289",
     "leisure": "bowling_alley",
     "category_label": "Rozrywka / rekreacja",
-    "source": "wpis startowy – katalog lokalnych firm; do potwierdzenia przez właściciela"
+    "source": "wpis startowy – katalog lokalnych firm; do potwierdzenia przez właściciela",
+    "lat": 50.87314469042764,
+    "lon": 19.23877716064453
   },
   {
     "osm_id": "seed-litex",
