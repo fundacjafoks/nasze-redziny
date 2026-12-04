@@ -680,7 +680,7 @@ function loadGzk(){
   }
   if(homeSel){homeSel.innerHTML=GZK.map(function(g,i){return'<option value="'+i+'">'+(String(g.direction).includes('CZĘSTOCHOWA')?'● W stronę Częstochowy':'● W stronę Rędzin')+' · '+gzkEsc(g.stop)+' – '+gzkEsc(g.direction)+'</option>'}).join("");var hf=GZK.findIndex(function(g){return g.id===homeSaved});homeSel.value=String(hf>=0?hf:0);homeSel.addEventListener("change",renderHomeBus);}
   renderHomeBus();setInterval(renderHomeBus,30000);
-  var sd=null;try{sd=localStorage.getItem("gzkDay")}catch(e){}if(sd&&Array.from($("#gzkDay").options).some(function(o){return o.value===sd}))$("#gzkDay").value=sd;
+  var sd=null;try{sd=localStorage.getItem("gzkDay")}catch(e){}if(sd&&Array.from($("#gzkDay").options).some(function(o){return o.value===sd}))$("#gzkDay").value=sd;nrRefreshPicker($("#gzkDay"));
   search.addEventListener("input",fill);sel.addEventListener("change",renderGzk);$("#gzkDay").addEventListener("change",renderGzk);fill();
  }).catch(function(){$("#gzkStop").innerHTML='<option>Brak lokalnego pliku rozkładów</option>';$("#gzkTable").textContent="Dane rozkładów nie zostały znalezione w pakiecie aplikacji."});
 }
