@@ -153,12 +153,15 @@ function decideHealth(id,approved){
  }).then(function(){refreshAdmin();loadRemote()}).catch(function(err){status('nrAdminStatus','Błąd zapisu placówki: '+err.message,true);refreshAdmin()})
 }
 function loadScheduleDocuments(){
- return api('/rest/v1/schedule_documents?select=id,kind,title,file_name,source_url,status,valid_from,valid_to,discovered_at,notes&order=discovered_at.desc&limit=50')
+ return api('/rest/v1/schedule_documents?select=id,kind,title,file_name,source_url,status,valid_from,valid_to,discovered_at,notes,extracted_text,extracted_data&order=discovered_at.desc&limit=100')
  .then(function(rows){
   var box=el('nrScheduleDocuments');if(!box)return;
   box.innerHTML=rows.length?rows.map(function(x){
    var kind=x.kind==='gzk'?'GZK Rędziny':'Odpady';
-   return '<article class="card"><b>'+esc(x.title)+'</b><p>'+esc(kind)+' · '+esc(x.file_name)+'</p><p>Status: <strong>'+esc(x.status)+'</strong> · '+esc(x.discovered_at?new Date(x.discovered_at).toLocaleString('pl-PL'):'')+'</p>'+(x.source_url?'<p><a href="'+esc(x.source_url)+'" target="_blank" rel="noopener">Źródło dokumentu</a></p>':'')+(x.notes?'<p>'+esc(x.notes)+'</p>':'')+'</article>';
+   var extracted=x.extracted_text||'';
+   var meta=x.extracted_data||{};
+   var preview=extracted?'<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Podgląd odczytanego tekstu ('+esc(meta.char_count||extracted.length)+' znaków)</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;padding:12px;background:var(--bg);border-radius:10px;font: .82rem/1.45 ui-monospace,monospace">'+esc(extracted)+'</pre></details>':(x.status==='failed'?'<p class="meta"><strong>Wymagany OCR lub ponowna analiza.</strong></p>':'');
+   return '<article class="card"><b>'+esc(x.title)+'</b><p>'+esc(kind)+' · '+esc(x.file_name)+'</p><p>Status: <strong>'+esc(x.status)+'</strong> · '+esc(x.discovered_at?new Date(x.discovered_at).toLocaleString('pl-PL'):'')+'</p>'+(x.source_url?'<p><a href="'+esc(x.source_url)+'" target="_blank" rel="noopener">Źródło dokumentu</a></p>':'')+(x.notes?'<p>'+esc(x.notes)+'</p>':'')+preview+'</article>';
   }).join(''):'<p class="meta">Brak dokumentów. Dodaj pierwszy PDF powyżej.</p>';
  }).catch(function(err){status('nrScheduleStatus','Nie można pobrać archiwum: '+err.message,true)})
 }
