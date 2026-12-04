@@ -33,8 +33,17 @@ def request(url, data=None, headers=None, method=None, timeout=60):
     h = {"User-Agent": UA}
     h.update(headers or {})
     req = urllib.request.Request(url, data=data, headers=h, method=method)
-    with urllib.request.urlopen(req, timeout=timeout) as response:
-        return response.read(), response.headers
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            return response.read(), response.headers
+    except urllib.error.HTTPError as e:
+        # Include the server's diagnostic response, but never print request headers or secrets.
+        detail = e.read(1200).decode("utf-8", "replace").replace("\\n", " ") if e.fp else ""
+        host_path = urllib.parse.urlparse(url)
+        safe_target = host_path.netloc + host_path.path
+        raise RuntimeError(
+            f"HTTP {e.code} from {safe_target}: {detail[:1200] or e.reason}"
+        ) from None
 
 def page_links(url):
     body, _ = request(url)
@@ -93,7 +102,13 @@ def archive(kind, url, title):
     if already_archived(url):
         print("Already archived:", url)
         return
-    pdf, _ = request(url, timeout=90)
+    try:
+        pdf, _ = request(url, timeout=90)
+    except RuntimeError as e:
+        if "HTTP 403 from redziny.pl/" in str(e) or "HTTP 403 from www.redziny.pl/" in str(e):
+            print("SOURCE_BLOCKED (403), skipping this PDF:", url)
+            return
+        raise
     if len(pdf) > MAX_BYTES:
         print("SKIP over 20 MB:", url)
         return
@@ -144,8 +159,8 @@ def main():
     for kind, url, title in items:
         try:
             archive(kind, url, title)
-        except urllib.error.HTTPError as e:
-            print("ERROR", e.code, url, file=sys.stderr)
+        except Exception as e:
+            print("ERROR while archiving", url, ":", str(e), file=sys.stderr)
             raise
         time.sleep(1)
 
