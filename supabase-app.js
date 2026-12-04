@@ -217,7 +217,7 @@ function deleteAnnouncement(id){
 function createAdminAnnouncement(e){
  e.preventDefault();
  var expiry=el('nrAdminAnnExpiry').value;
- var data={type:'notice',category:el('nrAdminAnnCategory').value.trim()||'Komunikat',title:el('nrAdminAnnTitle').value.trim(),body:el('nrAdminAnnBody').value.trim(),status:'approved',published_at:new Date().toISOString(),expires_at:expiry?expiry+'T23:59:59':null,created_by_admin:true};
+ var data={type:'notice',contact_name:'Fundacja FOKS',category:el('nrAdminAnnCategory').value.trim()||'Komunikat',title:el('nrAdminAnnTitle').value.trim(),body:el('nrAdminAnnBody').value.trim(),status:'approved',published_at:new Date().toISOString(),expires_at:expiry?expiry+'T23:59:59':null,created_by_admin:true};
  api('/rest/v1/announcements',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(data)}).then(function(){el('nrAdminAnnouncementForm').reset();el('nrAdminAnnCategory').value='Komunikat Fundacji FOKS';status('nrAdminAnnStatus','Komunikat został opublikowany.');loadAnnouncements()}).catch(function(err){status('nrAdminAnnStatus','Nie udało się opublikować komunikatu: '+err.message,true)});
 }
 
