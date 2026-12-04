@@ -37,6 +37,8 @@ jobs:
       - name: Zwiększ numer wersji wydania
         run: |
           set -e
+          git fetch origin main
+          git reset --hard origin/main
           VERSION_INFO="$(python3 - <<'PY'
           import json, re
           from pathlib import Path
@@ -65,9 +67,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app-version.json
           git commit -m "Wersja aplikacji $APP_VERSION"
+          git pull --rebase origin main
           git push
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Sprawdź składnię JavaScript
+        run: node --check supabase-app.js
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - name: Przygotuj i sprawdź stały klucz podpisu
