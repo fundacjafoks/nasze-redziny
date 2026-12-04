@@ -279,16 +279,16 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <h2 style="margin-top:18px">Mapa zdrowia i bezpieczeństwa</h2><div class="poi-map-controls" aria-label="Sterowanie mapą placówek zdrowia"><button class="btn sm" type="button" id="healthMapZoomOut" aria-label="Pomniejsz mapę">−</button><button class="btn sm" type="button" id="healthMapZoomIn" aria-label="Powiększ mapę">+</button><button class="btn sm" type="button" id="healthMapReset">Cała gmina</button><label for="healthMapZoom">Powiększenie</label><input id="healthMapZoom" type="range" min="8" max="19" step="1" value="13" aria-label="Powiększenie mapy placówek zdrowia"><output id="healthMapZoomValue" for="healthMapZoom">13×</output></div><div class="poi-map-controls" aria-label="Przesuwanie mapy placówek zdrowia"><button class="btn sm" type="button" id="healthMapPanUp" aria-label="Przesuń mapę w górę">↑</button><button class="btn sm" type="button" id="healthMapPanLeft" aria-label="Przesuń mapę w lewo">←</button><button class="btn sm" type="button" id="healthMapPanDown" aria-label="Przesuń mapę w dół">↓</button><button class="btn sm" type="button" id="healthMapPanRight" aria-label="Przesuń mapę w prawo">→</button></div><div id="healthMap" class="poi-map" role="application" aria-label="Interaktywna mapa zdrowia i bezpieczeństwa"></div><p id="healthMapStatus" class="poi-map-status" aria-live="polite">Mapa wymaga połączenia z internetem.</p>
   <div class="card" style="margin-top:16px">
     <h2>Zgłoś punkt zdrowia lub bezpieczeństwa</h2>
-    <p class="meta">Mieszkańcy mogą zgłaszać apteki i placówki medyczne, a także AED, jednostki OSP, hydranty i punkty pierwszej pomocy. Każde zgłoszenie zostanie sprawdzone przez administratora Fundacji FOKS przed publikacją.</p>
+    <p class="meta">Mieszkańcy mogą zgłaszać apteki i placówki medyczne, a także AED, jednostki OSP, hydranty i punkty pierwszej pomocy. Każde zgłoszenie zostanie sprawdzone przez administratora Fundacji FOKS przed publikacją. Telefon, e-mail, strona internetowa i pozostałe dane kontaktowe są całkowicie opcjonalne — możesz zostawić je puste.</p>
     <form id="nrHealthSubmissionForm">
       <label for="nrHealthName">Nazwa placówki *</label><input id="nrHealthName" required maxlength="150">
       <label for="nrHealthType">Rodzaj placówki *</label><select id="nrHealthType" required><option value="pharmacy">Apteka</option><option value="clinic">Przychodnia</option><option value="doctors">Gabinet lekarski</option><option value="dentist">Gabinet stomatologiczny</option><option value="veterinary">Gabinet weterynaryjny</option><option value="aed">AED – defibrylator</option><option value="fire_station">OSP / remiza</option><option value="hydrant">Hydrant</option><option value="first_aid">Punkt pierwszej pomocy</option></select>
       <label for="nrHealthAddress">Adres lub dokładna lokalizacja *</label><input id="nrHealthAddress" required maxlength="250" placeholder="Ulica, numer, miejscowość lub opis lokalizacji">
-      <label for="nrHealthLatitude">Szerokość geograficzna (opcjonalnie)</label><input id="nrHealthLatitude" type="number" step="any" min="-90" max="90" placeholder="np. 50.8621"><label for="nrHealthLongitude">Długość geograficzna (opcjonalnie)</label><input id="nrHealthLongitude" type="number" step="any" min="-180" max="180" placeholder="np. 19.2201"><p class="meta">Współrzędne pomagają umieścić punkt dokładnie na mapie. Nie wpisuj ich, jeśli nie masz pewności.</p><label for="nrHealthPhone">Telefon</label><input id="nrHealthPhone" type="tel" maxlength="40">
-      <label for="nrHealthEmail">E-mail osoby zgłaszającej</label><input id="nrHealthEmail" type="email" maxlength="254">
-      <label for="nrHealthWebsite">Strona internetowa</label><input id="nrHealthWebsite" type="url" maxlength="500">
-      <label for="nrHealthHours">Godziny otwarcia</label><input id="nrHealthHours" maxlength="250">
-      <label for="nrHealthDescription">Dodatkowe informacje</label><textarea id="nrHealthDescription" rows="3" maxlength="1500"></textarea>
+      <label for="nrHealthLatitude">Szerokość geograficzna (opcjonalnie)</label><input id="nrHealthLatitude" type="number" step="any" min="-90" max="90" placeholder="np. 50.8621"><label for="nrHealthLongitude">Długość geograficzna (opcjonalnie)</label><input id="nrHealthLongitude" type="number" step="any" min="-180" max="180" placeholder="np. 19.2201"><p class="meta">Współrzędne pomagają umieścić punkt dokładnie na mapie. Nie wpisuj ich, jeśli nie masz pewności.</p><label for="nrHealthPhone">Telefon (opcjonalnie)</label><input id="nrHealthPhone" type="tel" maxlength="40">
+      <label for="nrHealthEmail">E-mail (opcjonalnie)</label><input id="nrHealthEmail" type="email" maxlength="254">
+      <label for="nrHealthWebsite">Strona internetowa (opcjonalnie)</label><input id="nrHealthWebsite" type="url" maxlength="500">
+      <label for="nrHealthHours">Godziny otwarcia (opcjonalnie)</label><input id="nrHealthHours" maxlength="250">
+      <label for="nrHealthDescription">Dodatkowe informacje (opcjonalnie)</label><textarea id="nrHealthDescription" rows="3" maxlength="1500"></textarea>
       <div class="form-rules" style="margin-top:1rem;font-size:.9rem">
         <label style="display:flex;align-items:flex-start;gap:.5rem;margin:1rem 0;cursor:pointer">
           <input type="checkbox" id="nrHealthRodoConsent" name="rodo_consent" required style="margin-top:.25rem;min-width:20px;min-height:20px">
@@ -314,16 +314,16 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <p class="note">Katalog łączy dane z lokalnych źródeł z wizytówkami zgłaszanymi Fundacji FOKS. Nowe wizytówki są publikowane po sprawdzeniu i zatwierdzeniu przez administratora. Na mapie wyświetlają się pozycje z przypisanymi współrzędnymi; pozostałe można wyszukać w OpenStreetMap, korzystając z przycisku przy danym wpisie. Do wyświetlania mapy potrzebne jest połączenie z internetem.</p>
   <div class="card" style="margin-top:16px">
     <h2>Zgłoś swoją firmę</h2>
-    <p class="meta">Zgłoszenie zostanie sprawdzone przez administratora przed publikacją.</p>
+    <p class="meta">Zgłoszenie zostanie sprawdzone przez administratora przed publikacją. Telefon, e-mail, osoba do kontaktu, strona internetowa i opis są opcjonalne — możesz zostawić te pola puste.</p>
     <form id="nrSubmissionForm">
       <label for="nrCompanyName">Nazwa firmy *</label><input id="nrCompanyName" required maxlength="150" autocomplete="organization">
-      <label for="nrContact">Osoba do kontaktu</label><input id="nrContact" maxlength="120">
-      <label for="nrPhone">Telefon</label><input id="nrPhone" type="tel" maxlength="40">
-      <label for="nrEmail">E-mail</label><input id="nrEmail" type="email" maxlength="254">
-      <label for="nrAddress">Adres</label><input id="nrAddress" maxlength="250">
+      <label for="nrContact">Osoba do kontaktu (opcjonalnie)</label><input id="nrContact" maxlength="120">
+      <label for="nrPhone">Telefon (opcjonalnie)</label><input id="nrPhone" type="tel" maxlength="40">
+      <label for="nrEmail">E-mail (opcjonalnie)</label><input id="nrEmail" type="email" maxlength="254">
+      <label for="nrAddress">Adres (opcjonalnie)</label><input id="nrAddress" maxlength="250">
       <label for="nrCategory">Branża</label><select id="nrCategory"><option>Inne</option><option>Gastronomia</option><option>Sklepy</option><option>Usługi</option><option>Budownictwo i remonty</option><option>Transport</option><option>Zdrowie i uroda</option><option>Edukacja</option><option>Sport i rekreacja</option></select>
-      <label for="nrWebsite">Strona internetowa</label><input id="nrWebsite" type="url" maxlength="500">
-      <label for="nrDescription">Opis działalności</label><textarea id="nrDescription" rows="3" maxlength="2000"></textarea>
+      <label for="nrWebsite">Strona internetowa (opcjonalnie)</label><input id="nrWebsite" type="url" maxlength="500">
+      <label for="nrDescription">Opis działalności (opcjonalnie)</label><textarea id="nrDescription" rows="3" maxlength="2000"></textarea>
       <div class="form-rules" style="margin-top:1rem;font-size:.9rem">
         <p><strong>Zasady publikacji:</strong> Dodanie wizytówki jest całkowicie bezpłatne. Przyjmujemy wyłącznie zgłoszenia podmiotów posiadających siedzibę, stałe miejsce wykonywania działalności lub rozliczających podatki na terenie gminy Rędziny. Wpis pojawi się w katalogu po weryfikacji przez administratora Fundacji „FOKS”.</p>
         <p style="margin-top:12px"><strong>Dobrowolne wsparcie Fundacji:</strong> Obecność firmy w katalogu pozostaje bezpłatna. Jeśli chcesz wesprzeć działania Fundacji FOKS i rozwój aplikacji „Nasze Rędziny”, możesz przekazać dobrowolną darowiznę. Sugerowana kwota to <strong>100 zł rocznie</strong>. Darowizna nie jest warunkiem publikacji i nie wpływa na widoczność ani pozycję firmy w katalogu. <a href="#donation">Zobacz informacje o darowiźnie</a>.</p>
@@ -438,15 +438,15 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <div id="ngoList"><p class="meta">Wczytywanie spisu…</p></div>
   <div class="card" style="margin-top:16px">
     <h2>Zgłoś organizację, instytucję lub profil</h2>
-    <p class="meta">Zgłoszenie zostanie sprawdzone przez Fundację FOKS. Wpis pojawi się w spisie dopiero po zatwierdzeniu.</p>
+    <p class="meta">Zgłoszenie zostanie sprawdzone przez Fundację FOKS. Wpis pojawi się w spisie dopiero po zatwierdzeniu. Osoba do kontaktu i e-mail są opcjonalne — możesz zostawić te pola puste.</p>
     <form id="nrNgoSubmissionForm">
       <label for="nrNgoCategory">Rodzaj wpisu *</label><select id="nrNgoCategory" required><option value="NGO">NGO – fundacje i stowarzyszenia</option><option value="Instytucje">Instytucje – szkoły, biblioteki i jednostki publiczne</option><option value="Pozostałe profile">Pozostałe profile – inicjatywy lokalne</option></select>
       <label for="nrNgoName">Nazwa organizacji lub profilu *</label><input id="nrNgoName" required maxlength="180">
-      <label for="nrNgoAddress">Adres siedziby lub lokalizacji</label><input id="nrNgoAddress" maxlength="250" placeholder="Ulica, numer, miejscowość"><p class="meta">Podaj adres na terenie gminy Rędziny, jeśli organizacja lub instytucja ma tu swoją siedzibę albo placówkę.</p>
+      <label for="nrNgoAddress">Adres siedziby lub lokalizacji (opcjonalnie)</label><input id="nrNgoAddress" maxlength="250" placeholder="Ulica, numer, miejscowość"><p class="meta">Podaj adres na terenie gminy Rędziny, jeśli organizacja lub instytucja ma tu swoją siedzibę albo placówkę.</p>
       <label for="nrNgoUrl">Link do strony internetowej lub Facebooka *</label><input id="nrNgoUrl" type="url" required maxlength="600" placeholder="https://…">
-      <label for="nrNgoDescription">Krótki opis</label><textarea id="nrNgoDescription" rows="3" maxlength="1500"></textarea>
-      <label for="nrNgoContact">Osoba do kontaktu</label><input id="nrNgoContact" maxlength="120">
-      <label for="nrNgoEmail">E-mail kontaktowy</label><input id="nrNgoEmail" type="email" maxlength="254">
+      <label for="nrNgoDescription">Krótki opis (opcjonalnie)</label><textarea id="nrNgoDescription" rows="3" maxlength="1500"></textarea>
+      <label for="nrNgoContact">Osoba do kontaktu (opcjonalnie)</label><input id="nrNgoContact" maxlength="120">
+      <label for="nrNgoEmail">E-mail kontaktowy (opcjonalnie)</label><input id="nrNgoEmail" type="email" maxlength="254">
       <div class="form-rules" style="margin-top:1rem;font-size:.9rem">
         <label style="display:flex;align-items:flex-start;gap:.5rem;margin:1rem 0;cursor:pointer">
           <input type="checkbox" id="nrNgoRodoConsent" name="rodo_consent" required style="margin-top:.25rem;min-width:20px;min-height:20px">
