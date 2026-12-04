@@ -93,7 +93,7 @@ begin
   end if;
 
   insert into public.announcements(type,category,title,body,contact_name,public_phone,status,created_by_admin)
-  values (p_type,coalesce(nullif(trim(p_category),''),'Inne'),trim(p_title),trim(p_body),trim(p_contact_name),nullif(trim(p_public_phone),''),'pending',false)
+  values (p_type,coalesce(nullif(trim(p_category),''),'Inne'),trim(p_title),trim(p_body),'Mieszkaniec Rędzin',nullif(trim(p_public_phone),''),'pending',false)
   returning id into new_id;
 
   insert into public.announcement_private_contacts(announcement_id,contact_name,contact_email,contact_phone,consent_given,consent_version,consent_text,consent_at)
