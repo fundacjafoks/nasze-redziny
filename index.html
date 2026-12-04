@@ -542,10 +542,10 @@ function renderHomeBus(){
  if(!g){info.textContent="Wybierz przystanek, aby zobaczyć odjazdy.";count.textContent="";return}
  var col=g.columns[homeBusDay()]||{},nowMin=now.getHours()*60+now.getMinutes(),next=null;
  Object.keys(col).map(Number).sort(function(a,b){return a-b}).forEach(function(h){
-  var raw=String(col[String(h)]||""),re=/([0-5]\\d)([A-Za-z][A-Za-z0-9*\\/\\-]*)?/g,m;
+  var raw=String(col[String(h)]||""),re=/([0-5]\d)([A-Za-z][A-Za-z0-9*\/\-]*)?/g,m;
   while((m=re.exec(raw))!==null){
    var mins=h*60+Number(m[1]);
-   if(mins>=nowMin&&(!next||mins<next.minutes))next={minutes:mins,time=String(h).padStart(2,"0")+":"+m[1],mark:m[2]||""};
+   if(mins>=nowMin&&(!next||mins<next.minutes))next={minutes:mins,time:String(h).padStart(2,"0")+":"+m[1],mark:m[2]||""};
   }
  });
  if(!next){info.textContent="Brak kolejnych odjazdów dzisiaj. Sprawdź rozkład jazdy.";count.textContent="";return}
