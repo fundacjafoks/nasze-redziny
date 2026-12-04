@@ -15,6 +15,7 @@ function loadRemote(){return Promise.all([
 window.nrLoadRemote=loadRemote;
 function addHealthSubmission(e){
  e.preventDefault();
+ var consent=el('nrHealthRodoConsent');if(!consent||!consent.checked){status('nrHealthSubmitStatus','Aby wysłać zgłoszenie, potwierdź zgodę i zapoznaj się z informacją o przetwarzaniu danych.',true);return}
  var data={place_name:el('nrHealthName').value.trim(),type:el('nrHealthType').value,address:el('nrHealthAddress').value.trim(),phone:el('nrHealthPhone').value.trim(),email:el('nrHealthEmail').value.trim(),website:el('nrHealthWebsite').value.trim(),opening_hours:el('nrHealthHours').value.trim(),description:el('nrHealthDescription').value.trim(),status:'pending'};
  if(data.place_name.length<2||data.address.length<3){status('nrHealthSubmitStatus','Podaj nazwę placówki i pełny adres.',true);return}
  api('/rest/v1/health_submissions',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(data)}).then(function(){el('nrHealthSubmissionForm').reset();status('nrHealthSubmitStatus','Dziękujemy! Zgłoszenie placówki zostało wysłane do weryfikacji.')}).catch(function(err){status('nrHealthSubmitStatus','Nie udało się wysłać zgłoszenia: '+err.message,true)})
@@ -29,6 +30,7 @@ var NGO_SEEDS=[
 function loadNgo(){api('/rest/v1/ngo_entries?select=*&order=category.asc,name.asc').then(function(rows){if(window.renderNgo)window.renderNgo(rows.length?rows:null)}).catch(function(err){status('nrNgoSubmitStatus','Nie udało się pobrać aktualnego spisu: '+err.message,true)})}
 function addNgoSubmission(e){
  e.preventDefault();
+ var consent=el('nrNgoRodoConsent');if(!consent||!consent.checked){status('nrNgoSubmitStatus','Aby wysłać zgłoszenie, potwierdź zgodę i zapoznaj się z informacją o przetwarzaniu danych.',true);return}
  var url=el('nrNgoUrl').value.trim();
  if(!/^https?:\/\//i.test(url)){status('nrNgoSubmitStatus','Podaj prawidłowy link zaczynający się od https:// lub http://.',true);return}
  var data={category:el('nrNgoCategory').value,name:el('nrNgoName').value.trim(),url:url,description:el('nrNgoDescription').value.trim(),address:el('nrNgoAddress').value.trim(),contact_person:el('nrNgoContact').value.trim(),email:el('nrNgoEmail').value.trim(),status:'pending'};
