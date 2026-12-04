@@ -130,6 +130,12 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     <div class="st">
       <div class="s"><div><b>Urząd Gminy</b><span id="offT"></span></div><span class="pill" id="offP"></span></div>
       <div class="s"><div><b>PSZOK</b><span id="pszT"></span></div><span class="pill" id="pszP"></span></div>
+      <div class="s" style="display:block">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b><svg aria-hidden="true" style="width:19px;height:19px;vertical-align:-4px;margin-right:5px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12M5 14h14M8 18v2m8-2v2M8 8h8"/></svg>Najbliższy autobus</b><span id="homeBusCountdown" class="pill">Wczytywanie…</span></div>
+        <div id="homeBusInfo" style="font-size:.8125rem;margin-top:5px">Wczytywanie rozkładu…</div>
+        <label for="homeBusStop" style="display:block;font-size:.75rem;margin-top:8px">Twój przystanek</label>
+        <select id="homeBusStop" style="width:100%;margin-top:3px"><option>Wczytywanie przystanków…</option></select>
+      </div>
     </div>
   </div>
   <h2>Najbliższy odbiór</h2>
@@ -524,14 +530,41 @@ function renderGzk(){
  $("#gzkTable").innerHTML=hours.length?hours.map(function(h){return'<div class="gzk-row"><span class="gzk-hour">'+String(h).padStart(2,"0")+':00</span><span class="gzk-times">'+gzkCell(col[String(h)],h)+'</span></div>'}).join(""):'<p class="gzk-empty">Brak kursów w wybranym rodzaju dnia.</p>';
  try{localStorage.setItem("gzkStop",g.id);localStorage.setItem("gzkDay",day.value)}catch(e){}
 }
+function homeBusDay(){
+ var n=new Date(),d=n.getDay(),m=n.getMonth()+1;
+ if(d===0)return "sunday";if(d===6)return "saturday";
+ return (m>=7&&m<=8)?"summer":"school";
+}
+function renderHomeBus(){
+ var sel=$("#homeBusStop"),info=$("#homeBusInfo"),count=$("#homeBusCountdown");
+ if(!sel||!GZK.length)return;
+ var g=GZK[Number(sel.value)],now=new Date();
+ if(!g){info.textContent="Wybierz przystanek, aby zobaczyć odjazdy.";count.textContent="";return}
+ var col=g.columns[homeBusDay()]||{},nowMin=now.getHours()*60+now.getMinutes(),next=null;
+ Object.keys(col).map(Number).sort(function(a,b){return a-b}).forEach(function(h){
+  var raw=String(col[String(h)]||""),re=/([0-5]\\d)([A-Za-z][A-Za-z0-9*\\/\\-]*)?/g,m;
+  while((m=re.exec(raw))!==null){
+   var mins=h*60+Number(m[1]);
+   if(mins>=nowMin&&(!next||mins<next.minutes))next={minutes:mins,time=String(h).padStart(2,"0")+":"+m[1],mark:m[2]||""};
+  }
+ });
+ if(!next){info.textContent="Brak kolejnych odjazdów dzisiaj. Sprawdź rozkład jazdy.";count.textContent="";return}
+ var diff=next.minutes-nowMin;
+ info.textContent="Przystanek: "+g.stop+" · Kierunek: "+g.direction+" · Odjazd "+next.time+(next.mark?" ("+next.mark+")":"");
+ count.textContent=diff===0?"Teraz":diff<60?"Za "+diff+" min":"Za "+Math.floor(diff/60)+" godz. "+(diff%60)+" min";
+ try{localStorage.setItem("homeBusStop",g.id)}catch(e){}
+}
 function loadGzk(){
  fetch("gzk-data.json").then(function(r){if(!r.ok)throw new Error("offline-data");return r.json()}).then(function(d){
   GZK=Array.isArray(d.timetables)?d.timetables:[];
   var search=$("#gzkSearch"),sel=$("#gzkStop"),saved=null;try{saved=localStorage.getItem("gzkStop")}catch(e){}
+  var homeSel=$("#homeBusStop"),homeSaved=null;try{homeSaved=localStorage.getItem("homeBusStop")||saved}catch(e){}
   function fill(){var q=search.value.trim().toLocaleLowerCase("pl");var filtered=GZK.map(function(g,i){return{g:g,i:i}}).filter(function(x){return !q||(x.g.stop+" "+x.g.direction).toLocaleLowerCase("pl").includes(q)});
    sel.innerHTML=filtered.map(function(x){return'<option value="'+x.i+'">'+gzkEsc(x.g.stop)+' – '+gzkEsc(x.g.direction)+'</option>'}).join("");
    var found=filtered.find(function(x){return x.g.id===saved});if(found)sel.value=String(found.i);renderGzk();
   }
+  if(homeSel){homeSel.innerHTML=GZK.map(function(g,i){return'<option value="'+i+'">'+gzkEsc(g.stop)+' – '+gzkEsc(g.direction)+'</option>'}).join("");var hf=GZK.findIndex(function(g){return g.id===homeSaved});homeSel.value=String(hf>=0?hf:0);homeSel.addEventListener("change",renderHomeBus);}
+  renderHomeBus();setInterval(renderHomeBus,30000);
   var sd=null;try{sd=localStorage.getItem("gzkDay")}catch(e){}if(sd&&Array.from($("#gzkDay").options).some(function(o){return o.value===sd}))$("#gzkDay").value=sd;
   search.addEventListener("input",fill);sel.addEventListener("change",renderGzk);$("#gzkDay").addEventListener("change",renderGzk);fill();
  }).catch(function(){$("#gzkStop").innerHTML='<option>Brak lokalnego pliku rozkładów</option>';$("#gzkTable").textContent="Dane rozkładów nie zostały znalezione w pakiecie aplikacji."});
