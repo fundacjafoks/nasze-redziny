@@ -891,6 +891,6 @@ window.addEventListener("hashchange",function(){var x=location.hash.slice(1);if(
 fetch("app-version.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Error("version");return r.json()}).then(function(v){if(!v||!/^\d+\.\d+\.\d{3}$/.test(v.version))return;document.querySelectorAll("#appVersionHero,#appVersionAbout").forEach(function(el){el.textContent=v.version})}).catch(function(){});
 </script>
 <script src="supabase-config.js"></script>
-<script src="supabase-app.js?v=ngo-map-20261204-1"></script>
+<script src="supabase-app.js?v=announcements-20261205-1"></script>
 </body>
 </html>
