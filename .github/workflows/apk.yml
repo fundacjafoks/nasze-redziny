@@ -54,6 +54,7 @@ jobs:
       - name: Projekt aplikacji
         env:
           STORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
         run: |
           npm config set fetch-retries 5
           npm config set fetch-retry-mintimeout 20000
@@ -120,11 +121,23 @@ jobs:
           npx cap sync android
           python3 - <<'PY'
           from pathlib import Path
+          import os, re
+
           p = Path("android/app/build.gradle")
           s = p.read_text()
+          version_run = int(os.environ["VERSION_CODE"])
+          version_code = 10000 + version_run
+          version_name = f"1.0.{version_run}"
+
           block = """android {
               signingConfigs {
                   debug {
+                      storeFile file(System.getProperty("user.home") + "/.android/debug.keystore")
+                      storePassword System.getenv("DEBUG_KEYSTORE_PASSWORD")
+                      keyAlias "naszeredziny"
+                      keyPassword System.getenv("DEBUG_KEY_PASSWORD")
+                  }
+                  release {
                       storeFile file(System.getProperty("user.home") + "/.android/debug.keystore")
                       storePassword System.getenv("DEBUG_KEYSTORE_PASSWORD")
                       keyAlias "naszeredziny"
@@ -137,7 +150,20 @@ jobs:
           if "android {" not in s:
               raise SystemExit("Nie znaleziono bloku android w app/build.gradle.")
           s = s.replace("android {", block, 1)
+
+          build_types = s.find("buildTypes {")
+          release_type = s.find("release {", build_types)
+          if build_types < 0 or release_type < 0:
+              raise SystemExit("Nie znaleziono buildTypes.release w app/build.gradle.")
+          release_open = release_type + len("release {")
+          s = s[:release_open] + "\n            signingConfig signingConfigs.release" + s[release_open:]
+
+          s, code_count = re.subn(r'(?m)^(\\s*)versionCode\\s+\\d+\\s*$', rf'\\g<1>versionCode {version_code}', s)
+          s, name_count = re.subn(r'(?m)^(\\s*)versionName\\s+["\\'][^"\\']+["\\']\\s*$', lambda m: m.group(1) + f'versionName "{version_name}"', s)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit(f"Nie udało się ustawić wersji aplikacji (versionCode: {code_count}, versionName: {name_count}).")
           p.write_text(s)
+          print(f"Ustawiono podpis Release i wersję {version_name} (code {version_code}).")
           PY
       - name: Buduj (ponawiaj przy limitach Maven)
         env:
@@ -153,7 +179,7 @@ jobs:
           chmod +x gradlew
           for attempt in 1 2 3; do
             echo "Budowanie APK — próba $attempt/3"
-            if ./gradlew assembleDebug --no-daemon --stacktrace; then
+            if ./gradlew assembleRelease --no-daemon --stacktrace; then
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
@@ -170,7 +196,7 @@ jobs:
         run: |
           gh release delete apk-latest -y --cleanup-tag || true
           for i in 1 2 3; do
-            gh release create apk-latest apk/android/app/build/outputs/apk/debug/app-debug.apk \
+            gh release create apk-latest apk/android/app/build/outputs/apk/release/app-release.apk \
               --title "Nasze Rędziny (APK)" --notes "Wersja z podstronami i działaniem offline" && break
             echo "Próba $i nieudana, ponawiam"; sleep 15
           done
