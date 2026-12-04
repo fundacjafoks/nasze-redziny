@@ -59,7 +59,7 @@ nav button[aria-current="page"]{color:var(--pine);font-weight:700}
 .note{font-size:0.75rem;color:var(--mute);margin-top:18px}.author-link{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:0;background:transparent;color:var(--mute);font:inherit;font-size:.78rem;cursor:pointer}.author-link svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .src{font-size:0.75rem;color:var(--mute);margin:-4px 0 12px}
 #gzkStop{font-size:.9rem;padding:11px 12px}#gzkStop option{font-size:13px;line-height:1.7;padding:12px 10px}.gzk-row{display:grid;grid-template-columns:3rem 1fr;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);align-items:start}.gzk-row:last-child{border:0}.gzk-hour{font-weight:800;font-variant-numeric:tabular-nums;color:var(--pine)}.gzk-times{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.gzk-empty{color:var(--mute);font-size:.875rem;padding:10px 0}
-.poi-map{height:300px;width:100%;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surf);margin:10px 0 8px;z-index:1}.poi-map-controls{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surf)}.poi-map-controls label{margin:0;white-space:nowrap;font-size:.85rem}.poi-map-controls input[type=range]{flex:1;min-width:0;width:auto;padding:0;accent-color:var(--pine)}.poi-map-controls output{min-width:2.5rem;text-align:right;font-size:.85rem;font-variant-numeric:tabular-nums;color:var(--mute)}.poi-map-status{font-size:.8rem;color:var(--mute);margin:4px 0 8px}.leaflet-container{font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+.poi-map{display:block;box-sizing:border-box;height:300px;width:100%;max-width:100%;min-width:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surf);margin:10px 0 8px;z-index:1}.poi-map-controls{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surf)}.poi-map-controls label{margin:0;white-space:nowrap;font-size:.85rem}.poi-map-controls input[type=range]{flex:1;min-width:0;width:auto;padding:0;accent-color:var(--pine)}.poi-map-controls output{min-width:2.5rem;text-align:right;font-size:.85rem;font-variant-numeric:tabular-nums;color:var(--mute)}.poi-map-status{font-size:.8rem;color:var(--mute);margin:4px 0 8px}.leaflet-container{font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
 
 
 .ico{width:2rem;height:2rem;padding:.3rem;border-radius:.5rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;border:1px solid rgba(0,0,0,.3)}
@@ -286,16 +286,19 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <button class="btn full" type="submit">Wyślij zgłoszenie do weryfikacji</button><p id="nrSubmitStatus" class="meta" aria-live="polite"></p>
     </form>
   </div>
-  <div class="card" style="margin-top:16px">
-    <h2>Panel administratora FOKS</h2>
-    <p class="meta">Dostęp wyłącznie dla konta administratora skonfigurowanego w Supabase.</p>
-    <form id="nrAdminLogin">
+  <div style="margin-top:18px">
+    <button class="btn sm" type="button" id="nrAdminAccessToggle" aria-expanded="false">Dostęp administratora</button>
+    <div class="card" id="nrAdminAccess" style="margin-top:10px" hidden>
+      <h2>Panel administratora FOKS</h2>
+      <p class="meta">Logowanie dostępne wyłącznie dla konta administratora skonfigurowanego w Supabase.</p>
+      <form id="nrAdminLogin" hidden>
       <label for="nrAdminEmail">E-mail administratora</label><input id="nrAdminEmail" type="email" required autocomplete="username">
       <label for="nrAdminPassword">Hasło</label><input id="nrAdminPassword" type="password" required autocomplete="current-password">
       <button class="btn full" type="submit">Zaloguj administratora</button>
     </form>
     <p id="nrAdminStatus" class="meta" aria-live="polite"></p>
     <div id="nrAdminPanel" hidden><h3>Oczekujące zgłoszenia firm</h3><button class="btn sm" type="button" id="nrRefreshPending">Odśwież listę</button><div id="nrPending"></div><h3 style="margin-top:18px">Nowe firmy z OpenStreetMap — do zatwierdzenia</h3><p class="meta">Nowe firmy nie są widoczne publicznie, dopóki administrator ich nie zatwierdzi.</p><div id="nrPoiBusinessPending"></div><h3 style="margin-top:18px">Zarządzaj firmami w katalogu</h3><p class="meta">Tutaj możesz usuwać firmy i usługi, które nie powinny już być widoczne w katalogu.</p><div id="nrAdminCompanies"></div><h3 style="margin-top:18px">Zarządzaj placówkami zdrowia</h3><p class="meta">Tutaj możesz usuwać apteki, przychodnie i pozostałe placówki z działu Zdrowie.</p><div id="nrAdminHealthPlaces"></div><h3 style="margin-top:18px">Oczekujące zgłoszenia placówek zdrowia</h3><div id="nrHealthPending"></div><h3 style="margin-top:18px">Oczekujące zgłoszenia NGO</h3><div id="nrNgoPending"></div><h3 style="margin-top:18px">Zarządzaj spisem NGO</h3><p class="meta">Możesz usuwać również wpisy dodane wcześniej do spisu.</p><div id="nrAdminNgo"></div><button class="btn sm" type="button" id="nrAdminLogout">Wyloguj</button></div>
+    </div>
   </div>
 </section>
 
