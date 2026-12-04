@@ -40,7 +40,9 @@
     "address": "ul. Kościuszki 148",
     "city": "Rędziny",
     "shop": "supermarket",
-    "category_label": "Sklep spożywczy"
+    "category_label": "Sklep spożywczy",
+    "lat": 50.8727188,
+    "lon": 19.2136465
   },
   {
     "osm_id": "seed-fabryka-przysmakow",
@@ -66,7 +68,9 @@
     "address": "ul. Wolności 172",
     "city": "Rędziny",
     "shop": "convenience",
-    "category_label": "Sklep convenience"
+    "category_label": "Sklep convenience",
+    "lat": 50.861,
+    "lon": 19.22004
   },
   {
     "osm_id": "seed-hula-kula",
@@ -75,7 +79,9 @@
     "city": "Rędziny",
     "phone": "607 341 289",
     "leisure": "bowling_alley",
-    "category_label": "Rozrywka / rekreacja"
+    "category_label": "Rozrywka / rekreacja",
+    "lat": 50.87314469042764,
+    "lon": 19.23877716064453
   },
   {
     "osm_id": "seed-litex",
