@@ -73,7 +73,10 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - name: Sprawdź składnię JavaScript
-        run: node --check supabase-app.js
+        run: |
+          node --check supabase-app.js
+          node --check offline-map.js
+          python3 -m py_compile scripts/build_offline_map.py
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - name: Przygotuj i sprawdź stały klucz podpisu
