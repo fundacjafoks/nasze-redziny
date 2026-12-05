@@ -1,5 +1,8 @@
 name: Aktualizacje BIP Rędziny
 on:
+  push:
+    paths:
+      - ".github/workflows/bip.yml"
   schedule:
     - cron: "25 */3 * * *"
   workflow_dispatch:
@@ -40,9 +43,9 @@ jobs:
                   link = self.current.get("link", "")
                   host = urlparse(link).netloc.lower() if link else ""
                   if title and link and host.endswith("bip.redziny.pl"):
-                      m = re.search(r"Zmodyfikowany:\\s*(\\d{4}-\\d{2}-\\d{2})", body, re.I)
+                      m = re.search(r"Zmodyfikowany:\s*(\d{4}-\d{2}-\d{2})", body, re.I)
                       if not m:
-                          m = re.search(r"Utworzony:\\s*(\\d{4}-\\d{2}-\\d{2})", body, re.I)
+                          m = re.search(r"Utworzony:\s*(\d{4}-\d{2}-\d{2})", body, re.I)
                       self.items.append({"title": title, "link": link, "date": m.group(1) if m else ""})
                   self.current = None
               def handle_starttag(self, tag, attrs):
