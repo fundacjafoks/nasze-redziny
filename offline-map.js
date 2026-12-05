@@ -1,20 +1,19 @@
 (function(){
 "use strict";
 var CENTER=[19.22,50.86], BOUNDS=[[19.17,50.82],[19.30,50.93]], maps={health:null,business:null,ngo:null}, libPromise=null, dataPromise=null;
-var CDN="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl";
 function loadMapLibre(){
  if(window.maplibregl)return Promise.resolve(window.maplibregl);
  if(libPromise)return libPromise;
  libPromise=new Promise(function(resolve,reject){
-  var css=document.createElement("link");css.rel="stylesheet";css.href="maplibre-gl.css";
-  css.onerror=function(){css.href=CDN+".css"};document.head.appendChild(css);
+  var css=document.querySelector('link[data-nr-maplibre-css]');
+  if(!css){css=document.createElement("link");css.rel="stylesheet";css.href="maplibre-gl.css";css.setAttribute("data-nr-maplibre-css","1");document.head.appendChild(css)}
   var s=document.createElement("script");s.src="maplibre-gl.js";
-  s.onerror=function(){s.src=CDN+".js"};s.onload=function(){if(window.maplibregl)resolve(window.maplibregl);else reject(new Error("MapLibre niedostępny"))};
-  s.onerror=function(){if(s.src.indexOf("unpkg.com")<0){s.src=CDN+".js";s.onerror=function(){reject(new Error("Nie udało się załadować MapLibre"))}}else reject(new Error("Nie udało się załadować MapLibre"))};
+  s.onload=function(){if(window.maplibregl)resolve(window.maplibregl);else reject(new Error("Lokalna biblioteka MapLibre jest uszkodzona"))};
+  s.onerror=function(){reject(new Error("Brak lokalnej biblioteki MapLibre — nie można uruchomić mapy offline"))};
   document.head.appendChild(s);
  });return libPromise;
 }
-function loadBase(){if(dataPromise)return dataPromise;dataPromise=fetch("offline-map.geojson",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("Brak lokalnych danych mapy");return r.json()}).catch(function(){return {type:"FeatureCollection",features:[]}});return dataPromise}
+function loadBase(){if(dataPromise)return dataPromise;dataPromise=fetch("offline-map.geojson",{cache:"force-cache"}).then(function(r){if(!r.ok)throw new Error("Brak lokalnych danych mapy");return r.json()}).then(function(data){if(!data||data.type!=="FeatureCollection"||!Array.isArray(data.features)||data.features.length<100)throw new Error("Lokalna mapa OSM jest niekompletna");return data});return dataPromise}
 function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function text(v){return String(v==null?"":v).trim()}
 function coords(p){var a=Number(p.lat),b=Number(p.lon);return p.lat!=null&&p.lon!=null&&isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180?[b,a]:null}
@@ -50,10 +49,24 @@ function ensureControls(prefix,status,map){
  var b=document.createElement("button");b.type="button";b.className="btn sm";b.id=id;b.textContent="Zapisz mapę do offline";
  var info=document.createElement("span");info.className="meta";info.style.fontSize=".82rem";info.textContent="Mapa gminy i ostatnie pinezki";
  b.addEventListener("click",function(){
+  if(!navigator.serviceWorker){status.textContent="Ta przeglądarka nie obsługuje zapisu mapy offline.";return}
   b.disabled=true;b.textContent="Zapisywanie…";
-  var done=function(){b.disabled=false;b.textContent="Mapa zapisana offline";status.textContent="Mapa gminy i zapisane pinezki są dostępne bez internetu na tym urządzeniu."};
-  if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage({type:"CACHE_OFFLINE_MAP"});setTimeout(done,1200)}
-  else{loadBase().then(function(){done()})}
+  var handler=function(event){
+   if(!event.data||event.data.type!=="OFFLINE_MAP_READY")return;
+   navigator.serviceWorker.removeEventListener("message",handler);
+   b.disabled=false;
+   if(event.data.ok){b.textContent="Mapa zapisana offline";status.textContent="Biblioteka MapLibre, mapa OpenStreetMap i ostatnio zapisane pinezki są gotowe do pracy bez internetu."}
+   else{b.textContent="Spróbuj ponownie";status.textContent="Nie udało się zapisać wszystkich plików mapy offline: "+(event.data.error||"błąd pamięci podręcznej")}
+  };
+  navigator.serviceWorker.addEventListener("message",handler);
+  navigator.serviceWorker.ready.then(function(reg){
+   var ctl=navigator.serviceWorker.controller||reg.active;
+   if(!ctl)throw new Error("Service Worker nie jest aktywny");
+   ctl.postMessage({type:"CACHE_OFFLINE_MAP"});
+  }).catch(function(err){
+   navigator.serviceWorker.removeEventListener("message",handler);
+   b.disabled=false;b.textContent="Spróbuj ponownie";status.textContent=err.message;
+  });
  });
  wrap.appendChild(b);wrap.appendChild(info);status.parentNode.insertBefore(wrap,status);
 }
@@ -94,10 +107,10 @@ function update(kind,list){
    var roundMarker=/foks|aster/i.test(nm)&&kind==="ngo";var marker=new ml.Marker({element:elMarker,anchor:roundMarker?"center":"bottom",offset:off}).setLngLat(x.ll).setPopup(popup).addTo(state.map);
    state.markers.push(marker);
   });
-  if(points.length){if(points.length===1)state.map.flyTo({center:points[0].ll,zoom:16,duration:0});else{var bounds=new ml.LngLatBounds();points.forEach(function(x){bounds.extend(x.ll)});state.map.fitBounds(bounds,{padding:45,maxZoom:15,duration:0})}status.textContent="Na mapie: "+points.length+" z "+rows.length+" pozycji. Mapa bazowa jest zapisana lokalnie po użyciu przycisku offline."}
+  if(points.length){if(points.length===1)state.map.flyTo({center:points[0].ll,zoom:16,duration:0});else{var bounds=new ml.LngLatBounds();points.forEach(function(x){bounds.extend(x.ll)});state.map.fitBounds(bounds,{padding:45,maxZoom:15,duration:0})}status.textContent="Na mapie: "+points.length+" z "+rows.length+" pozycji. Podkład OpenStreetMap i silnik MapLibre są wczytywane z plików lokalnych."}
   else{state.map.fitBounds(BOUNDS,{padding:20,duration:0});status.textContent=rows.length===0?"Brak pozycji pasujących do wyszukiwania.":"Wybrane wpisy nie mają współrzędnych GPS i nie są widoczne jako pinezki."}
   state.map.resize();
- }).catch(function(err){console.error(err);status.textContent="Nie udało się uruchomić mapy. Lista wpisów pozostaje dostępna; połącz się z internetem, aby pobrać bibliotekę mapy."});
+ }).catch(function(err){console.error(err);status.textContent="Nie udało się uruchomić lokalnej mapy. Sprawdź, czy pliki MapLibre i dane OSM zostały pobrane do aplikacji."});
 }
 window.updatePoiMap=update;
 window.poiMaps=maps;
