@@ -51,7 +51,7 @@ textarea{min-height:96px;resize:vertical}
 .btn.call{background:var(--sun);color:var(--onsun)}
 .btn.sm{padding:10px 14px;font-size:0.875rem;border-radius:12px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 a{color:inherit}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--bar);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(48px,auto));gap:2px;padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px));z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bar);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(48px,auto));gap:2px;padding:5px 5px calc(5px + env(safe-area-inset-bottom,0px));z-index:5}
 nav button{min-width:0;overflow-wrap:anywhere;min-height:48px;background:none;border:0;color:var(--mute);font:inherit;font-size:clamp(.62rem,2.8vw,.75rem);line-height:1.15;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
 nav button svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current="page"]{color:var(--pine);font-weight:700}
@@ -624,7 +624,8 @@ var TABS=[
  ["firmy","Firmy i usługi",'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.1M15 10h.1M9 14h.1M15 14h.1M10 21v-4h4v4"/>'],
  ["zglos","Zgłoś",'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>'],
  ["kontakt","Kontakt",'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'],
- ["ogloszenia","Ogłoszenia",'<path d="M3 11v2a2 2 0 0 0 2 2h2l9 5V4l-9 5H5a2 2 0 0 0-2 2zM7 15l2 6M19 9a4 4 0 0 1 0 6"/>']
+ ["ogloszenia","Ogłoszenia",'<path d="M3 11v2a2 2 0 0 0 2 2h2l9 5V4l-9 5H5a2 2 0 0 0-2 2zM7 15l2 6M19 9a4 4 0 0 1 0 6"/>'],
+ ["ngo","NGO i Instytucje",'<path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.1M15 10h.1M9 14h.1M15 14h.1M10 21v-4h4v4"/>']
 ];
 var DN=["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"];
 var OFFICE={1:[450,930],2:[450,1080],3:[450,930],4:[450,930],5:[450,780]};
