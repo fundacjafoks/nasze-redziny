@@ -32,8 +32,12 @@ function popupHtml(kind,p){
  return '<strong>'+esc(name)+'</strong>'+(p.address?'<br>'+esc(p.address):"")+(p.city?'<br>'+esc(p.city):"")+(!minimal&&p.phone?'<br>Telefon: <a href="tel:'+esc(p.phone)+'">'+esc(p.phone)+'</a>':"")+(!minimal&&p.email?'<br>E-mail: <a href="mailto:'+esc(p.email)+'">'+esc(p.email)+'</a>':"")+(!minimal&&p.website?'<br><a href="'+esc(p.website)+'" target="_blank" rel="noopener">Strona internetowa</a>':"")+(!minimal&&p.facebook_url?'<br><a href="'+esc(p.facebook_url)+'" target="_blank" rel="noopener">Facebook</a>':"");
 }
 function styleFor(base){
- return {version:8,sources:{local:{type:"geojson",data:base}},layers:[
+ return {version:8,sources:{
+  local:{type:"geojson",data:base},
+  online_osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}
+ },layers:[
  {id:"bg",type:"background",paint:{"background-color":"#f2f0e8"}},
+ {id:"online-osm-tiles",type:"raster",source:"online_osm",paint:{"raster-opacity":0.92}},
  {id:"green",type:"fill",source:"local",filter:["in",["get","kind"],["literal",["forest","wood","park","grass","grassland","meadow","recreation_ground","farmland","orchard"]]],paint:{"fill-color":"#cfe3c4","fill-opacity":0.9}},
  {id:"water",type:"fill",source:"local",filter:["==",["get","kind"],"water"],paint:{"fill-color":"#a9d6e8","fill-opacity":0.95}},
  {id:"waterline",type:"line",source:"local",filter:["==",["get","kind"],"waterway"],paint:{"line-color":"#83c6e2","line-width":2.5}},
@@ -107,7 +111,7 @@ function update(kind,list){
    var roundMarker=/foks|aster/i.test(nm)&&kind==="ngo";var marker=new ml.Marker({element:elMarker,anchor:roundMarker?"center":"bottom",offset:off}).setLngLat(x.ll).setPopup(popup).addTo(state.map);
    state.markers.push(marker);
   });
-  if(points.length){if(points.length===1)state.map.flyTo({center:points[0].ll,zoom:16,duration:0});else{var bounds=new ml.LngLatBounds();points.forEach(function(x){bounds.extend(x.ll)});state.map.fitBounds(bounds,{padding:45,maxZoom:15,duration:0})}status.textContent="Na mapie: "+points.length+" z "+rows.length+" pozycji. Podkład OpenStreetMap i silnik MapLibre są wczytywane z plików lokalnych."}
+  if(points.length){if(points.length===1)state.map.flyTo({center:points[0].ll,zoom:16,duration:0});else{var bounds=new ml.LngLatBounds();points.forEach(function(x){bounds.extend(x.ll)});state.map.fitBounds(bounds,{padding:45,maxZoom:15,duration:0})}status.textContent="Na mapie: "+points.length+" z "+rows.length+" pozycji. Offline: Rędziny i okolica do 25 km; poza tym obszarem podkład OSM wymaga internetu."}
   else{state.map.fitBounds(BOUNDS,{padding:20,duration:0});status.textContent=rows.length===0?"Brak pozycji pasujących do wyszukiwania.":"Wybrane wpisy nie mają współrzędnych GPS i nie są widoczne jako pinezki."}
   state.map.resize();
  }).catch(function(err){console.error(err);status.textContent="Nie udało się uruchomić lokalnej mapy. Sprawdź, czy pliki MapLibre i dane OSM zostały pobrane do aplikacji."});
