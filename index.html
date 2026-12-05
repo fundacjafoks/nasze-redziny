@@ -192,6 +192,10 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
         </select>
         <button class="btn sm" type="button" data-go="msze">Pokaż</button>
       </div>
+      <div class="s" id="homeNextMass" style="display:block">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Najbliższa Msza Święta</b><span id="homeMassCountdown" class="pill off">Wybierz parafię</span></div>
+        <div id="homeMassInfo" style="font-size:.875rem;margin-top:5px">Wybierz parafię powyżej, aby zobaczyć najbliższą godzinę Mszy.</div>
+      </div>
       <div class="s" style="display:block">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b><svg aria-hidden="true" style="width:19px;height:19px;vertical-align:-4px;margin-right:5px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12M5 14h14M8 18v2m8-2v2M8 8h8"/></svg>Najbliższy autobus</b><span id="homeBusCountdown" class="pill">Wczytywanie…</span></div>
         <div id="homeBusInfo" style="font-size:.8125rem;margin-top:5px">Wczytywanie rozkładu…</div>
@@ -958,10 +962,43 @@ var NR_MASS_DATA={
  koscielec:{sunday:"8:00 · 10:00 · 16:00",weekday:"17:00",extra:"",source:"Parafia.com.pl – wizytówka parafii",url:"https://parafia.com.pl/koscielec/wolnosci",note:"Źródło informacyjne, nieoficjalna wizytówka; godziny mogą wymagać potwierdzenia."},
  konin:{sunday:"9:00 · 10:30 · 16:00",weekday:"17:00 (w okresie zimowym 16:00)",extra:"",source:"Parafia.com.pl – zestawienie parafii",url:"https://parafia.com.pl/konin",note:"Źródło informacyjne; godziny mogą wymagać potwierdzenia."}
 };
+function nrMassTimes(value,date){
+ var d=NR_MASS_DATA[value],raw=date.getDay()===0?d.sunday:d.weekday;
+ var times=(String(raw||"").match(/\d{1,2}:\d{2}/g)||[]);
+ var summer=date.getTimezoneOffset()===-120;
+ if(value==="rudniki"&&date.getDay()!==0)times=[summer?"18:00":"17:00"];
+ if(value==="konin"&&date.getDay()!==0)times=[summer?"17:00":"16:00"];
+ return times.map(function(t){var p=t.split(":");return{label:t,minutes:Number(p[0])*60+Number(p[1])}}).sort(function(a,b){return a.minutes-b.minutes});
+}
+function nrNextMass(value,now){
+ for(var offset=0;offset<=7;offset++){
+  var date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);
+  var times=nrMassTimes(value,date),nowMinutes=now.getHours()*60+now.getMinutes();
+  for(var i=0;i<times.length;i++)if(offset>0||times[i].minutes>=nowMinutes)return{date:date,offset:offset,time:times[i].label};
+ }
+ return null;
+}
+function nrRenderHomeMass(){
+ var info=document.getElementById("homeMassInfo"),badge=document.getElementById("homeMassCountdown"),sel=document.getElementById("homeParishSelect");
+ if(!info||!badge)return;
+ var value=sel&&sel.value;
+ if(!value||!NR_MASS_DATA[value]){info.textContent="Wybierz parafię powyżej, aby zobaczyć najbliższą godzinę Mszy.";badge.textContent="Wybierz parafię";badge.classList.add("off");return}
+ var next=nrNextMass(value,new Date());
+ if(!next){info.textContent="Nie udało się ustalić najbliższego terminu.";badge.textContent="Brak danych";badge.classList.add("off");return}
+ var days=["niedziela","poniedziałek","wtorek","środa","czwartek","piątek","sobota"];
+ var when=next.offset===0?"Dzisiaj":next.offset===1?"Jutro":days[next.date.getDay()];
+ var dateLabel=next.date.toLocaleDateString("pl-PL",{day:"numeric",month:"long"});
+ var now=new Date(),timeMinutes=next.time.split(":").reduce(function(a,x,i){return a+(i===0?Number(x)*60:Number(x))},0),diff=next.offset*1440+timeMinutes-(now.getHours()*60+now.getMinutes());
+ badge.classList.remove("off");
+ badge.textContent=next.offset===0?(diff<=0?"Teraz":"Za "+(diff<60?diff+" min":Math.floor(diff/60)+" godz. "+(diff%60)+" min")):when;
+ info.innerHTML='<div style="font-size:1.45rem;font-weight:800;line-height:1.3">'+next.time+'</div><strong>'+NR_PARISHES[value]+'</strong><div class="meta">Najbliższy termin: '+when.toLocaleLowerCase("pl")+', '+dateLabel+'</div>';
+}
 function nrSetParish(value){
  var home=document.getElementById("homeParishSelect"),page=document.getElementById("massParishSelect"),info=document.getElementById("massParishInfo");
  if(home&&home.value!==value)home.value=value;
  if(page&&page.value!==value)page.value=value;
+ try{if(value)localStorage.setItem("nrMassParish",value);else localStorage.removeItem("nrMassParish")}catch(e){}
+ nrRenderHomeMass();
  if(!info)return;
  if(!value||!NR_MASS_DATA[value]){info.textContent="Wybierz parafię, aby wyświetlić jej rozkład Mszy Świętych.";return}
  var d=NR_MASS_DATA[value];
@@ -969,6 +1006,8 @@ function nrSetParish(value){
 }
 document.getElementById("homeParishSelect")?.addEventListener("change",function(){nrSetParish(this.value)});
 document.getElementById("massParishSelect")?.addEventListener("change",function(){nrSetParish(this.value)});
+try{var nrSavedParish=localStorage.getItem("nrMassParish");if(nrSavedParish&&NR_MASS_DATA[nrSavedParish]){nrSetParish(nrSavedParish)}else nrRenderHomeMass()}catch(e){nrRenderHomeMass()}
+setInterval(nrRenderHomeMass,60000);
 document.querySelector('.st-parish [data-go="msze"]')?.addEventListener("click",function(){nrSetParish(document.getElementById("homeParishSelect")?.value||"")});
 
 function go(id,initial){
@@ -1056,6 +1095,6 @@ fetch("app-version.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Erro
 </script>
 <section id="nrCorrectionForm" class="card" hidden style="margin:18px 0"><h2>Zgłoś poprawkę</h2><p class="meta">Wskaż, co należy poprawić. Administrator sprawdzi zgłoszenie; dane nie zmienią się automatycznie.</p><p id="nrCorrectionTarget" class="meta"></p><form id="nrCorrectionSubmitForm"><input id="nrCorrectionCategory" type="hidden"><input id="nrCorrectionRecordId" type="hidden"><input id="nrCorrectionRecordName" type="hidden"><input id="nrCorrectionRecordAddress" type="hidden"><label for="nrCorrectionDetails">Co należy poprawić? *</label><textarea id="nrCorrectionDetails" required minlength="5" maxlength="3000" rows="4" placeholder="Opisz błąd i podaj prawidłowe informacje."></textarea><label for="nrCorrectionEmail">Adres e-mail do kontaktu *</label><input id="nrCorrectionEmail" type="email" required maxlength="254" placeholder="adres@email.pl"><button class="btn" type="submit">Wyślij poprawkę</button> <button class="btn sm" type="button" id="nrCorrectionCancel">Anuluj</button><p id="nrCorrectionStatus" class="meta" aria-live="polite"></p></form></section>
 <script src="supabase-config.js"></script>
-<script src="supabase-app.js?v=home-parish-selector-layout-20261205"></script>
+<script src="supabase-app.js?v=home-next-mass-widget-20261205"></script>
 </body>
 </html>
