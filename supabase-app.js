@@ -315,20 +315,20 @@ function saveDirectoryCandidateEdit(form){
 
 function submitParishSchedule(e) {
  e.preventDefault();
- var schedule=el('nrParishScheduleType').value, start=el('nrParishEventDate').value, end=el('nrParishEndDate').value||null;
+ var schedule=el('nrParishScheduleType').value,start=el('nrParishEventDate').value,end=el('nrParishEndDate').value||null;
  if(schedule!=='once'&&!end){status('nrParishScheduleStatus','Dla terminu cyklicznego podaj datę zakończenia.',true);return;}
  if(end&&end<start){status('nrParishScheduleStatus','Data zakończenia nie może być wcześniejsza.',true);return;}
  var source=el('nrParishEventSource').value.trim();
  if(source&&source.indexOf('http://')!==0&&source.indexOf('https://')!==0){status('nrParishScheduleStatus','Nieprawidłowy link źródłowy.',true);return;}
  var payload={
-  parish_key:el('nrParishKey').value,event_type:el('nrParishEventType').value,title:el('nrParishEventTitle').value.trim(),
-  schedule_type:schedule,event_date:start,end_date:schedule==='once'?null:end,event_time:el('nrParishEventTime').value,
-  weekday:schedule==='weekly'?Number(el('nrParishWeekday').value):null,description:el('nrParishEventDescription').value.trim()||null,
-  source_url:source||null,submitter_name:el('nrParishSubmitterName').value.trim(),submitter_email:el('nrParishSubmitterEmail').value.trim(),
-  consent_given:el('nrParishConsent').checked
+  p_parish_key:el('nrParishKey').value,p_event_type:el('nrParishEventType').value,p_title:el('nrParishEventTitle').value.trim(),
+  p_schedule_type:schedule,p_event_date:start,p_end_date:schedule==='once'?null:end,p_event_time:el('nrParishEventTime').value,
+  p_weekday:schedule==='weekly'?Number(el('nrParishWeekday').value):null,p_description:el('nrParishEventDescription').value.trim()||null,
+  p_source_url:source||null,p_submitter_name:el('nrParishSubmitterName').value.trim(),p_submitter_email:el('nrParishSubmitterEmail').value.trim(),
+  p_consent:el('nrParishConsent').checked
  };
  status('nrParishScheduleStatus','Wysyłanie do weryfikacji…');
- api('/rest/v1/parish_schedule_submissions',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(payload)})
+ api('/rest/v1/rpc/submit_parish_schedule',{method:'POST',body:JSON.stringify(payload)})
  .then(function(){el('nrParishScheduleForm').reset();toggleParishWeekday();status('nrParishScheduleStatus','Dziękujemy! Zgłoszenie czeka na sprawdzenie administratora.')})
  .catch(function(err){status('nrParishScheduleStatus','Nie udało się wysłać zgłoszenia: '+err.message,true)});
 }
