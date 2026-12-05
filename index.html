@@ -145,6 +145,10 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 #nrAdminPanel .btn.sm{font-size:.76rem;padding:7px 9px}
 @media(max-width:520px){#nrAdminPanel .nr-admin-section{padding:9px}#nrAdminPanel .nr-admin-fold>summary{padding:9px 10px}}
 </style>
+
+<style>
+.report-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.report-choice{min-height:150px;padding:18px 12px;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;cursor:pointer;font:inherit;box-shadow:0 2px 8px #0000000a}.report-choice svg{width:42px;height:42px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.report-choice strong{font-size:1rem}.report-choice span{font-size:.82rem;opacity:.78;line-height:1.35}.report-panel[hidden],.report-menu[hidden]{display:none!important}.report-back{margin:8px 0 14px}@media(max-width:620px){.report-choice-grid{grid-template-columns:1fr;gap:10px}.report-choice{min-height:108px;display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto;justify-items:start;text-align:left;padding:14px 16px}.report-choice svg{grid-row:1/3;width:40px;height:40px}.report-choice strong,.report-choice span{grid-column:2}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -1093,6 +1097,18 @@ document.getElementById("copyDonationAccount")?.addEventListener("click",async f
     status.textContent="Numer konta skopiowany.";
   }catch(e){status.textContent="Nie udało się skopiować numeru. Możesz zaznaczyć go i skopiować ręcznie.";}
 });
+
+(function(){
+ var root=document.getElementById("v-zglos"),menu=document.getElementById("reportMenu");if(!root||!menu)return;
+ var municipal=document.getElementById("reportPanelMunicipal"),directory=document.getElementById("reportPanelDirectory"),parish=document.getElementById("reportPanelParish");
+ ["cat","where","desc","mail"].forEach(function(id){var n=document.getElementById(id);if(!n)return;var label=n.previousElementSibling;if(label&&label.tagName==="LABEL")municipal.appendChild(label);municipal.appendChild(n)});
+ var note=document.querySelector('#v-zglos p[style*="margin-top:8px"]'),official=document.querySelector('#v-zglos a[href="https://redziny.pl/zglos-problem/"]');if(note)municipal.appendChild(note);if(official)municipal.appendChild(official);
+ var oldTitle=Array.from(root.querySelectorAll("h2")).find(function(x){return x.textContent.trim()==="Zgłoś wpis do katalogu"}),oldDesc=oldTitle&&oldTitle.nextElementSibling,dirArea=document.getElementById("directory-submit-area");if(oldTitle)directory.appendChild(oldTitle);if(oldDesc)directory.appendChild(oldDesc);if(dirArea)directory.appendChild(dirArea);
+ var parishForm=document.getElementById("nrParishScheduleForm"),parishCard=parishForm&&parishForm.closest(".card");if(parishCard)parish.appendChild(parishCard);
+ function show(which){menu.hidden=true;[municipal,directory,parish].forEach(function(p){p.hidden=true});var target=which==="municipal"?municipal:which==="directory"?directory:parish;if(target)target.hidden=false;}
+ function back(){[municipal,directory,parish].forEach(function(p){p.hidden=true});menu.hidden=false;}
+ root.addEventListener("click",function(e){var open=e.target.closest("[data-report-open]");if(open){show(open.dataset.reportOpen);return}if(e.target.closest("[data-report-back]"))back()});
+})();
 var h=(location.hash||"").slice(1);
 go(VIEWS.indexOf(h)>-1?h:"start",true);
 window.addEventListener("hashchange",function(){var x=location.hash.slice(1);if(VIEWS.indexOf(x)>-1)go(x)});
