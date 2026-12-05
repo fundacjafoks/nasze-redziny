@@ -293,6 +293,18 @@ function loadAdminDirectoryCandidates(){
   }).join(''):'<p class="meta">Brak kandydatów oczekujących na weryfikację.</p>';
  }).catch(function(err){box.innerHTML='<p class="meta">Nie udało się pobrać kandydatów: '+esc(err.message)+'</p>';setDashboardCount('nrDashDirectoryCandidates',null)});
 }
+function decideDirectoryCandidate(id,action){
+ if(!id||!['verify','reject'].includes(action))return;
+ var label=action==='verify'?'potwierdzić weryfikację':'odrzucić';
+ if(!window.confirm('Czy na pewno chcesz '+label+' tego kandydata?'+(action==='verify'?' Weryfikacja nie oznacza jeszcze publikacji wpisu.':'')))return;
+ status('nrAdminStatus',action==='verify'?'Zapisywanie potwierdzenia weryfikacji…':'Odrzucanie kandydata…');
+ directoryCandidatesRequest({action:action,id:id}).then(function(r){
+  status('nrAdminStatus',r.message||(action==='verify'?'Kandydat został zweryfikowany.':'Kandydat został odrzucony.'));
+  return loadAdminDirectoryCandidates();
+ }).catch(function(err){
+  status('nrAdminStatus','Nie udało się '+(action==='verify'?'potwierdzić weryfikacji':'odrzucić kandydata')+': '+err.message,true);
+ });
+}
 function saveDirectoryCandidateEdit(form){
  var id=form.getAttribute('data-directory-edit'),fd=new FormData(form),payload={action:'update',id:id};
  ['name','candidate_type','locality','address','website','description','phone','email','contact_person','opening_hours','target_section','target_category_id','source_label','source_url','notes'].forEach(function(k){payload[k]=String(fd.get(k)||'').trim()});
