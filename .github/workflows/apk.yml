@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Zwiększ numer wersji wydania
         run: |
           set -e
@@ -69,8 +69,10 @@ jobs:
           git commit -m "Wersja aplikacji $APP_VERSION"
           git pull --rebase origin main
           git push
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
       - name: Sprawdź składnię JavaScript
         run: node --check supabase-app.js
       - uses: actions/setup-java@v5
