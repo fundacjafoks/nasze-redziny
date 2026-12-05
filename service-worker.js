@@ -1,8 +1,79 @@
 "use strict";
-var CACHE_NAME="nasze-redziny-offline-v1";
-var CORE=["./","./index.html","./offline-map.js","./offline-map.geojson","./supabase-config.js","./supabase-app.js","./news.json","./schedule.json","./gzk-data.json","./informator_gminny.json","./maplibre-gl.js","./maplibre-gl.css"];
-var MAPLIBRE=["https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js","https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"];
-self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE_NAME).then(function(c){return Promise.all(CORE.map(function(u){return c.add(u).catch(function(){})}))}).then(function(){return self.skipWaiting()}))});
-self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k.indexOf("nasze-redziny-")===0&&k!==CACHE_NAME}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
-self.addEventListener("message",function(e){if(!e.data||e.data.type!=="CACHE_OFFLINE_MAP")return;e.waitUntil(caches.open(CACHE_NAME).then(function(c){return Promise.all(CORE.concat(MAPLIBRE).map(function(u){return fetch(u,{cache:"reload"}).then(function(r){if(r.ok)return c.put(u,r.clone())}).catch(function(){})}))}).then(function(){return e.source&&e.source.postMessage({type:"OFFLINE_MAP_READY"})}))});
-self.addEventListener("fetch",function(e){var req=e.request;if(req.method!=="GET")return;var url=new URL(req.url);if(url.origin===self.location.origin){e.respondWith(caches.match(req).then(function(hit){if(hit)return hit;return fetch(req).then(function(r){if(r.ok&&(/\.(js|css|json|jpg|png|webp)$/.test(url.pathname)||req.mode==="navigate")){var copy=r.clone();caches.open(CACHE_NAME).then(function(c){c.put(req,copy)})}return r}).catch(function(){if(req.mode==="navigate")return caches.match("./index.html");throw new Error("Offline")})}));return}if(url.hostname==="unpkg.com"&&/maplibre-gl/.test(url.pathname)){e.respondWith(caches.match(req).then(function(hit){return hit||fetch(req).then(function(r){if(r.ok){var copy=r.clone();caches.open(CACHE_NAME).then(function(c){c.put(req,copy)})}return r})}))}});
+var CACHE_NAME="nasze-redziny-offline-v2";
+var OFFLINE_ASSETS=[
+ "./index.html",
+ "./offline-map.js",
+ "./offline-map.geojson",
+ "./maplibre-gl.js",
+ "./maplibre-gl.css"
+];
+var OPTIONAL_ASSETS=[
+ "./supabase-config.js",
+ "./supabase-app.js",
+ "./news.json",
+ "./schedule.json",
+ "./gzk-data.json",
+ "./informator_gminny.json",
+ "./icon.jpg",
+ "./splash.jpg",
+ "./senior.html",
+ "./senior.css",
+ "./senior.js",
+ "./standardy.html",
+ "./standardy.css",
+ "./standardy.js",
+ "./standardy-tresc.js"
+];
+self.addEventListener("install",function(event){
+ event.waitUntil(
+  caches.open(CACHE_NAME)
+   .then(function(cache){
+    return cache.addAll(OFFLINE_ASSETS).then(function(){
+     return Promise.all(OPTIONAL_ASSETS.map(function(url){return cache.add(url).catch(function(){return null})}));
+    });
+   })
+   .then(function(){return self.skipWaiting()})
+ );
+});
+self.addEventListener("activate",function(event){
+ event.waitUntil(
+  caches.keys().then(function(keys){
+   return Promise.all(keys.filter(function(key){return key.indexOf("nasze-redziny-offline-")===0&&key!==CACHE_NAME}).map(function(key){return caches.delete(key)}));
+  }).then(function(){return self.clients.claim()})
+ );
+});
+self.addEventListener("message",function(event){
+ if(!event.data||event.data.type!=="CACHE_OFFLINE_MAP")return;
+ event.waitUntil(
+  caches.open(CACHE_NAME).then(function(cache){
+   return cache.addAll(OFFLINE_ASSETS).then(function(){
+    return Promise.all(OPTIONAL_ASSETS.map(function(url){return cache.add(url).catch(function(){return null})}));
+   });
+  }).then(function(){
+   if(event.source)event.source.postMessage({type:"OFFLINE_MAP_READY",ok:true});
+  }).catch(function(error){
+   if(event.source)event.source.postMessage({type:"OFFLINE_MAP_READY",ok:false,error:String(error&&error.message||error)});
+  })
+ );
+});
+self.addEventListener("fetch",function(event){
+ var request=event.request;
+ if(request.method!=="GET")return;
+ var url=new URL(request.url);
+ if(url.origin!==self.location.origin)return;
+ event.respondWith(
+  caches.match(request).then(function(cached){
+   if(cached)return cached;
+   return fetch(request).then(function(response){
+    if(response.ok){
+     var copy=response.clone();
+     caches.open(CACHE_NAME).then(function(cache){cache.put(request,copy)});
+    }
+    return response;
+   }).catch(function(){
+    if(request.mode==="navigate")return caches.match("./index.html");
+    return new Response("Offline — zasób nie został zapisany na urządzeniu.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
+   });
+  })
+ );
+});
