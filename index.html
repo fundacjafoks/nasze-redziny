@@ -520,15 +520,6 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <label for="nrAdminPassword" style="margin:9px 0 4px">Hasło</label><input id="nrAdminPassword" style="padding:9px 11px" type="password" required autocomplete="current-password">
       <button class="btn full" type="button" id="nrAdminLoginButton" style="position:relative;z-index:7;pointer-events:auto;touch-action:manipulation">Zaloguj administratora</button>
     </form>
-    <button class="btn sm" type="button" id="nrAdminFirstLoginToggle" hidden style="margin-top:10px;display:inline-flex">Pierwsze logowanie — utwórz konto</button>
-    <form id="nrAdminFirstLoginForm" hidden style="margin-top:14px">
-      <h3>Pierwsze logowanie administratora</h3>
-      <p class="meta">Wpisz adres e-mail wcześniej dodany przez głównego administratora. Po utworzeniu konta będzie ono oczekiwało na zatwierdzenie.</p>
-      <label for="nrFirstAdminEmail">Zaproszony adres e-mail</label><input id="nrFirstAdminEmail" type="email" required maxlength="254" autocomplete="email">
-      <label for="nrFirstAdminPassword">Utwórz hasło (minimum 10 znaków)</label><input id="nrFirstAdminPassword" type="password" minlength="10" required autocomplete="new-password">
-      <label for="nrFirstAdminPasswordConfirm">Powtórz hasło</label><input id="nrFirstAdminPasswordConfirm" type="password" minlength="10" required autocomplete="new-password">
-      <button class="btn full" type="submit">Utwórz konto i wyślij do zatwierdzenia</button>
-    </form>
     <p id="nrAdminStatus" class="meta" aria-live="polite"></p>
     <style>
 #nrAdminPanel{font-size:.88rem;line-height:1.4}
