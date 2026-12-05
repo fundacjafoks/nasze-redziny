@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Przygotuj narzędzie do odczytu PDF
         run: python3 -m pip install --disable-pip-version-check "PyMuPDF>=1.24,<2"
       - name: Odczytaj tekst z oczekujących dokumentów
