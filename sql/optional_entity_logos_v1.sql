@@ -30,6 +30,12 @@ create policy "Admins can publish entity logos" on storage.objects
 for insert to authenticated
 with check (bucket_id='company-logos' and name like 'approved/%' and public.is_app_admin());
 
+drop policy if exists "Admins can update published entity logos" on storage.objects;
+create policy "Admins can update published entity logos" on storage.objects
+for update to authenticated
+using (bucket_id='company-logos' and name like 'approved/%' and public.is_app_admin())
+with check (bucket_id='company-logos' and name like 'approved/%' and public.is_app_admin());
+
 drop policy if exists "Anyone can upload private entity submission logos" on storage.objects;
 create policy "Anyone can upload private entity submission logos" on storage.objects
 for insert to anon,authenticated
