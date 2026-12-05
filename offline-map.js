@@ -70,7 +70,8 @@ function update(kind,list){
    var map=new ml.Map({container:el,style:styleFor(base),center:CENTER,zoom:12.5,minZoom:9,maxZoom:19,attributionControl:false,dragRotate:false,pitchWithRotate:false,renderWorldCopies:false});
    map.addControl(new ml.NavigationControl({showCompass:false}),"top-right");
    map.addControl(new ml.AttributionControl({compact:true,customAttribution:'Dane mapowe © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> — ODbL'}));
-   map.invalidateSize=function(){map.resize();return map};\n   state=maps[kind]={map:map,markers:[],resizeObserver:null,tiles:{redraw:function(){}}};
+   map.invalidateSize=function(){map.resize();return map};
+   state=maps[kind]={map:map,markers:[],resizeObserver:null,tiles:{redraw:function(){}}};
    map.on("load",function(){if(map.getSource("local"))map.getSource("local").setData(base);});
    if(window.ResizeObserver){state.resizeObserver=new ResizeObserver(function(){if(el.isConnected)map.resize()});state.resizeObserver.observe(el)}
    var range=document.getElementById(prefix+"Zoom"),out=document.getElementById(prefix+"ZoomValue");
