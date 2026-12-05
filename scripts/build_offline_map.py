@@ -6,15 +6,15 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-SOUTH, WEST, NORTH, EAST = 50.82, 19.16, 50.92, 19.28
-QUERY = f"""[out:json][timeout:180];
+CENTER_LAT, CENTER_LON, OFFLINE_RADIUS_M = 50.86, 19.22, 25000
+QUERY = """[out:json][timeout:240];
 (
-  way["highway"]({SOUTH},{WEST},{NORTH},{EAST});
-  way["building"]({SOUTH},{WEST},{NORTH},{EAST});
-  way["landuse"]({SOUTH},{WEST},{NORTH},{EAST});
-  way["natural"~"water|wood|scrub|grassland"]({SOUTH},{WEST},{NORTH},{EAST});
-  way["waterway"]({SOUTH},{WEST},{NORTH},{EAST});
-  way["leisure"~"park|garden|playground"]({SOUTH},{WEST},{NORTH},{EAST});
+  way["highway"](around:25000,50.86,19.22);
+  way["building"](around:25000,50.86,19.22);
+  way["landuse"](around:25000,50.86,19.22);
+  way["natural"~"water|wood|scrub|grassland"](around:25000,50.86,19.22);
+  way["waterway"](around:25000,50.86,19.22);
+  way["leisure"~"park|garden|playground"](around:25000,50.86,19.22);
 );
 out body geom;"""
 ENDPOINTS = [
@@ -112,7 +112,7 @@ def main():
     result = {
         "type": "FeatureCollection",
         "name": "OpenStreetMap — gmina Rędziny",
-        "bbox": [WEST, SOUTH, EAST, NORTH],
+        "offline_area": {"center": [CENTER_LON, CENTER_LAT], "radius_m": OFFLINE_RADIUS_M},
         "features": features,
     }
     destination = Path("offline-map.geojson")
