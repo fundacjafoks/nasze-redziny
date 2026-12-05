@@ -1,0 +1,104 @@
+(function(){
+"use strict";
+var CENTER=[19.22,50.86], BOUNDS=[[19.17,50.82],[19.30,50.93]], maps={health:null,business:null,ngo:null}, libPromise=null, dataPromise=null;
+var CDN="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl";
+function loadMapLibre(){
+ if(window.maplibregl)return Promise.resolve(window.maplibregl);
+ if(libPromise)return libPromise;
+ libPromise=new Promise(function(resolve,reject){
+  var css=document.createElement("link");css.rel="stylesheet";css.href="maplibre-gl.css";
+  css.onerror=function(){css.href=CDN+".css"};document.head.appendChild(css);
+  var s=document.createElement("script");s.src="maplibre-gl.js";
+  s.onerror=function(){s.src=CDN+".js"};s.onload=function(){if(window.maplibregl)resolve(window.maplibregl);else reject(new Error("MapLibre niedostępny"))};
+  s.onerror=function(){if(s.src.indexOf("unpkg.com")<0){s.src=CDN+".js";s.onerror=function(){reject(new Error("Nie udało się załadować MapLibre"))}}else reject(new Error("Nie udało się załadować MapLibre"))};
+  document.head.appendChild(s);
+ });return libPromise;
+}
+function loadBase(){if(dataPromise)return dataPromise;dataPromise=fetch("offline-map.geojson",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("Brak lokalnych danych mapy");return r.json()}).catch(function(){return {type:"FeatureCollection",features:[]}});return dataPromise}
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+function text(v){return String(v==null?"":v).trim()}
+function coords(p){var a=Number(p.lat),b=Number(p.lon);return p.lat!=null&&p.lon!=null&&isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180?[b,a]:null}
+function markerHtml(kind,p){
+ var name=text(p.name),isFoks=kind==="ngo"&&/foks/i.test(name),isAster=kind==="ngo"&&/aster/i.test(name),isOrchestra=kind==="ngo"&&/orkiestra\s*d[eę]ta/i.test(name),isNursery=kind==="ngo"&&/żłobek|zlobek/i.test(name);
+ if(isFoks)return '<span style="display:flex;width:54px;height:54px;align-items:center;justify-content:center;border:3px solid #d4a72c;border-radius:50%;background:#fff;box-shadow:0 2px 7px #0008;overflow:hidden"><img src="'+esc(window.LOGO||"icon.jpg")+'" alt="Fundacja FOKS" style="width:100%;height:100%;object-fit:contain"></span>';
+ if(isAster)return '<span style="display:flex;width:40px;height:40px;align-items:center;justify-content:center;border:3px solid #7c3aed;border-radius:50%;background:#fff;box-shadow:0 2px 7px #0008"><span style="font-size:27px;color:#7c3aed">✿</span></span>';
+ var symbol="🏪",color="#2563eb";
+ if(kind==="ngo"){symbol="👥";color="#16834a";if(isOrchestra){symbol="🎺";color="#0f766e"}if(isNursery){symbol="👶";color="#7c3aed"}}
+ if(kind==="health"){var ht=String(p.amenity||p.type||"").toLowerCase(),icons={pharmacy:["💊","#167a52"],clinic:["🏥","#1769aa"],doctors:["🩺","#1769aa"],dentist:["🦷","#1769aa"],veterinary:["🐾","#8b5a2b"],aed:["❤️","#c62828"],fire_station:["🚒","#c62828"],hydrant:["🚰","#d97706"],first_aid:["🩹","#c62828"]};var it=icons[ht]||["＋","#475569"];symbol=it[0];color=it[1]}
+ if(p.logo_url&&/^https?:\/\//i.test(String(p.logo_url))&&kind!=="health"&&!isOrchestra&&!isNursery)return '<span style="display:flex;width:38px;height:38px;border:2px solid #fff;border-radius:50%;background:#fff;box-shadow:0 2px 7px #0008;overflow:hidden"><img src="'+esc(p.logo_url)+'" alt="" style="width:100%;height:100%;object-fit:contain"></span>';
+ return '<span style="position:relative;display:block;width:40px;height:50px;filter:drop-shadow(0 2px 3px #0005)"><svg viewBox="0 0 48 60" width="40" height="50" aria-hidden="true"><path d="M24 2C11.85 2 2 11.85 2 24c0 14.5 22 34 22 34s22-19.5 22-34C46 11.85 36.15 2 24 2Z" fill="'+color+'" stroke="#fff" stroke-width="3"/><circle cx="24" cy="23" r="14" fill="#fff" fill-opacity=".18"/></svg><span style="position:absolute;left:0;right:0;top:8px;text-align:center;font-size:18px;line-height:28px">'+symbol+'</span></span>';
+}
+function popupHtml(kind,p){
+ var name=text(p.name)||"Punkt bez nazwy",minimal=kind==="health"&&/^(hydrant|aed)$/i.test(String(p.amenity||p.type||""));
+ return '<strong>'+esc(name)+'</strong>'+(p.address?'<br>'+esc(p.address):"")+(p.city?'<br>'+esc(p.city):"")+(!minimal&&p.phone?'<br>Telefon: <a href="tel:'+esc(p.phone)+'">'+esc(p.phone)+'</a>':"")+(!minimal&&p.email?'<br>E-mail: <a href="mailto:'+esc(p.email)+'">'+esc(p.email)+'</a>':"")+(!minimal&&p.website?'<br><a href="'+esc(p.website)+'" target="_blank" rel="noopener">Strona internetowa</a>':"")+(!minimal&&p.facebook_url?'<br><a href="'+esc(p.facebook_url)+'" target="_blank" rel="noopener">Facebook</a>':"");
+}
+function styleFor(base){
+ return {version:8,sources:{local:{type:"geojson",data:base}},layers:[
+ {id:"bg",type:"background",paint:{"background-color":"#f2f0e8"}},
+ {id:"green",type:"fill",source:"local",filter:["in",["get","kind"],["literal",["forest","wood","park","grass","meadow","recreation_ground"]]],paint:{"fill-color":"#cfe3c4","fill-opacity":0.9}},
+ {id:"water",type:"fill",source:"local",filter:["==",["get","kind"],"water"],paint:{"fill-color":"#a9d6e8","fill-opacity":0.95}},
+ {id:"waterline",type:"line",source:"local",filter:["==",["get","kind"],"waterway"],paint:{"line-color":"#83c6e2","line-width":2.5}},
+ {id:"buildings",type:"fill",source:"local",filter:["==",["get","kind"],"building"],paint:{"fill-color":"#d9d4c8","fill-outline-color":"#c3bcae","fill-opacity":0.9}},
+ {id:"minor-roads",type:"line",source:"local",filter:["in",["get","kind"],["literal",["residential","unclassified","service","living_street","tertiary","track","footway","cycleway","path","steps"]]],paint:{"line-color":"#fff","line-width":["interpolate",["linear"],["zoom"],9,0.5,15,3,18,6]}},
+ {id:"major-roads",type:"line",source:"local",filter:["in",["get","kind"],["literal",["primary","secondary","trunk","motorway","road"]]],paint:{"line-color":"#f2c77c","line-width":["interpolate",["linear"],["zoom"],9,1,15,5,18,9]}},
+ {id:"road-casing",type:"line",source:"local",filter:["in",["get","kind"],["literal",["primary","secondary","trunk","motorway"]]],paint:{"line-color":"#d2ad71","line-width":["interpolate",["linear"],["zoom"],9,1.5,15,7,18,12],"line-opacity":0.65}}
+ ]};
+}
+function ensureControls(prefix,status,map){
+ var id=prefix+"OfflineDownload";if(document.getElementById(id))return;
+ var wrap=document.createElement("div");wrap.className="poi-map-controls";wrap.style.marginTop="6px";
+ var b=document.createElement("button");b.type="button";b.className="btn sm";b.id=id;b.textContent="Zapisz mapę do offline";
+ var info=document.createElement("span");info.className="meta";info.style.fontSize=".82rem";info.textContent="Mapa gminy i ostatnie pinezki";
+ b.addEventListener("click",function(){
+  b.disabled=true;b.textContent="Zapisywanie…";
+  var done=function(){b.disabled=false;b.textContent="Mapa zapisana offline";status.textContent="Mapa gminy i zapisane pinezki są dostępne bez internetu na tym urządzeniu."};
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.controller.postMessage({type:"CACHE_OFFLINE_MAP"});setTimeout(done,1200)}
+  else{loadBase().then(function(){done()})}
+ });
+ wrap.appendChild(b);wrap.appendChild(info);status.parentNode.insertBefore(wrap,status);
+}
+function update(kind,list){
+ var prefix=kind==="health"?"healthMap":kind==="business"?"businessMap":"ngoMap",el=document.getElementById(prefix),status=document.getElementById(prefix+"Status");
+ if(!el||!status)return;
+ var rows=Array.isArray(list)?list.slice():[];
+ try{if(rows.length)localStorage.setItem("nr-map-pins-v1-"+kind,JSON.stringify(rows));else{var old=localStorage.getItem("nr-map-pins-v1-"+kind);if(old)rows=JSON.parse(old)}}catch(e){}
+ var points=rows.map(function(p){return {p:p,ll:coords(p)}}).filter(function(x){return x.ll});
+ status.textContent="Przygotowywanie mapy gminy…";
+ Promise.all([loadMapLibre(),loadBase()]).then(function(res){
+  var ml=res[0],base=res[1],state=maps[kind];
+  if(!state){
+   var map=new ml.Map({container:el,style:styleFor(base),center:CENTER,zoom:12.5,minZoom:9,maxZoom:19,attributionControl:false,dragRotate:false,pitchWithRotate:false,renderWorldCopies:false});
+   map.addControl(new ml.NavigationControl({showCompass:false}),"top-right");
+   map.addControl(new ml.AttributionControl({compact:true,customAttribution:'Dane mapowe © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> — ODbL'}));
+   state=maps[kind]={map:map,markers:[],resizeObserver:null,tiles:{redraw:function(){}}};
+   map.on("load",function(){if(map.getSource("local"))map.getSource("local").setData(base);});
+   if(window.ResizeObserver){state.resizeObserver=new ResizeObserver(function(){if(el.isConnected)map.resize()});state.resizeObserver.observe(el)}
+   var range=document.getElementById(prefix+"Zoom"),out=document.getElementById(prefix+"ZoomValue");
+   if(range){range.addEventListener("input",function(){map.setZoom(Number(range.value))});map.on("zoom",function(){range.value=Math.round(map.getZoom());if(out)out.textContent=range.value+"×"})}
+   function bind(id,fn){var b=document.getElementById(prefix+id);if(b)b.addEventListener("click",fn)}
+   bind("ZoomIn",function(){map.zoomIn()});bind("ZoomOut",function(){map.zoomOut()});
+   bind("Reset",function(){if(state.markers.length){var b=new ml.LngLatBounds();state.markers.forEach(function(m){b.extend(m.getLngLat())});map.fitBounds(b,{padding:48,maxZoom:15})}else map.fitBounds(BOUNDS,{padding:20})});
+   bind("PanUp",function(){map.panBy([0,-90])});bind("PanDown",function(){map.panBy([0,90])});bind("PanLeft",function(){map.panBy([-90,0])});bind("PanRight",function(){map.panBy([90,0])});
+   ensureControls(prefix,status,map);
+   map.on("error",function(e){if(e&&e.error)console.warn("MapLibre:",e.error)});
+  }
+  state.markers.forEach(function(m){m.remove()});state.markers=[];
+  points.forEach(function(x){
+   var p=x.p,elMarker=document.createElement("div");elMarker.className="nr-maplibre-marker";elMarker.innerHTML=markerHtml(kind,p);
+   var off=[0,0],nm=String(p.name||"");
+   if(kind==="ngo"&&/(działkowiczów|dzialkowiczow)\s*3/i.test(String(p.address||""))){
+    if(/foks/i.test(nm))off=[-34,22];else if(/aster/i.test(nm))off=[34,22];else if(/dar serca/i.test(nm))off=[0,22];else if(/żłobek|zlobek/i.test(nm))off=[-20,-24];else if(/orkiestra\s*d[eę]ta/i.test(nm))off=[20,-24];
+   }
+   var popup=new ml.Popup({offset:26,maxWidth:"280px"}).setHTML(popupHtml(kind,p));
+   var marker=new ml.Marker({element:elMarker,anchor:"bottom",offset:off}).setLngLat(x.ll).setPopup(popup).addTo(state.map);
+   state.markers.push(marker);
+  });
+  if(points.length){if(points.length===1)state.map.flyTo({center:points[0].ll,zoom:16,duration:0});else{var bounds=new ml.LngLatBounds();points.forEach(function(x){bounds.extend(x.ll)});state.map.fitBounds(bounds,{padding:45,maxZoom:15,duration:0})}status.textContent="Na mapie: "+points.length+" z "+rows.length+" pozycji. Mapa bazowa jest zapisana lokalnie po użyciu przycisku offline."}
+  else{state.map.fitBounds(BOUNDS,{padding:20,duration:0});status.textContent=rows.length===0?"Brak pozycji pasujących do wyszukiwania.":"Wybrane wpisy nie mają współrzędnych GPS i nie są widoczne jako pinezki."}
+  state.map.resize();
+ }).catch(function(err){console.error(err);status.textContent="Nie udało się uruchomić mapy. Lista wpisów pozostaje dostępna; połącz się z internetem, aby pobrać bibliotekę mapy."});
+}
+window.updatePoiMap=update;
+window.poiMaps=maps;
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("service-worker.js").catch(function(e){console.warn("Service worker:",e)})})}
+})();
