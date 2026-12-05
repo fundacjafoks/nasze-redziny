@@ -78,6 +78,44 @@ function addNgoSubmission(e){
 }
 
 function adminEditForm(kind,x,fields){return '<details class="card" style="margin-top:8px"><summary>Edytuj dane</summary><form data-admin-edit="'+kind+'" data-admin-id="'+esc(x.id)+'" style="margin-top:10px">'+fields.map(function(f){var v=x[f[0]]==null?'':String(x[f[0]]);return '<label>'+esc(f[1])+'</label>'+(f[2]?'<textarea name="'+f[0]+'" rows="3">'+esc(v)+'</textarea>':'<input name="'+f[0]+'" value="'+esc(v)+'">')}).join('')+'<button class="btn sm" type="submit">Zapisz poprawki</button></form></details>'}
+function loadAdminCompanies(){
+ var box=el('nrAdminCompanies');if(!box)return Promise.resolve();
+ box.innerHTML='<p class="meta">Wczytywanie firm…</p>';
+ return api('/rest/v1/companies?select=*,category:categories(name)&order=name.asc').then(function(rows){
+  rows=rows||[];
+  box.innerHTML=rows.length?rows.map(function(x){
+   return '<article class="card"><b>'+esc(x.name||'Bez nazwy')+'</b><p class="meta">'+esc((x.category&&x.category.name)||x.category_name||'Firma')+' · '+esc(x.address||'Brak adresu')+'</p>'+adminEditForm('company',x,[['name','Nazwa'],['address','Adres'],['phone','Telefon'],['email','E-mail'],['website','Strona WWW'],['facebook_url','Facebook'],['description','Opis',true],['latitude','Szerokość geograficzna'],['longitude','Długość geograficzna']])+'</article>';
+  }).join(''):'<p class="meta">Brak firm w katalogu.</p>';
+ }).catch(function(err){box.innerHTML='<p class="meta">Nie udało się pobrać firm: '+esc(err.message)+'</p>';});
+}
+function loadAdminHealth(){
+ var box=el('nrAdminHealthPlaces');if(!box)return Promise.resolve();
+ box.innerHTML='<p class="meta">Wczytywanie placówek…</p>';
+ return api('/rest/v1/health_places?select=*&order=name.asc').then(function(rows){
+  rows=rows||[];
+  box.innerHTML=rows.length?rows.map(function(x){
+   return '<article class="card"><b>'+esc(x.name||'Bez nazwy')+'</b><p class="meta">'+esc(x.type||'')+' · '+esc(x.address||'Brak adresu')+'</p>'+adminEditForm('health',x,[['name','Nazwa'],['type','Typ'],['address','Adres'],['phone','Telefon'],['email','E-mail'],['website','Strona WWW'],['facebook_url','Facebook'],['opening_hours','Godziny otwarcia'],['description','Opis',true],['latitude','Szerokość geograficzna'],['longitude','Długość geograficzna']])+'</article>';
+  }).join(''):'<p class="meta">Brak placówek w katalogu.</p>';
+ }).catch(function(err){box.innerHTML='<p class="meta">Nie udało się pobrać placówek: '+esc(err.message)+'</p>';});
+}
+function saveAdminEdit(form){
+ var kind=form.getAttribute('data-admin-edit'),id=form.getAttribute('data-admin-id');
+ var endpoint=kind==='company'?'/rest/v1/companies?id=eq.':kind==='health'?'/rest/v1/health_places?id=eq.':kind==='ngo'?'/rest/v1/ngo_entries?id=eq.':null;
+ if(!endpoint||!id){status('nrAdminStatus','Nieprawidłowy formularz edycji.',true);return;}
+ var data={};
+ Array.prototype.forEach.call(form.elements,function(field){
+  if(!field.name)return;
+  var value=field.value.trim();
+  if(field.name==='latitude'||field.name==='longitude')data[field.name]=value===''?null:Number(value);
+  else data[field.name]=value||null;
+ });
+ status('nrAdminStatus','Zapisywanie zmian…');
+ api(endpoint+encodeURIComponent(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(data)}).then(function(){
+  status('nrAdminStatus','Zapisano zmiany.');
+  if(kind==='company')loadAdminCompanies();else if(kind==='health')loadAdminHealth();else loadAdminNgo();
+  loadRemote();
+ }).catch(function(err){status('nrAdminStatus','Nie udało się zapisać zmian: '+err.message,true);});
+}
 function loadAdminNgo(){return api('/rest/v1/ngo_entries?select=*&order=category.asc,name.asc').then(function(rows){return rows||[]}).then(function(rows){el('nrAdminNgo').innerHTML=rows.length?rows.map(function(x){var others=rows.filter(function(y){return y.id!==x.id});return '<article class="card"><b>'+esc(x.name)+'</b><p>'+esc(x.category)+' · '+esc(x.url||'')+'</p><p>'+esc(x.address||'Brak adresu')+(x.latitude!=null&&x.longitude!=null?' · lokalizacja na mapie':' · brak współrzędnych')+'</p>'+adminEditForm('ngo',x,[['category','Kategoria'],['name','Nazwa'],['url','Strona WWW'],['facebook_url','Facebook'],['description','Opis',true],['address','Adres'],['contact_person','Osoba kontaktowa'],['phone','Telefon'],['email','Publiczny e-mail'],['latitude','Szerokość geograficzna'],['longitude','Długość geograficzna']])+(others.length?'<div class="card"><label>Scal ten wpis z:</label><select data-ngo-merge-target="'+esc(x.id)+'"><option value="">Wybierz drugi wpis</option>'+others.map(function(y){return '<option value="'+esc(y.id)+'">'+esc(y.name)+' · '+esc(y.category)+'</option>'}).join('')+'</select><button class="btn sm" type="button" data-ngo-merge="'+esc(x.id)+'">Scal wybrany wpis z tym</button></div>':'')+'<button class="btn sm" type="button" data-ngo-delete="'+esc(x.id)+'">Usuń wpis</button></article>'}).join(''):'<p class="meta">Brak wpisów w spisie NGO.</p>';if(window.renderNgo)window.renderNgo(rows)}).catch(function(err){status('nrAdminStatus','Nie można pobrać spisu NGO: '+err.message,true)})}
 function mergeNgo(primaryId,duplicateId){if(!duplicateId||primaryId===duplicateId){status('nrAdminStatus','Wybierz inny wpis do scalenia.',true);return}if(!window.confirm('Scalić wybrany wpis z rekordem głównym? Brakujące dane zostaną uzupełnione, a drugi rekord usunięty.'))return;api('/rest/v1/ngo_entries?select=*&id=in.('+encodeURIComponent(primaryId)+','+encodeURIComponent(duplicateId)+')').then(function(rows){var main=rows.find(function(x){return String(x.id)===String(primaryId)}),dup=rows.find(function(x){return String(x.id)===String(duplicateId)});if(!main||!dup)throw new Error('Nie znaleziono obu wpisów. Odśwież listę.');var merged={};['category','name','url','facebook_url','description','address','contact_person','phone','email','latitude','longitude'].forEach(function(k){if((main[k]===null||main[k]===undefined||main[k]==='')&&dup[k]!==null&&dup[k]!==undefined&&dup[k]!=='')merged[k]=dup[k]});return api('/rest/v1/ngo_entries?id=eq.'+encodeURIComponent(primaryId),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(merged)}).then(function(){return api('/rest/v1/ngo_entries?id=eq.'+encodeURIComponent(duplicateId),{method:'DELETE'})})}).then(function(){status('nrAdminStatus','Wpisy NGO scalono.');loadAdminNgo();loadRemote()}).catch(function(err){status('nrAdminStatus','Nie udało się scalić wpisów: '+err.message,true)})}
 function geocodeNgoAddress(address){
