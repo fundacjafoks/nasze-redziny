@@ -258,7 +258,7 @@ function approveSubmissionLogo(kind,id){
  var table=kind==='company'?'company_submissions':'ngo_submissions';
  api('/rest/v1/'+table+'?select=id,logo_url,logo_approved_url&id=eq.'+encodeURIComponent(id)).then(function(rows){
   var s=rows&&rows[0];if(!s||!s.logo_url)throw new Error('Nie znaleziono oczekującego logo.');
-  var path=String(s.logo_url).replace(/^\\/+|\\/+$/g,'');
+  var path=String(s.logo_url).replace(/^\/+|\/+$/g,'');
   if(path.indexOf('submissions/'+kind+'/')!==0||path.indexOf('..')!==-1)throw new Error('Nieprawidłowa ścieżka prywatnego logo.');
   return fetch(BASE+'/storage/v1/object/entity-logo-submissions/'+path,{headers:{'apikey':KEY,'Authorization':'Bearer '+token}}).then(function(r){if(!r.ok)throw new Error('Nie udało się odczytać prywatnego logo.');return r.blob()}).then(function(blob){
    var ext=(path.split('.').pop()||'jpg').toLowerCase();if(['png','jpg','jpeg','webp'].indexOf(ext)<0)throw new Error('Nieobsługiwany format logo.');
