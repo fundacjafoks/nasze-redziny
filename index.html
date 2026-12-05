@@ -239,7 +239,11 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <h1 class="pg">Aktualności</h1>
   <p class="src" id="newsSrc"></p>
   <div id="newsList"></div>
-  <a class="btn full" target="_blank" rel="noopener" href="https://redziny.pl/aktualnosci/">Wszystkie aktualności</a>
+  <a class="btn full" target="_blank" rel="noopener" href="https://redziny.pl/aktualnosci/">Wszystkie aktualności gminy</a>
+  <h2 style="margin-top:24px">Komunikaty i aktualizacje z BIP Rędziny</h2>
+  <p class="meta">Ostatnio dodane lub zmodyfikowane dokumenty i ogłoszenia w Biuletynie Informacji Publicznej.</p>
+  <div id="bipNewsList" aria-live="polite"><p class="meta">Wczytywanie informacji z BIP…</p></div>
+  <a class="btn full" target="_blank" rel="noopener" href="https://www.bip.redziny.pl/ostatnie-modyfikacje.html">Wszystkie aktualizacje w BIP</a>
 </section>
 
 <section class="view" id="v-odpady">
@@ -733,6 +737,15 @@ function renderNews(list,live){
  $("#newsSrc").textContent=live?"Źródło: redziny.pl · aktualizowane automatycznie":"Źródło: redziny.pl · tryb offline, zapisana lista z 26.11.2026";
 }
 renderNews(NEWS.map(function(n){return{title:n[1],link:n[3],date:n[0]?n[0].split(".").reverse().join("-"):""}}),false);
+function renderBipNews(items){
+ var box=$("#bipNewsList");if(!box)return;
+ if(!Array.isArray(items)||!items.length){box.innerHTML='<p class="meta">Nie udało się pobrać listy aktualizacji. Otwórz oficjalny BIP.</p>';return}
+ box.innerHTML=items.slice(0,15).map(function(n){return '<a class="card" target="_blank" rel="noopener" href="'+esc(n.link)+'"><div class="meta">'+(n.date?esc(fmt(n.date)):'BIP Rędziny')+'</div><h3>'+esc(n.title||'Aktualizacja w BIP')+'</h3></a>'}).join('');
+}
+(function(){
+ var c=new AbortController(),t=setTimeout(function(){c.abort()},8000);
+ fetch(BASE+"bip-news.json?"+Date.now(),{signal:c.signal}).then(function(r){if(!r.ok)throw new Error("bip-news");return r.json()}).then(renderBipNews).catch(function(){var b=$("#bipNewsList");if(b)b.innerHTML='<p class="meta">Lista BIP jest chwilowo niedostępna. Możesz przejść bezpośrednio do <a href="https://www.bip.redziny.pl/ostatnie-modyfikacje.html" target="_blank" rel="noopener">ostatnich modyfikacji BIP</a>.</p>'}).then(function(){clearTimeout(t)});
+})();
 (function(){
  var c=new AbortController(),t=setTimeout(function(){c.abort()},8000);
  fetch(BASE+"news.json?"+Date.now(),{signal:c.signal}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
