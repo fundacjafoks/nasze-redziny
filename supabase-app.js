@@ -185,7 +185,7 @@ function renderAnnouncements(){
  var now=Date.now();
  var rows=ANN_ROWS.filter(function(x){return (!x.expires_at||new Date(x.expires_at).getTime()>now)&&(ANN_FILTER==='all'||x.type===ANN_FILTER)});
  box.innerHTML=rows.length?rows.map(function(x){
-  return '<article class="card"><p class="meta">'+esc(x.type==='notice'?'Komunikat':'Ogłoszenie mieszkańca')+' · '+esc(x.category||'Inne')+'</p><h2>'+esc(x.title)+'</h2><p>'+esc(x.body).replace(/\n/g,'<br>')+'</p><p class="meta">Dodano: '+esc(new Date(x.created_at).toLocaleDateString('pl-PL'))+' · '+esc(x.contact_name||'')+(x.public_phone?'<br>Telefon: '+esc(x.public_phone):'')+'</p><button class="btn sm" type="button" data-correction-open="announcement" data-record-name="'+esc(x.title)+'" data-record-id="'+esc(x.id)+'">Zgłoś poprawkę</button></article>'
+  return '<article class="card"><p class="meta">'+esc(x.type==='notice'?'Komunikat':'Ogłoszenie mieszkańca')+' · '+esc(x.category||'Inne')+'</p><h2>'+esc(x.title)+'</h2><p>'+esc(x.body).replace(/\n/g,'<br>')+'</p><p class="meta">Dodano: '+esc(new Date(x.created_at).toLocaleDateString('pl-PL'))+' · '+esc(x.contact_name||'')+(x.public_phone?'<br>Telefon: '+esc(x.public_phone):'')+'</p><button class="correction-mini" type="button" title="Zgłoś poprawkę" aria-label="Zgłoś poprawkę" data-correction-open="announcement" data-record-name="'+esc(x.title)+'" data-record-id="'+esc(x.id)+'">✎</button></article>'
  }).join(''):'<p class="meta">Brak opublikowanych wpisów w tej kategorii.</p>';
 }
 function loadAnnouncements(){
