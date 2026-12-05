@@ -255,14 +255,17 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <button class="btn sm" data-go="start" aria-label="Wróć do ekranu głównego">← Wróć</button>
   <h1 class="pg">Ogłoszenia i komunikaty</h1>
   <p class="meta">Lokalne ogłoszenia mieszkańców, wydarzenia, przypomnienia i ważne komunikaty. Każdy wpis jest sprawdzany przez Fundację FOKS przed publikacją.</p>
-  <div class="grid" role="group" aria-label="Rodzaj ogłoszeń">
-    <button class="btn sm" type="button" data-ann-filter="all">Wszystkie</button>
-    <button class="btn sm" type="button" data-ann-filter="classified">Ogłoszenia mieszkańców</button>
-    <button class="btn sm" type="button" data-ann-filter="notice">Komunikaty</button>
+  <div class="grid" role="group" aria-label="Wybierz rodzaj wpisów lub dodaj ogłoszenie">
+    <button class="tile" type="button" data-ann-filter="all"><strong>Wszystkie</strong><span>Wszystkie opublikowane wpisy</span></button>
+    <button class="tile" type="button" data-ann-filter="classified"><strong>Ogłoszenia mieszkańców</strong><span>Sprzedam, kupię, oddam, usługi</span></button>
+    <button class="tile" type="button" data-ann-filter="notice"><strong>Komunikaty</strong><span>Wydarzenia, przypomnienia i ważne informacje</span></button>
+    <button class="tile" type="button" id="nrOpenAnnouncementForm"><strong>＋ Dodaj ogłoszenie</strong><span>Prześlij wpis do sprawdzenia przez Fundację FOKS</span></button>
   </div>
   <div id="nrAnnouncementsList" aria-live="polite"><p class="meta">Wczytywanie ogłoszeń…</p></div>
-  <div class="card" style="margin-top:16px">
+  <div class="card" id="nrAnnouncementFormCard" style="margin-top:16px;display:none">
     <h2>Dodaj ogłoszenie</h2>
+    <p class="meta">Wypełnij formularz. Wpis pojawi się publicznie dopiero po zatwierdzeniu przez administratora.</p>
+    <button class="btn sm" type="button" id="nrCloseAnnouncementForm">Zamknij formularz</button>
     <p class="meta">Wypełnij formularz. Wpis pojawi się publicznie dopiero po zatwierdzeniu przez administratora.</p>
     <form id="nrAnnouncementForm">
       <label for="nrAnnType">Rodzaj wpisu *</label>
