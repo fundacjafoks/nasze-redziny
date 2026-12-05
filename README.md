@@ -1,38 +1,53 @@
 # Nasze Rędziny
 
-Prosta aplikacja mieszkańca gminy Rędziny: kiedy odbierane są odpady, co nowego w gminie, telefony do urzędu i przydatne linki w jednym miejscu.
+**Nasze Rędziny** to aplikacja informacyjna dla mieszkańców gminy Rędziny, przygotowana przez Fundację Oświatowo-Kulturalno-Sportową „FOKS”. Jej celem jest ułatwienie dostępu do lokalnych informacji, usług publicznych, komunikatów i przydatnych kontaktów.
 
-**[Otwórz stronę](https://fundacjafoks.github.io/nasze-redziny/)** · **[Pobierz aplikację na Androida (APK)](../../releases/tag/apk-latest)**
+**[Otwórz aplikację](https://fundacjafoks.github.io/nasze-redziny/)**
 
-## Co znajdziesz w aplikacji
+## Najważniejsze funkcje
 
-- najbliższy odbiór odpadów dla Twojej ulicy
-- aktualności ze strony gminy
-- telefony i godziny urzędu, zgłoszenie problemu
-- rozkład jazdy, BIP, wnioski, mapa gminy, GOPS
-- porady bezpieczeństwa w internecie (CERT Polska)
-- kurs „Senior w cyfrowym świecie" Fundacji FOKS
-- Standardy Ochrony Małoletnich
-- większy tekst i ciemny motyw, a podstawowe informacje działają także bez internetu
+- informacje o terminach odbioru odpadów;
+- aktualności i komunikaty dotyczące gminy;
+- kontakty do urzędu i lokalnych instytucji;
+- rozkłady jazdy i informacje o komunikacji;
+- katalog organizacji społecznych, placówek zdrowia oraz lokalnych usług;
+- mapa z punktami użytecznymi dla mieszkańców;
+- materiały edukacyjne, w tym kurs „Senior w cyfrowym świecie”;
+- informacje dotyczące bezpieczeństwa i Standardy Ochrony Małoletnich;
+- czytelny interfejs, możliwość powiększenia tekstu i ciemny motyw.
 
-## Instalacja na Androidzie
+Część informacji i materiałów jest dostępna lokalnie na urządzeniu. Funkcje wymagające aktualnych danych, połączenia z usługami zewnętrznymi lub synchronizacji z serwerem potrzebują dostępu do internetu. Dostępność poszczególnych funkcji offline zależy od pobranych danych i wersji aplikacji.
 
-1. Pobierz plik `app-debug.apk` z [wydania apk-latest](../../releases/tag/apk-latest).
-2. Otwórz go na telefonie i zezwól na instalację z nieznanych źródeł.
+## Mapa
 
-## O projekcie
+Aplikacja wykorzystuje dane OpenStreetMap oraz bibliotekę MapLibre do wyświetlania mapy. Zakładany tryb hybrydowy obejmuje lokalne dane mapowe dla gminy Rędziny i okolic w promieniu około 25 km, a poza tym obszarem mapę pobieraną przez internet. Dane mapowe OpenStreetMap są udostępniane na licencji ODbL; informacje o autorstwie są prezentowane w aplikacji.
 
-Projekt Fundacji Oświatowo-Kulturalno-Sportowej „FOKS". Aplikacja korzysta z publicznych informacji, głównie ze strony [redziny.pl](https://redziny.pl), i nie jest oficjalną aplikacją Urzędu Gminy.
+## Wersja Android
 
-Uwagi i pomysły: fundacja.foks@gmail.com
+W repozytorium mogą być udostępniane testowe pakiety APK. Instalacja pliku APK spoza Google Play wymaga ręcznego zezwolenia Androida na instalację z danego źródła. Pakiet testowy APK nie jest równoznaczny z wydaniem opublikowanym w Google Play.
 
+## Źródła informacji i niezależność
 
+Aplikacja korzysta z publicznie dostępnych informacji, w szczególności z serwisu [redziny.pl](https://redziny.pl), oraz z danych przekazywanych przez organizacje i instytucje. Informacje mogą być aktualizowane i korygowane.
 
-## Autobusy GZK Rędziny
+**Nasze Rędziny nie jest oficjalną aplikacją Urzędu Gminy Rędziny** ani nie stanowi jego serwisu internetowego. Projekt jest realizowany przez Fundację Oświatowo-Kulturalno-Sportową „FOKS”.
 
-Aplikacja zawiera lokalny plik `gzk-data.json` z tabelami odjazdów dla 74 dokumentów/przystanków, przepisanymi z materiałów GZK ważnych od 1 lipca 2026 r. Wybór przystanku i tabeli działa bez połączenia z internetem. Funkcja lokalizacji autobusu otwiera zewnętrzny serwis KiedyPrzyjedzie i wymaga internetu. Dane należy aktualizować po każdej zmianie rozkładu przez przewoźnika.
+## Prywatność i wymagania Google Play
 
+Przed publikacją aplikacji w Google Play należy udostępnić publiczną politykę prywatności, umieścić do niej odnośnik w aplikacji i w karcie sklepowej oraz prawidłowo wypełnić deklarację bezpieczeństwa danych (Data safety) w Google Play Console. Deklaracje muszą odpowiadać rzeczywistemu działaniu aplikacji, w tym wykorzystywanym bibliotekom i usługom zewnętrznym.
 
-## Zdrowie i firmy lokalne
+Ten plik README opisuje projekt i jego funkcje. Nie zastępuje polityki prywatności, regulaminu ani deklaracji wymaganych w Google Play.
 
-Aplikacja zawiera kafelki „Zdrowie” oraz „Firmy i usługi”. Listy placówek i firm są dołączone do APK jako dane awaryjne, a aplikacja próbuje pobrać nowsze pliki JSON z GitHub Pages. Interaktywna mapa w obu działach działa wyłącznie online i korzysta z biblioteki Leaflet oraz kafelków OpenStreetMap; mapa nie jest pobierana do trybu offline. Na mapie pojawiają się wpisy, dla których baza zawiera współrzędne GPS. Wpisy bez współrzędnych nadal mają przycisk otwarcia wyszukiwania lokalizacji w OpenStreetMap. Workflow `sync_osm.yml` aktualizuje bazę z OpenStreetMap raz w tygodniu; po zmianie plików danych workflow APK buduje nową wersję aplikacji. Ręcznie zweryfikowane wpisy aptek są dodatkowo przechowywane w `apteki_zweryfikowane.json`, a początkowa lista firm w `partnerzy_biznes_startowe.json` i jest zachowywana przy aktualizacji.
+## Kontakt
+
+Uwagi i propozycje dotyczące aplikacji: **fundacja.foks@gmail.com**
+
+---
+
+## Dane rozkładów jazdy GZK Rędziny
+
+Aplikacja zawiera lokalny plik `gzk-data.json` z tabelami odjazdów dla przystanków i dokumentów rozkładowych. Wybór przystanku i tabeli może działać bez połączenia z internetem, natomiast funkcja lokalizacji autobusu otwiera zewnętrzny serwis KiedyPrzyjedzie i wymaga internetu. Dane rozkładów należy aktualizować po zmianach wprowadzanych przez przewoźnika.
+
+## Informacja o danych katalogowych
+
+Dane placówek, organizacji i usług mogą być aktualizowane z serwera. Wpisy wymagające weryfikacji powinny zostać sprawdzone przed publikacją. Informacje kontaktowe i lokalizacyjne należy traktować jako informacyjne i w razie potrzeby potwierdzić u właściwej instytucji.
