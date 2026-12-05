@@ -169,7 +169,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     <button class="tile" data-go="zdrowie"><svg class="ti" aria-hidden="true" focusable="false"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/><path d="M12 8v7M8.5 11.5h7"/></svg><strong>Zdrowie i bezpieczeństwo</strong><span>Apteki, placówki medyczne i ważne punkty bezpieczeństwa</span></button>
     <button class="tile" data-go="firmy"><svg class="ti" aria-hidden="true" focusable="false"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.1M15 10h.1M9 14h.1M15 14h.1M10 21v-4h4v4"/></svg><strong>Firmy i usługi</strong><span>Lokalne sklepy, usługi i przedsiębiorstwa</span></button>
     <button class="tile" data-go="ogloszenia"><svg class="ti" aria-hidden="true" focusable="false"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg><strong>Ogłoszenia i komunikaty</strong><span>Sprzedam, oddam, usługi, praca i ważne informacje</span></button>
-    <button class="tile" data-go="dodaj"><svg class="ti" aria-hidden="true"><use href="#t-r"/></svg><strong>Dodaj zgłoszenie</strong><span>Dodaj firmę, punkt bezpieczeństwa lub organizację</span></button>
+    <button class="tile" data-go="zglos"><svg class="ti" aria-hidden="true"><use href="#t-r"/></svg><strong>Zgłoś</strong><span>Dodaj firmę, punkt bezpieczeństwa lub organizację</span></button>
     <button class="tile" data-go="zglos"><svg class="ti" aria-hidden="true" focusable="false"><use href="#t-r"/></svg><strong>Zgłoś problem</strong><span>E-mail do urzędu</span></button>
     <button class="tile" data-go="news"><svg class="ti" aria-hidden="true" focusable="false"><use href="#t-n"/></svg><strong>Aktualności</strong><span>Ze strony gminy</span></button>
     <button class="tile" data-go="kontakt"><svg class="ti" aria-hidden="true" focusable="false"><use href="#t-p"/></svg><strong>Telefony</strong><span>Urząd i pogotowia</span></button>
@@ -311,8 +311,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 
 <section class="view" id="v-zdrowie">
   <button class="btn sm" data-go="start">← Wróć</button>
-  <h1 class="pg">Zdrowie i bezpieczeństwo</h1><p style="margin:12px 0"><button class="btn full" type="button" data-go="dodaj" data-category="health">＋ Zgłoś punkt zdrowia lub bezpieczeństwa</button></p>
-  <p class="src">Apteki, przychodnie, gabinety lekarskie, stomatologiczne i weterynaryjne. Dane zapisane w aplikacji, dostępne także offline.</p>
+  <h1 class="pg">Zdrowie i bezpieczeństwo</h1><p class="src">Apteki, przychodnie, gabinety lekarskie, stomatologiczne i weterynaryjne. Dane zapisane w aplikacji, dostępne także offline.</p>
   <label for="healthSearch">Szukaj placówki</label>
   <input id="healthSearch" type="search" placeholder="Nazwa, miejscowość, ulica…" autocomplete="off">
   <label for="healthType">Rodzaj placówki</label>
@@ -350,8 +349,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 </section>
 <section class="view" id="v-firmy">
   <button class="btn sm" data-go="start">← Wróć</button>
-  <h1 class="pg">Firmy i usługi</h1><p style="margin:12px 0"><button class="btn full" type="button" data-go="dodaj" data-category="company">＋ Zgłoś firmę lub usługę</button></p>
-  <p class="src">Lokalne sklepy, punkty usługowe, gastronomia, rzemiosło i inne przedsiębiorstwa z terenu gminy Rędziny.</p>
+  <h1 class="pg">Firmy i usługi</h1><p class="src">Lokalne sklepy, punkty usługowe, gastronomia, rzemiosło i inne przedsiębiorstwa z terenu gminy Rędziny.</p>
   <label for="businessSearch">Szukaj firmy lub usługi</label>
   <input id="businessSearch" type="search" placeholder="Nazwa, branża, miejscowość…" autocomplete="off">
   <h2 style="margin-top:18px">Mapa firm i usług</h2><div class="poi-map-controls" aria-label="Sterowanie mapą firm i usług"><button class="btn sm" type="button" id="businessMapZoomOut" aria-label="Pomniejsz mapę">−</button><button class="btn sm" type="button" id="businessMapZoomIn" aria-label="Powiększ mapę">+</button><button class="btn sm" type="button" id="businessMapReset">Cała gmina</button><label for="businessMapZoom">Powiększenie</label><input id="businessMapZoom" type="range" min="8" max="19" step="1" value="13" aria-label="Powiększenie mapy firm i usług"><output id="businessMapZoomValue" for="businessMapZoom">13×</output></div><div class="poi-map-controls" aria-label="Przesuwanie mapy"><button class="btn sm" type="button" id="businessMapPanUp" aria-label="Przesuń mapę w górę">↑</button><button class="btn sm" type="button" id="businessMapPanLeft" aria-label="Przesuń mapę w lewo">←</button><button class="btn sm" type="button" id="businessMapPanDown" aria-label="Przesuń mapę w dół">↓</button><button class="btn sm" type="button" id="businessMapPanRight" aria-label="Przesuń mapę w prawo">→</button></div><div id="businessMap" class="poi-map" role="application" aria-label="Interaktywna mapa firm i usług"></div><p id="businessMapStatus" class="poi-map-status" aria-live="polite">Mapa wymaga połączenia z internetem.</p>
@@ -399,6 +397,80 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <a class="btn full" id="mail" href="#" target="_blank" rel="noopener">Wyślij e-mail do urzędu</a>
   <p class="meta" style="margin-top:8px">Zdjęcie dołącz w swojej aplikacji pocztowej.</p>
   <a class="btn full" style="background:var(--surf);color:var(--ink);border:1px solid var(--line)" target="_blank" rel="noopener" href="https://redziny.pl/zglos-problem/">Oficjalny formularz zgłoszeń</a>
+
+  <div class="divider" style="margin:24px 0"></div>
+  <h2>Zgłoś wpis do katalogu</h2>
+  <p class="meta">Wybierz rodzaj zgłoszenia. Zgłoszenie zostanie sprawdzone przez administratora przed publikacją.</p>
+  <div class="directory-submit-area" id="directory-submit-area">
+  <button class="btn sm" data-go="start">← Wróć</button>
+  <h1 class="pg">Dodaj zgłoszenie</h1>
+  <p class="meta">Jeden formularz dla firm, punktów zdrowia i bezpieczeństwa oraz organizacji i instytucji. Każde zgłoszenie trafia do administratora do weryfikacji.</p>
+  <form id="nrUnifiedSubmissionForm" class="card">
+    <label for="nrUnifiedCategory">Kategoria zgłoszenia *</label>
+    <select id="nrUnifiedCategory" required>
+      <option value="company">Firma i usługi</option>
+      <option value="health">Zdrowie i bezpieczeństwo</option>
+      <option value="ngo">Organizacja, instytucja lub profil (NGO)</option>
+    </select>
+    <h2>Dane osoby zgłaszającej</h2>
+    <label for="nrSubmitterName">Imię i nazwisko lub nazwa podmiotu zgłaszającego *</label><input id="nrSubmitterName" required maxlength="180" autocomplete="name">
+    <label for="nrSubmitterEmail">E-mail do kontaktu z administratorem *</label><input id="nrSubmitterEmail" type="email" required maxlength="254" autocomplete="email">
+    <p class="meta">Ten adres służy wyłącznie do kontaktu w sprawie zgłoszenia. Nie będzie publikowany w aplikacji.</p>
+    <div id="nrUnifiedCompany" data-unified-fields>
+      <h2>Dane firmy</h2>
+      <label for="nrUCompanyName">Nazwa firmy *</label><input id="nrUCompanyName" maxlength="150">
+      <label for="nrUCompanyContact">Osoba do kontaktu (opcjonalnie)</label><input id="nrUCompanyContact" maxlength="120">
+      <label for="nrUCompanyPhone">Telefon firmy (opcjonalnie)</label><input id="nrUCompanyPhone" type="tel" maxlength="40">
+      <label for="nrUCompanyEmail">E-mail firmy (opcjonalnie)</label><input id="nrUCompanyEmail" type="email" maxlength="254">
+      <label for="nrUCompanyAddress">Adres (opcjonalnie)</label><input id="nrUCompanyAddress" maxlength="250">
+      <label for="nrUCompanyType">Branża</label><select id="nrUCompanyType"><option>Inne</option><option>Gastronomia</option><option>Sklepy</option><option>Usługi</option><option>Budownictwo i remonty</option><option>Transport</option><option>Zdrowie i uroda</option><option>Edukacja</option><option>Sport i rekreacja</option></select>
+      <label for="nrUCompanyWebsite">Strona internetowa (opcjonalnie)</label><input id="nrUCompanyWebsite" type="url" maxlength="500">
+      <label for="nrUCompanyFacebook">Facebook firmy (opcjonalnie)</label><input id="nrUCompanyFacebook" type="url" maxlength="500" placeholder="https://www.facebook.com/…">
+       <label for="nrULogoFile">Logo firmy (opcjonalnie)</label><input id="nrULogoFile" type="file" accept="image/png,image/jpeg,image/webp"><p class="meta">JPG, PNG lub WebP, maks. 2 MB. Jeśli jesteś darczyńcą Fundacji FOKS, w ramach podziękowania możemy umieścić Twoje logo w naszym katalogu.</p>
+      <label for="nrUCompanyDescription">Opis działalności (opcjonalnie)</label><textarea id="nrUCompanyDescription" rows="3" maxlength="2000"></textarea>
+    </div>
+    <div id="nrUnifiedHealth" data-unified-fields hidden>
+      <h2>Dane punktu zdrowia lub bezpieczeństwa</h2>
+      <label for="nrUHealthName">Nazwa punktu *</label><input id="nrUHealthName" maxlength="150">
+      <label for="nrUHealthType">Rodzaj punktu *</label><select id="nrUHealthType"><option value="pharmacy">Apteka</option><option value="clinic">Przychodnia</option><option value="doctors">Gabinet lekarski</option><option value="dentist">Gabinet stomatologiczny</option><option value="veterinary">Gabinet weterynaryjny</option><option value="aed">AED – defibrylator</option><option value="fire_station">OSP / remiza</option><option value="hydrant">Hydrant</option><option value="first_aid">Punkt pierwszej pomocy</option></select>
+      <label for="nrUHealthAddress">Adres lub dokładna lokalizacja *</label><input id="nrUHealthAddress" maxlength="250" placeholder="Ulica, numer, miejscowość lub opis lokalizacji">
+      <label for="nrUHealthLat">Szerokość geograficzna (opcjonalnie)</label><input id="nrUHealthLat" type="number" step="any" min="-90" max="90">
+      <label for="nrUHealthLon">Długość geograficzna (opcjonalnie)</label><input id="nrUHealthLon" type="number" step="any" min="-180" max="180">
+      <div data-health-extra="contact">
+        <label for="nrUHealthPhone">Telefon punktu (opcjonalnie)</label><input id="nrUHealthPhone" type="tel" maxlength="40">
+        <label for="nrUHealthEmail">E-mail punktu (opcjonalnie)</label><input id="nrUHealthEmail" type="email" maxlength="254">
+        <label for="nrUHealthWebsite">Strona internetowa (opcjonalnie)</label><input id="nrUHealthWebsite" type="url" maxlength="500">
+        <label for="nrUHealthFacebook">Facebook placówki (opcjonalnie)</label><input id="nrUHealthFacebook" type="url" maxlength="500" placeholder="https://www.facebook.com/…">
+        <label for="nrUHealthDescription">Dodatkowe informacje (opcjonalnie)</label><textarea id="nrUHealthDescription" rows="3" maxlength="1500"></textarea>
+      </div>
+      <div data-health-extra="hours"><label for="nrUHealthHours">Dostępność / godziny (opcjonalnie)</label><input id="nrUHealthHours" maxlength="250"></div>
+    </div>
+    <div id="nrUnifiedNgo" data-unified-fields hidden>
+      <h2>Dane organizacji lub instytucji</h2>
+      <label for="nrUNgoCategory">Rodzaj wpisu *</label><select id="nrUNgoCategory"><option value="NGO">NGO – fundacje i stowarzyszenia</option><option value="Instytucje">Instytucje – szkoły, biblioteki i jednostki publiczne</option><option value="Pozostałe profile">Pozostałe profile – inicjatywy lokalne</option></select>
+      <label for="nrUNgoName">Nazwa organizacji lub profilu *</label><input id="nrUNgoName" maxlength="180">
+      <label for="nrUNgoAddress">Adres siedziby lub lokalizacji (opcjonalnie)</label><input id="nrUNgoAddress" maxlength="250">
+      <label for="nrUNgoUrl">Strona internetowa (opcjonalnie)</label><input id="nrUNgoUrl" type="url" maxlength="600" placeholder="https://…">
+      <label for="nrUNgoFacebook">Facebook organizacji lub instytucji (opcjonalnie)</label><input id="nrUNgoFacebook" type="url" maxlength="600" placeholder="https://www.facebook.com/…">
+      <label for="nrUNgoDescription">Krótki opis (opcjonalnie)</label><textarea id="nrUNgoDescription" rows="3" maxlength="1500"></textarea>
+      <label for="nrUNgoContact">Osoba do kontaktu w organizacji (opcjonalnie)</label><input id="nrUNgoContact" maxlength="120">
+      <label for="nrUNgoPhone">Telefon organizacji lub instytucji (opcjonalnie)</label><input id="nrUNgoPhone" type="tel" maxlength="40"><label for="nrUNgoEmail">E-mail organizacji (opcjonalnie)</label><input id="nrUNgoEmail" type="email" maxlength="254">
+       <label for="nrUNgoLogoFile">Logo organizacji lub instytucji (opcjonalnie)</label><input id="nrUNgoLogoFile" type="file" accept="image/png,image/jpeg,image/webp"><p class="meta">JPG, PNG lub WebP, maks. 2 MB. Jeśli jesteś darczyńcą Fundacji FOKS, w ramach podziękowania możemy umieścić Twoje logo w naszym katalogu.</p>
+    </div>
+    <div class="form-rules" style="margin-top:1rem;font-size:.9rem">
+      <p><strong>Weryfikacja:</strong> zgłoszenie nie jest publikowane automatycznie. Administrator sprawdzi je przed dodaniem do odpowiedniego działu. Dane kontaktowe zgłaszającego pozostają prywatne.</p>
+      <label style="display:flex;align-items:flex-start;gap:.5rem;margin:1rem 0;cursor:pointer">
+        <input type="checkbox" id="nrUnifiedConsent" required style="margin-top:.25rem;min-width:20px;min-height:20px">
+        <span>Potwierdzam prawdziwość podanych informacji, mam prawo przekazać dane obiektu lub podmiotu i wyrażam zgodę na przetwarzanie moich danych przez Fundację „FOKS” w celu obsługi, weryfikacji i wyjaśnienia zgłoszenia oraz kontaktu w tej sprawie. *</span>
+      </label>
+      <details><summary style="cursor:pointer;text-decoration:underline">Informacja o przetwarzaniu danych (RODO)</summary>
+        <p style="margin-top:.5rem;opacity:.9">Administratorem danych jest Fundacja Oświatowo-Kulturalno-Sportowa „FOKS” z siedzibą w Rędzinach. E-mail i nazwa osoby zgłaszającej są wykorzystywane do kontaktu i obsługi zgłoszenia, nie są automatycznie publikowane. Dane opisywanego obiektu lub podmiotu mogą zostać opublikowane dopiero po weryfikacji i zatwierdzeniu. Przysługują prawa wynikające z RODO, w tym dostęp do danych, ich sprostowanie, usunięcie, ograniczenie przetwarzania i wycofanie zgody.</p>
+      </details>
+    </div>
+    <button class="btn full" type="submit">Wyślij zgłoszenie do weryfikacji</button>
+    <p id="nrUnifiedSubmitStatus" class="meta" aria-live="polite"></p>
+  </form>
+</div>
 </section>
 
 <section class="view" id="v-kontakt">
@@ -533,8 +605,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 </section>
 <section class="view" id="v-ngo">
   <button class="btn sm" data-go="start" aria-label="Wróć do ekranu głównego">← Wróć</button>
-  <h1 class="pg">Spis NGO Rędziny</h1><p style="margin:12px 0"><button class="btn full" type="button" data-go="dodaj" data-category="ngo">＋ Zgłoś organizację lub instytucję</button></p>
-  <p class="meta" style="margin:0 0 6px">Organizacje, instytucje i profile związane z gminą. Linki otwierają ich strony na Facebooku lub w internecie.</p>
+  <h1 class="pg">Spis NGO Rędziny</h1><p class="meta" style="margin:0 0 6px">Organizacje, instytucje i profile związane z gminą. Linki otwierają ich strony na Facebooku lub w internecie.</p>
   <label for="ngoSearch">Szukaj organizacji lub instytucji</label>
   <input id="ngoSearch" type="search" placeholder="Nazwa, kategoria, adres…" autocomplete="off">
   <h2 style="margin-top:18px">Mapa organizacji i instytucji</h2>
@@ -568,76 +639,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     </form>
   </div>
 </section>
-<section class="view" id="v-dodaj">
-  <button class="btn sm" data-go="start">← Wróć</button>
-  <h1 class="pg">Dodaj zgłoszenie</h1>
-  <p class="meta">Jeden formularz dla firm, punktów zdrowia i bezpieczeństwa oraz organizacji i instytucji. Każde zgłoszenie trafia do administratora do weryfikacji.</p>
-  <form id="nrUnifiedSubmissionForm" class="card">
-    <label for="nrUnifiedCategory">Kategoria zgłoszenia *</label>
-    <select id="nrUnifiedCategory" required>
-      <option value="company">Firma i usługi</option>
-      <option value="health">Zdrowie i bezpieczeństwo</option>
-      <option value="ngo">Organizacja, instytucja lub profil (NGO)</option>
-    </select>
-    <h2>Dane osoby zgłaszającej</h2>
-    <label for="nrSubmitterName">Imię i nazwisko lub nazwa podmiotu zgłaszającego *</label><input id="nrSubmitterName" required maxlength="180" autocomplete="name">
-    <label for="nrSubmitterEmail">E-mail do kontaktu z administratorem *</label><input id="nrSubmitterEmail" type="email" required maxlength="254" autocomplete="email">
-    <p class="meta">Ten adres służy wyłącznie do kontaktu w sprawie zgłoszenia. Nie będzie publikowany w aplikacji.</p>
-    <div id="nrUnifiedCompany" data-unified-fields>
-      <h2>Dane firmy</h2>
-      <label for="nrUCompanyName">Nazwa firmy *</label><input id="nrUCompanyName" maxlength="150">
-      <label for="nrUCompanyContact">Osoba do kontaktu (opcjonalnie)</label><input id="nrUCompanyContact" maxlength="120">
-      <label for="nrUCompanyPhone">Telefon firmy (opcjonalnie)</label><input id="nrUCompanyPhone" type="tel" maxlength="40">
-      <label for="nrUCompanyEmail">E-mail firmy (opcjonalnie)</label><input id="nrUCompanyEmail" type="email" maxlength="254">
-      <label for="nrUCompanyAddress">Adres (opcjonalnie)</label><input id="nrUCompanyAddress" maxlength="250">
-      <label for="nrUCompanyType">Branża</label><select id="nrUCompanyType"><option>Inne</option><option>Gastronomia</option><option>Sklepy</option><option>Usługi</option><option>Budownictwo i remonty</option><option>Transport</option><option>Zdrowie i uroda</option><option>Edukacja</option><option>Sport i rekreacja</option></select>
-      <label for="nrUCompanyWebsite">Strona internetowa (opcjonalnie)</label><input id="nrUCompanyWebsite" type="url" maxlength="500">
-      <label for="nrUCompanyFacebook">Facebook firmy (opcjonalnie)</label><input id="nrUCompanyFacebook" type="url" maxlength="500" placeholder="https://www.facebook.com/…">
-       <label for="nrULogoFile">Logo firmy (opcjonalnie)</label><input id="nrULogoFile" type="file" accept="image/png,image/jpeg,image/webp"><p class="meta">JPG, PNG lub WebP, maks. 2 MB. Jeśli jesteś darczyńcą Fundacji FOKS, w ramach podziękowania możemy umieścić Twoje logo w naszym katalogu.</p>
-      <label for="nrUCompanyDescription">Opis działalności (opcjonalnie)</label><textarea id="nrUCompanyDescription" rows="3" maxlength="2000"></textarea>
-    </div>
-    <div id="nrUnifiedHealth" data-unified-fields hidden>
-      <h2>Dane punktu zdrowia lub bezpieczeństwa</h2>
-      <label for="nrUHealthName">Nazwa punktu *</label><input id="nrUHealthName" maxlength="150">
-      <label for="nrUHealthType">Rodzaj punktu *</label><select id="nrUHealthType"><option value="pharmacy">Apteka</option><option value="clinic">Przychodnia</option><option value="doctors">Gabinet lekarski</option><option value="dentist">Gabinet stomatologiczny</option><option value="veterinary">Gabinet weterynaryjny</option><option value="aed">AED – defibrylator</option><option value="fire_station">OSP / remiza</option><option value="hydrant">Hydrant</option><option value="first_aid">Punkt pierwszej pomocy</option></select>
-      <label for="nrUHealthAddress">Adres lub dokładna lokalizacja *</label><input id="nrUHealthAddress" maxlength="250" placeholder="Ulica, numer, miejscowość lub opis lokalizacji">
-      <label for="nrUHealthLat">Szerokość geograficzna (opcjonalnie)</label><input id="nrUHealthLat" type="number" step="any" min="-90" max="90">
-      <label for="nrUHealthLon">Długość geograficzna (opcjonalnie)</label><input id="nrUHealthLon" type="number" step="any" min="-180" max="180">
-      <div data-health-extra="contact">
-        <label for="nrUHealthPhone">Telefon punktu (opcjonalnie)</label><input id="nrUHealthPhone" type="tel" maxlength="40">
-        <label for="nrUHealthEmail">E-mail punktu (opcjonalnie)</label><input id="nrUHealthEmail" type="email" maxlength="254">
-        <label for="nrUHealthWebsite">Strona internetowa (opcjonalnie)</label><input id="nrUHealthWebsite" type="url" maxlength="500">
-        <label for="nrUHealthFacebook">Facebook placówki (opcjonalnie)</label><input id="nrUHealthFacebook" type="url" maxlength="500" placeholder="https://www.facebook.com/…">
-        <label for="nrUHealthDescription">Dodatkowe informacje (opcjonalnie)</label><textarea id="nrUHealthDescription" rows="3" maxlength="1500"></textarea>
-      </div>
-      <div data-health-extra="hours"><label for="nrUHealthHours">Dostępność / godziny (opcjonalnie)</label><input id="nrUHealthHours" maxlength="250"></div>
-    </div>
-    <div id="nrUnifiedNgo" data-unified-fields hidden>
-      <h2>Dane organizacji lub instytucji</h2>
-      <label for="nrUNgoCategory">Rodzaj wpisu *</label><select id="nrUNgoCategory"><option value="NGO">NGO – fundacje i stowarzyszenia</option><option value="Instytucje">Instytucje – szkoły, biblioteki i jednostki publiczne</option><option value="Pozostałe profile">Pozostałe profile – inicjatywy lokalne</option></select>
-      <label for="nrUNgoName">Nazwa organizacji lub profilu *</label><input id="nrUNgoName" maxlength="180">
-      <label for="nrUNgoAddress">Adres siedziby lub lokalizacji (opcjonalnie)</label><input id="nrUNgoAddress" maxlength="250">
-      <label for="nrUNgoUrl">Strona internetowa (opcjonalnie)</label><input id="nrUNgoUrl" type="url" maxlength="600" placeholder="https://…">
-      <label for="nrUNgoFacebook">Facebook organizacji lub instytucji (opcjonalnie)</label><input id="nrUNgoFacebook" type="url" maxlength="600" placeholder="https://www.facebook.com/…">
-      <label for="nrUNgoDescription">Krótki opis (opcjonalnie)</label><textarea id="nrUNgoDescription" rows="3" maxlength="1500"></textarea>
-      <label for="nrUNgoContact">Osoba do kontaktu w organizacji (opcjonalnie)</label><input id="nrUNgoContact" maxlength="120">
-      <label for="nrUNgoPhone">Telefon organizacji lub instytucji (opcjonalnie)</label><input id="nrUNgoPhone" type="tel" maxlength="40"><label for="nrUNgoEmail">E-mail organizacji (opcjonalnie)</label><input id="nrUNgoEmail" type="email" maxlength="254">
-       <label for="nrUNgoLogoFile">Logo organizacji lub instytucji (opcjonalnie)</label><input id="nrUNgoLogoFile" type="file" accept="image/png,image/jpeg,image/webp"><p class="meta">JPG, PNG lub WebP, maks. 2 MB. Jeśli jesteś darczyńcą Fundacji FOKS, w ramach podziękowania możemy umieścić Twoje logo w naszym katalogu.</p>
-    </div>
-    <div class="form-rules" style="margin-top:1rem;font-size:.9rem">
-      <p><strong>Weryfikacja:</strong> zgłoszenie nie jest publikowane automatycznie. Administrator sprawdzi je przed dodaniem do odpowiedniego działu. Dane kontaktowe zgłaszającego pozostają prywatne.</p>
-      <label style="display:flex;align-items:flex-start;gap:.5rem;margin:1rem 0;cursor:pointer">
-        <input type="checkbox" id="nrUnifiedConsent" required style="margin-top:.25rem;min-width:20px;min-height:20px">
-        <span>Potwierdzam prawdziwość podanych informacji, mam prawo przekazać dane obiektu lub podmiotu i wyrażam zgodę na przetwarzanie moich danych przez Fundację „FOKS” w celu obsługi, weryfikacji i wyjaśnienia zgłoszenia oraz kontaktu w tej sprawie. *</span>
-      </label>
-      <details><summary style="cursor:pointer;text-decoration:underline">Informacja o przetwarzaniu danych (RODO)</summary>
-        <p style="margin-top:.5rem;opacity:.9">Administratorem danych jest Fundacja Oświatowo-Kulturalno-Sportowa „FOKS” z siedzibą w Rędzinach. E-mail i nazwa osoby zgłaszającej są wykorzystywane do kontaktu i obsługi zgłoszenia, nie są automatycznie publikowane. Dane opisywanego obiektu lub podmiotu mogą zostać opublikowane dopiero po weryfikacji i zatwierdzeniu. Przysługują prawa wynikające z RODO, w tym dostęp do danych, ich sprostowanie, usunięcie, ograniczenie przetwarzania i wycofanie zgody.</p>
-      </details>
-    </div>
-    <button class="btn full" type="submit">Wyślij zgłoszenie do weryfikacji</button>
-    <p id="nrUnifiedSubmitStatus" class="meta" aria-live="polite"></p>
-  </form>
-</section>
+
 <section class="view" id="v-dostepnosc">
   <button class="btn sm" data-go="start" aria-label="Wróć do ekranu głównego">← Wróć</button>
   <h1 class="pg">Dostępność</h1>
