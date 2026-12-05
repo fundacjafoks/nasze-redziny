@@ -219,7 +219,11 @@ function decideAnnouncement(id,state){
 }
 function deleteAnnouncement(id){
  if(!window.confirm('Czy na pewno trwale usunąć ten wpis?'))return;
- api('/rest/v1/announcements?id=eq.'+encodeURIComponent(id),{method:'DELETE'}).then(function(){status('nrAdminStatus','Wpis został usunięty.');loadAdminAnnouncements();loadAnnouncements()}).catch(function(err){status('nrAdminStatus','Nie udało się usunąć wpisu: '+err.message,true)});
+ api('/rest/v1/announcements?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{'Prefer':'return=representation'}}).then(function(rows){
+  if(!Array.isArray(rows)||rows.length===0)throw new Error('Baza nie potwierdziła usunięcia. Wpis może już nie istnieć albo konto nie ma uprawnień administratora.');
+  status('nrAdminStatus','Wpis został trwale usunięty.');
+  return Promise.all([loadAdminAnnouncements(),loadAnnouncements()]);
+ }).catch(function(err){status('nrAdminStatus','Nie udało się potwierdzić usunięcia: '+err.message,true);loadAdminAnnouncements();loadAnnouncements()});
 }
 function createAdminAnnouncement(e){
  e.preventDefault();
