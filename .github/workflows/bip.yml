@@ -1,0 +1,108 @@
+name: Aktualizacje BIP Rędziny
+on:
+  schedule:
+    - cron: "25 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: data-push
+  cancel-in-progress: false
+jobs:
+  bip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Pobierz ostatnie modyfikacje BIP
+        run: |
+          python3 - <<'PY'
+          import json, re, time, urllib.request
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin, urlparse
+
+          URL = "https://www.bip.redziny.pl/ostatnie-modyfikacje.html"
+          HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; NaszeRedzinyBot/1.0)", "Accept-Language": "pl-PL,pl;q=0.9"}
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.in_h3 = False
+                  self.in_a = False
+                  self.h3 = ""
+                  self.link_text = ""
+                  self.href = ""
+                  self.segment = ""
+                  self.items = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == "h3":
+                      self.in_h3 = True
+                      self.h3 = ""
+                      self.segment = ""
+                  elif tag == "a" and a.get("href"):
+                      self.in_a = True
+                      self.href = urljoin(URL, a["href"])
+                      self.link_text = ""
+              def handle_data(self, data):
+                  if self.in_h3:
+                      self.h3 += data
+                  if self.h3:
+                      self.segment += data + " "
+                  if self.in_a:
+                      self.link_text += data
+              def handle_endtag(self, tag):
+                  if tag == "h3":
+                      self.in_h3 = False
+                  elif tag == "a" and self.in_a:
+                      label = " ".join(self.link_text.split()).lower()
+                      host = urlparse(self.href).netloc.lower()
+                      if "czytaj artykuł" in label and host.endswith("bip.redziny.pl") and self.h3.strip():
+                          title = " ".join(self.h3.split())
+                          date = ""
+                          m = re.search(r"Zmodyfikowany:\\s*(\\d{4}-\\d{2}-\\d{2})", self.segment, re.I)
+                          if not m:
+                              m = re.search(r"Utworzony:\\s*(\\d{4}-\\d{2}-\\d{2})", self.segment, re.I)
+                          if m:
+                              date = m.group(1)
+                          self.items.append({"title": title, "link": self.href, "date": date})
+                      self.in_a = False
+          req = urllib.request.Request(URL, headers=HEADERS)
+          last = None
+          for attempt in range(3):
+              try:
+                  with urllib.request.urlopen(req, timeout=40) as response:
+                      raw = response.read().decode("utf-8", "replace")
+                  break
+              except Exception as exc:
+                  last = exc
+                  time.sleep(3 * (attempt + 1))
+          else:
+              raise last
+          parser = Parser()
+          parser.feed(raw)
+          items = []
+          seen = set()
+          for item in parser.items:
+              if item["link"] not in seen:
+                  seen.add(item["link"])
+                  items.append(item)
+              if len(items) >= 20:
+                  break
+          if not items:
+              raise SystemExit("Nie znaleziono artykułów BIP — nie nadpisuję poprzedniego pliku.")
+          with open("bip-news.json", "w", encoding="utf-8") as f:
+              json.dump(items, f, ensure_ascii=False, indent=2)
+          print("Zapisano wpisów BIP:", len(items))
+          PY
+      - name: Zapisz zmiany
+        run: |
+          git config user.name "bip-bot"
+          git config user.email "bip-bot@users.noreply.github.com"
+          git add bip-news.json
+          if git diff --staged --quiet; then echo "Brak zmian"; exit 0; fi
+          git commit -m "Aktualizacja listy BIP Rędziny"
+          for i in 1 2 3 4; do
+            git pull --rebase --autostash && git push && exit 0
+            echo "Push nieudany (próba $i), ponawiam"; sleep $((i * 5))
+          done
+          echo "::error::Nie udało się wypchnąć zmian"; exit 1
