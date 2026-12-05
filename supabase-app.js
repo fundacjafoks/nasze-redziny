@@ -7,7 +7,7 @@ function headers(extra){return Object.assign({'apikey':KEY,'Content-Type':'appli
 function api(path,opts){opts=opts||{};return fetch(BASE+path,Object.assign({},opts,{headers:headers(opts.headers)})).then(function(r){return r.text().then(function(t){var d=t?JSON.parse(t):null;if(!r.ok)throw new Error(d&&d.message||d&&d.msg||('Błąd API '+r.status));return d})})}
 function status(id,msg,bad){var n=el(id);if(n){n.textContent=msg;n.style.color=bad?'#b42318':''}}
 function companyToPoi(x){return {name:x.name,address:x.address,city:x.city||'Rędziny',phone:x.phone,website:x.website,lat:x.latitude,lon:x.longitude,category_label:(x.category&&x.category.name)||'Firma / usługa',source:'Katalog Fundacji FOKS',verified:true,logo_url:x.logo_url}}
-function healthToPoi(x){return {name:x.name,address:x.address,city:'',phone:x.phone,website:x.website,opening_hours:x.opening_hours,lat:x.latitude,lon:x.longitude,type:x.type==='pharmacy'?'pharmacy':x.type==='clinic'?'clinic':x.type,source:'Katalog Fundacji FOKS',verified:true}}
+function healthToPoi(x){return {name:x.name,address:x.address,city:'',phone:x.phone,website:x.website,email:x.email,opening_hours:x.opening_hours,lat:x.latitude,lon:x.longitude,type:x.type==='pharmacy'?'pharmacy':x.type==='clinic'?'clinic':x.type,source:'Katalog Fundacji FOKS',verified:true}}
 function loadRemote(){return Promise.all([
  api('/rest/v1/companies?select=*,category:categories(name)&status=eq.approved&order=name.asc').catch(function(){return []}),
  api('/rest/v1/health_places?select=*&status=eq.approved&order=name.asc').catch(function(){return []})
@@ -238,7 +238,7 @@ function decideHealth(id,approved){
  api('/rest/v1/health_submissions?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Prefer':'return=representation'},body:JSON.stringify({status:approved?'approved':'rejected'})}).then(function(rows){
   if(!approved){status('nrAdminStatus','Zgłoszenie placówki odrzucone.');return}
   var s=rows&&rows[0];if(!s)throw new Error('Nie znaleziono zgłoszenia placówki');
-  return api('/rest/v1/health_places',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({name:s.place_name,type:s.type,address:s.address,latitude:s.latitude,longitude:s.longitude,phone:s.phone,website:s.website,opening_hours:s.opening_hours,status:'approved'})}).then(function(){status('nrAdminStatus','Punkt został zatwierdzony i dodany do działu Zdrowie i bezpieczeństwo.')})
+  return api('/rest/v1/health_places',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({name:s.place_name,type:s.type,address:s.address,latitude:s.latitude,longitude:s.longitude,phone:s.phone,email:s.email,website:s.website,opening_hours:s.opening_hours,status:'approved'})}).then(function(){status('nrAdminStatus','Punkt został zatwierdzony i dodany do działu Zdrowie i bezpieczeństwo.')})
  }).then(function(){refreshAdmin();loadRemote()}).catch(function(err){status('nrAdminStatus','Błąd zapisu placówki: '+err.message,true);refreshAdmin()})
 }
 function loadScheduleDocuments(){
