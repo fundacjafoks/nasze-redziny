@@ -35,7 +35,7 @@ function popupHtml(kind,p){
 function styleFor(base){
  return {version:8,sources:{local:{type:"geojson",data:base}},layers:[
  {id:"bg",type:"background",paint:{"background-color":"#f2f0e8"}},
- {id:"green",type:"fill",source:"local",filter:["in",["get","kind"],["literal",["forest","wood","park","grass","meadow","recreation_ground"]]],paint:{"fill-color":"#cfe3c4","fill-opacity":0.9}},
+ {id:"green",type:"fill",source:"local",filter:["in",["get","kind"],["literal",["forest","wood","park","grass","grassland","meadow","recreation_ground","farmland","orchard"]]],paint:{"fill-color":"#cfe3c4","fill-opacity":0.9}},
  {id:"water",type:"fill",source:"local",filter:["==",["get","kind"],"water"],paint:{"fill-color":"#a9d6e8","fill-opacity":0.95}},
  {id:"waterline",type:"line",source:"local",filter:["==",["get","kind"],"waterway"],paint:{"line-color":"#83c6e2","line-width":2.5}},
  {id:"buildings",type:"fill",source:"local",filter:["==",["get","kind"],"building"],paint:{"fill-color":"#d9d4c8","fill-outline-color":"#c3bcae","fill-opacity":0.9}},
@@ -70,7 +70,7 @@ function update(kind,list){
    var map=new ml.Map({container:el,style:styleFor(base),center:CENTER,zoom:12.5,minZoom:9,maxZoom:19,attributionControl:false,dragRotate:false,pitchWithRotate:false,renderWorldCopies:false});
    map.addControl(new ml.NavigationControl({showCompass:false}),"top-right");
    map.addControl(new ml.AttributionControl({compact:true,customAttribution:'Dane mapowe © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> — ODbL'}));
-   state=maps[kind]={map:map,markers:[],resizeObserver:null,tiles:{redraw:function(){}}};
+   map.invalidateSize=function(){map.resize();return map};\n   state=maps[kind]={map:map,markers:[],resizeObserver:null,tiles:{redraw:function(){}}};
    map.on("load",function(){if(map.getSource("local"))map.getSource("local").setData(base);});
    if(window.ResizeObserver){state.resizeObserver=new ResizeObserver(function(){if(el.isConnected)map.resize()});state.resizeObserver.observe(el)}
    var range=document.getElementById(prefix+"Zoom"),out=document.getElementById(prefix+"ZoomValue");
@@ -90,7 +90,7 @@ function update(kind,list){
     if(/foks/i.test(nm))off=[-34,22];else if(/aster/i.test(nm))off=[34,22];else if(/dar serca/i.test(nm))off=[0,22];else if(/żłobek|zlobek/i.test(nm))off=[-20,-24];else if(/orkiestra\s*d[eę]ta/i.test(nm))off=[20,-24];
    }
    var popup=new ml.Popup({offset:26,maxWidth:"280px"}).setHTML(popupHtml(kind,p));
-   var marker=new ml.Marker({element:elMarker,anchor:"bottom",offset:off}).setLngLat(x.ll).setPopup(popup).addTo(state.map);
+   var roundMarker=/foks|aster/i.test(nm)&&kind==="ngo";var marker=new ml.Marker({element:elMarker,anchor:roundMarker?"center":"bottom",offset:off}).setLngLat(x.ll).setPopup(popup).addTo(state.map);
    state.markers.push(marker);
   });
   if(points.length){if(points.length===1)state.map.flyTo({center:points[0].ll,zoom:16,duration:0});else{var bounds=new ml.LngLatBounds();points.forEach(function(x){bounds.extend(x.ll)});state.map.fitBounds(bounds,{padding:45,maxZoom:15,duration:0})}status.textContent="Na mapie: "+points.length+" z "+rows.length+" pozycji. Mapa bazowa jest zapisana lokalnie po użyciu przycisku offline."}
