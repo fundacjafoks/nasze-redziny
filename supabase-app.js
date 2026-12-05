@@ -27,7 +27,7 @@ var NGO_SEEDS=[
  {category:'Instytucje',name:'Wójt Gminy Rędziny',url:'https://www.facebook.com/share/14weSdLyuxY/',description:''},
  {category:'Instytucje',name:'Szkoła',url:'https://www.facebook.com/share/1AB3wQ1qoJ/',description:''}
 ];
-function loadNgo(){api('/rest/v1/ngo_entries?select=*&order=category.asc,name.asc').then(function(rows){if(window.renderNgo)window.renderNgo(rows.length?rows:null)}).catch(function(err){status('nrNgoSubmitStatus','Nie udało się pobrać aktualnego spisu: '+err.message,true)})}
+function loadNgo(){api('/rest/v1/ngo_entries?select=*&order=category.asc,name.asc').then(function(rows){return Promise.all(rows.map(function(x){if(x.latitude!=null&&x.longitude!=null||!x.address)return x;return geocodeNgoAddress(x.address).then(function(coords){if(coords){x.latitude=coords.latitude;x.longitude=coords.longitude;api('/rest/v1/ngo_entries?id=eq.'+encodeURIComponent(x.id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(coords)}).catch(function(){});}return x})}))}).then(function(rows){if(window.renderNgo)window.renderNgo(rows.length?rows:null)}).catch(function(err){status('nrNgoSubmitStatus','Nie udało się pobrać aktualnego spisu: '+err.message,true)})}
 function addNgoSubmission(e){
  e.preventDefault();
  var consent=el('nrNgoRodoConsent');if(!consent||!consent.checked){status('nrNgoSubmitStatus','Aby wysłać zgłoszenie, potwierdź zgodę i zapoznaj się z informacją o przetwarzaniu danych.',true);return}
