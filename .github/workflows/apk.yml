@@ -19,10 +19,6 @@ on:
       - standardy.js
       - standardy-tresc.js
       - gzk-data.json
-      - zdrowie_apteki.json
-      - partnerzy_biznes.json
-      - partnerzy_biznes_startowe.json
-      - apteki_zweryfikowane.json
 permissions:
   contents: write
 concurrency:
@@ -117,7 +113,7 @@ jobs:
           EOF
           mkdir www assets
           for f in index.html supabase-config.js supabase-app.js splash.jpg news.json schedule.json gzk-data.json \
-                   zdrowie_apteki.json partnerzy_biznes.json apteki_zweryfikowane.json informator_gminny.json \
+                   informator_gminny.json \
                    senior.html senior.css senior.js \
                    standardy.html standardy.css standardy.js standardy-tresc.js \
                    standardy-ochrony-maloletnich.pdf app-version.json; do
@@ -133,7 +129,7 @@ jobs:
             var B = "https://fundacjafoks.github.io/nasze-redziny/";
             var TIMEOUT = 25000;
             window.fetch = function(u, o) {
-              var m = typeof u === "string" && u.match(/(news|schedule|zdrowie_apteki|partnerzy_biznes|apteki_zweryfikowane|informator_gminny)\.json/);
+              var m = typeof u === "string" && u.match(/(news|schedule|informator_gminny)\.json/);
               if (!m) return f(u, o);
               var name = m[0];
               var q = u.indexOf("?") > -1 ? u.slice(u.indexOf("?")) : "";
