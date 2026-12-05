@@ -65,7 +65,7 @@ function addSubmission(e){e.preventDefault();var consent=el('nrRodoConsent');if(
 function updateUnifiedFields(){
  var category=el('nrUnifiedCategory').value;
  ['Company','Health','Ngo'].forEach(function(n){var box=el('nrUnified'+n);if(box)box.hidden=category!==n.toLowerCase()});
- var required={company:['nrUCompanyName'],health:['nrUHealthName','nrUHealthAddress'],ngo:['nrUNgoName','nrUNgoUrl']};
+ var required={company:['nrUCompanyName'],health:['nrUHealthName','nrUHealthAddress'],ngo:['nrUNgoName']};
  document.querySelectorAll('#nrUnifiedSubmissionForm [data-unified-fields] input,#nrUnifiedSubmissionForm [data-unified-fields] select').forEach(function(x){x.required=false});
  (required[category]||[]).forEach(function(id){el(id).required=true});
 }
@@ -90,9 +90,10 @@ function addUnifiedSubmission(e){
   endpoint='/rest/v1/health_submissions';form='health';version='health-v2';consentText='Potwierdzam, że podane informacje są prawdziwe i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia punktu zdrowia lub bezpieczeństwa, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanych informacji o punkcie w aplikacji „Nasze Rędziny”.';
   message='Zgłoszenie punktu zdrowia lub bezpieczeństwa wysłano do weryfikacji.';
  }else{
-  var url=el('nrUNgoUrl').value.trim();
-  if(!/^https?:\/\//i.test(url)){status('nrUnifiedSubmitStatus','Podaj prawidłowy link zaczynający się od https:// lub http://.',true);return}
-  data={category:el('nrUNgoCategory').value,name:el('nrUNgoName').value.trim(),url:url,facebook_url:el('nrUNgoFacebook').value.trim(),description:el('nrUNgoDescription').value.trim(),address:el('nrUNgoAddress').value.trim(),contact_person:el('nrUNgoContact').value.trim(),phone:el('nrUNgoPhone').value.trim(),email:el('nrUNgoEmail').value.trim(),status:'pending'};
+  var url=el('nrUNgoUrl').value.trim(),facebook=el('nrUNgoFacebook').value.trim();
+  if((url&&!/^https?:\/\//i.test(url))||(facebook&&!/^https?:\/\//i.test(facebook))){status('nrUnifiedSubmitStatus','Link do strony i Facebooka musi zaczynać się od https:// lub http://.',true);return}
+  if(!url&&!facebook){status('nrUnifiedSubmitStatus','Podaj przynajmniej stronę internetową lub link do Facebooka.',true);return}
+  data={category:el('nrUNgoCategory').value,name:el('nrUNgoName').value.trim(),url:url||facebook,facebook_url:facebook||null,description:el('nrUNgoDescription').value.trim(),address:el('nrUNgoAddress').value.trim(),contact_person:el('nrUNgoContact').value.trim(),phone:el('nrUNgoPhone').value.trim(),email:el('nrUNgoEmail').value.trim(),status:'pending'};
   if(data.name.length<2){status('nrUnifiedSubmitStatus','Podaj nazwę organizacji lub profilu.',true);return}
   endpoint='/rest/v1/ngo_submissions';form='ngo';version='ngo-v1';consentText='Potwierdzam, że mam prawo przekazać podane informacje i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia organizacji, instytucji lub inicjatywy, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanego wpisu w aplikacji „Nasze Rędziny”.';
   message='Zgłoszenie organizacji lub instytucji wysłano do weryfikacji.';
