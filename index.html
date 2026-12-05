@@ -444,8 +444,8 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <label for="nrAdminEmail" style="margin:9px 0 4px">E-mail administratora</label><input id="nrAdminEmail" style="padding:9px 11px" type="email" required autocomplete="username">
       <label for="nrAdminPassword" style="margin:9px 0 4px">Hasło</label><input id="nrAdminPassword" style="padding:9px 11px" type="password" required autocomplete="current-password">
       <button class="btn full" type="button" id="nrAdminLoginButton" style="position:relative;z-index:7;pointer-events:auto;touch-action:manipulation">Zaloguj administratora</button>
-      <button class="btn sm" type="button" id="nrAdminFirstLoginToggle" style="margin-top:10px;display:inline-flex">Pierwsze logowanie — utwórz konto</button>
     </form>
+    <button class="btn sm" type="button" id="nrAdminFirstLoginToggle" hidden style="margin-top:10px;display:inline-flex">Pierwsze logowanie — utwórz konto</button>
     <form id="nrAdminFirstLoginForm" hidden style="margin-top:14px">
       <h3>Pierwsze logowanie administratora</h3>
       <p class="meta">Wpisz adres e-mail wcześniej dodany przez głównego administratora. Po utworzeniu konta będzie ono oczekiwało na zatwierdzenie.</p>
@@ -969,6 +969,6 @@ fetch("app-version.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Erro
 </script>
 <section id="nrCorrectionForm" class="card" hidden style="margin:18px 0"><h2>Zgłoś poprawkę</h2><p class="meta">Wskaż, co należy poprawić. Administrator sprawdzi zgłoszenie; dane nie zmienią się automatycznie.</p><p id="nrCorrectionTarget" class="meta"></p><form id="nrCorrectionSubmitForm"><input id="nrCorrectionCategory" type="hidden"><input id="nrCorrectionRecordId" type="hidden"><input id="nrCorrectionRecordName" type="hidden"><input id="nrCorrectionRecordAddress" type="hidden"><label for="nrCorrectionDetails">Co należy poprawić? *</label><textarea id="nrCorrectionDetails" required minlength="5" maxlength="3000" rows="4" placeholder="Opisz błąd i podaj prawidłowe informacje."></textarea><label for="nrCorrectionEmail">Adres e-mail do kontaktu *</label><input id="nrCorrectionEmail" type="email" required maxlength="254" placeholder="adres@email.pl"><button class="btn" type="submit">Wyślij poprawkę</button> <button class="btn sm" type="button" id="nrCorrectionCancel">Anuluj</button><p id="nrCorrectionStatus" class="meta" aria-live="polite"></p></form></section>
 <script src="supabase-config.js"></script>
-<script src="supabase-app.js?v=admin-panel-scroll-20261205-1"></script>
+<script src="supabase-app.js?v=admin-auth-views-20261205-2"></script>
 </body>
 </html>
