@@ -26,9 +26,29 @@ Aplikacja wykorzystuje dane OpenStreetMap oraz bibliotekę MapLibre do wyświetl
 
 W repozytorium mogą być udostępniane testowe pakiety APK. Instalacja pliku APK spoza Google Play wymaga ręcznego zezwolenia Androida na instalację z danego źródła. Pakiet testowy APK nie jest równoznaczny z wydaniem opublikowanym w Google Play.
 
-## Źródła informacji i niezależność
+## Źródła informacji, dane publiczne i podstawa prawna
 
-Aplikacja korzysta z publicznie dostępnych informacji, w szczególności z serwisu [redziny.pl](https://redziny.pl), oraz z danych przekazywanych przez organizacje i instytucje. Informacje mogą być aktualizowane i korygowane.
+Aplikacja Nasze Rędziny może wykorzystywać informacje publiczne oraz dane udostępniane przez administrację publiczną, jednostki samorządu terytorialnego, instytucje, rejestry publiczne i inne uprawnione podmioty. Dane mogą być wykorzystywane w szczególności do prezentowania mieszkańcom informacji o instytucjach, organizacjach, usługach publicznych, wydarzeniach, komunikatach i bezpieczeństwie.
+
+Podstawę prawną dostępu do informacji i ich ponownego wykorzystywania stanowią w szczególności:
+
+- **Ustawa z dnia 6 września 2001 r. o dostępie do informacji publicznej** – określająca zasady dostępu do informacji publicznej.
+- **Ustawa z dnia 11 sierpnia 2021 r. o otwartych danych i ponownym wykorzystywaniu informacji sektora publicznego** – określająca zasady ponownego wykorzystywania informacji sektora publicznego i udostępniania danych.
+
+W zależności od dostępności, przydatności i warunków udostępniania aplikacja może korzystać między innymi z:
+
+- Biuletynów Informacji Publicznej (BIP) urzędów, szkół, jednostek organizacyjnych i instytucji publicznych;
+- Krajowego Rejestru Sądowego (KRS);
+- Centralnego Rejestru Beneficjentów Rzeczywistych (CRBR);
+- rejestru REGON i publicznych danych Głównego Urzędu Statystycznego;
+- publicznie dostępnych informacji identyfikacyjnych dotyczących numerów NIP;
+- komunikatów i ostrzeżeń CERT Polska dotyczących cyberbezpieczeństwa;
+- publicznych serwisów i zbiorów danych administracji rządowej oraz samorządowej;
+- innych informacji i zbiorów danych udostępnionych do ponownego wykorzystywania zgodnie z obowiązującymi przepisami.
+
+Zakres wykorzystania poszczególnych źródeł zależy od ich dostępności, aktualności, formatu, warunków ponownego wykorzystywania oraz ewentualnych ograniczeń prawnych i technicznych. Publiczna dostępność informacji nie oznacza automatycznie prawa do dowolnego wykorzystania każdej jej części. Aplikacja respektuje w szczególności przepisy o ochronie danych osobowych, prawa autorskie, prawa do baz danych, warunki licencyjne i ograniczenia wskazane przez podmioty udostępniające dane.
+
+Informacje pochodzące ze źródeł zewnętrznych mogą być aktualizowane, korygowane lub uzupełniane. W przypadku rozbieżności lub wątpliwości należy zweryfikować dane u właściwego podmiotu lub w źródle pierwotnym. Umieszczenie informacji w aplikacji nie oznacza rekomendacji ani potwierdzenia przez Fundację FOKS wszystkich danych pochodzących ze źródeł zewnętrznych.
 
 **Nasze Rędziny nie jest oficjalną aplikacją Urzędu Gminy Rędziny** ani nie stanowi jego serwisu internetowego. Projekt jest realizowany przez Fundację Oświatowo-Kulturalno-Sportową „FOKS”.
 
