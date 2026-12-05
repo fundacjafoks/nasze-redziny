@@ -11,7 +11,7 @@ function healthToPoi(x){return {name:x.name,address:x.address,city:'',phone:x.ph
 function loadRemote(){return Promise.all([
  api('/rest/v1/companies?select=*,category:categories(name)&status=eq.approved&order=name.asc').catch(function(){return []}),
  api('/rest/v1/health_places?select=*&status=eq.approved&order=name.asc').catch(function(){return []})
-]).then(function(a){var cc=a[0].map(companyToPoi),hh=a[1].map(healthToPoi);if(cc.length)window.BUSINESSES=cc.concat(window.BUSINESSES||[]);if(hh.length)window.HEALTH=hh.concat(window.HEALTH||[]);if(window.renderHealth)window.renderHealth();if(window.renderBusinesses)window.renderBusinesses()})}
+]).then(function(a){if(window.nrNavSetData){window.nrNavSetData('firmy',a[0]);window.nrNavSetData('zdrowie',a[1])}var cc=a[0].map(companyToPoi),hh=a[1].map(healthToPoi);if(cc.length)window.BUSINESSES=cc.concat(window.BUSINESSES||[]);if(hh.length)window.HEALTH=hh.concat(window.HEALTH||[]);if(window.renderHealth)window.renderHealth();if(window.renderBusinesses)window.renderBusinesses()})}
 window.nrLoadRemote=loadRemote;
 function addHealthSubmission(e){
  e.preventDefault();
@@ -27,7 +27,7 @@ var NGO_SEEDS=[
  {category:'Instytucje',name:'Wójt Gminy Rędziny',url:'https://www.facebook.com/share/14weSdLyuxY/',description:''},
  {category:'Instytucje',name:'Szkoła',url:'https://www.facebook.com/share/1AB3wQ1qoJ/',description:''}
 ];
-function loadNgo(){api('/rest/v1/ngo_entries?select=*&order=category.asc,name.asc').then(function(rows){return Promise.all(rows.map(function(x){if(x.latitude!=null&&x.longitude!=null||!x.address)return x;return geocodeNgoAddress(x.address).then(function(coords){if(coords){x.latitude=coords.latitude;x.longitude=coords.longitude;api('/rest/v1/ngo_entries?id=eq.'+encodeURIComponent(x.id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(coords)}).catch(function(){});}return x})}))}).then(function(rows){if(window.renderNgo)window.renderNgo(rows.length?rows:null)}).catch(function(err){status('nrNgoSubmitStatus','Nie udało się pobrać aktualnego spisu: '+err.message,true)})}
+function loadNgo(){api('/rest/v1/ngo_entries?select=*&order=category.asc,name.asc').then(function(rows){return Promise.all(rows.map(function(x){if(x.latitude!=null&&x.longitude!=null||!x.address)return x;return geocodeNgoAddress(x.address).then(function(coords){if(coords){x.latitude=coords.latitude;x.longitude=coords.longitude;api('/rest/v1/ngo_entries?id=eq.'+encodeURIComponent(x.id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(coords)}).catch(function(){});}return x})}))}).then(function(rows){if(window.nrNavSetData)window.nrNavSetData('ngo',rows);if(window.renderNgo)window.renderNgo(rows.length?rows:null)}).catch(function(err){status('nrNgoSubmitStatus','Nie udało się pobrać aktualnego spisu: '+err.message,true)})}
 function addNgoSubmission(e){
  e.preventDefault();
  var consent=el('nrNgoRodoConsent');if(!consent||!consent.checked){status('nrNgoSubmitStatus','Aby wysłać zgłoszenie, potwierdź zgodę i zapoznaj się z informacją o przetwarzaniu danych.',true);return}
@@ -191,7 +191,7 @@ function renderAnnouncements(){
 function loadAnnouncements(){
  var box=el('nrAnnouncementsList');if(box)box.innerHTML='<p class="meta">Wczytywanie ogłoszeń…</p>';
  return api('/rest/v1/announcements?select=id,type,category,title,body,contact_name,public_phone,created_at,expires_at&status=eq.approved&order=created_at.desc&limit=100').then(function(rows){
-  ANN_ROWS=rows||[];renderAnnouncements();
+  ANN_ROWS=rows||[];if(window.nrNavSetData)window.nrNavSetData('ogloszenia',ANN_ROWS);renderAnnouncements();
  }).catch(function(err){if(box)box.innerHTML='<p class="meta">Nie udało się wczytać ogłoszeń. Moduł może oczekiwać na aktywację w bazie danych.</p>';});
 }
 function submitAnnouncement(e){
