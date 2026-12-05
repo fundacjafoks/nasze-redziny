@@ -951,6 +951,12 @@ $("#healthSearch").addEventListener("input",renderHealth);$("#healthType").addEv
 loadPoi();
 
 var VIEWS=TABS.map(function(t){return t[0]}).concat(["dostepnosc","ngo","autobusy","msze","zdrowie","firmy","dodaj","autor","ogloszenia"]);
+var NR_PARISHES={redziny:"Rędziny – św. Otylia",rudniki:"Rudniki – Miłosierdzia Bożego",koscielec:"Kościelec – NMP Różańcowej",konin:"Konin – Podwyższenia Krzyża Świętego"};
+function nrSetParish(value){var home=document.getElementById("homeParishSelect"),page=document.getElementById("massParishSelect"),info=document.getElementById("massParishInfo");if(home&&home.value!==value)home.value=value;if(page&&page.value!==value)page.value=value;if(info){info.textContent=value&&NR_PARISHES[value]?"Wybrano: "+NR_PARISHES[value]+". Godziny Mszy zostaną wyświetlone po potwierdzeniu aktualnego harmonogramu przez parafię.":"Wybierz parafię, aby wyświetlić jej rozkład Mszy Świętych."}}
+document.getElementById("homeParishSelect")?.addEventListener("change",function(){nrSetParish(this.value)});
+document.getElementById("massParishSelect")?.addEventListener("change",function(){nrSetParish(this.value)});
+document.querySelector('.st-parish [data-go="msze"]')?.addEventListener("click",function(){nrSetParish(document.getElementById("homeParishSelect")?.value||"")});
+
 function go(id,initial){
  if(["ogloszenia","ngo","firmy","zdrowie"].indexOf(id)>=0)nrNavMarkRead(id);
  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+id)});
