@@ -874,7 +874,7 @@ function renderNgo(rows){
  if(!NGO_DATA.length)NGO_DATA=NGO.map(function(x){return {category:NGO_CATS[x.c],name:x.n,url:x.u,description:""}});
  var groups=[{id:"ngo",name:"NGO"},{id:"institutions",name:"Instytucje"},{id:"other",name:"Pozostałe profile"}];
  var filtered=NGO_DATA.filter(function(x){return !NGO_QUERY||[x.name,x.category,x.address,x.description,x.phone,x.email,x.url,x.facebook_url].join(" ").toLocaleLowerCase("pl").indexOf(NGO_QUERY)>-1}),shown=NGO_FILTER==="all"?filtered:filtered.filter(function(x){return ngoGroup(x.category)===NGO_FILTER});
- updatePoiMap("ngo",shown.map(function(x){var u=String(x.url||""),fb=isFb(u)?u:"";return {name:x.name,address:x.address,phone:x.phone,email:x.email,website:fb?null:u,facebook_url:x.facebook_url||fb||null,lat:x.latitude,lon:x.longitude,category_label:x.category}}));
+ updatePoiMap("ngo",shown.map(function(x){var u=String(x.url||""),fb=isFb(u)?u:"";return {name:x.name,address:x.address,phone:x.phone,email:x.email,website:fb?null:u,facebook_url:x.facebook_url||fb||null,lat:x.latitude,lon:x.longitude,logo_url:x.logo_url||null,category_label:x.category}}));
  var tabs='<div class="grid" role="group" aria-label="Filtruj spis NGO" style="margin:12px 0 16px">'+[{id:"all",name:"Wszystkie"}].concat(groups).map(function(g){return '<button type="button" class="btn sm'+(NGO_FILTER===g.id?' call':'')+'" data-ngo-filter="'+g.id+'" aria-pressed="'+(NGO_FILTER===g.id?'true':'false')+'">'+g.name+'</button>'}).join("")+'</div>';
  var content=groups.filter(function(g){return NGO_FILTER==="all"||NGO_FILTER===g.id}).map(function(g){
   var items=shown.filter(function(x){return ngoGroup(x.category)===g.id});
