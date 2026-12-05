@@ -436,13 +436,13 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     <a class="btn" style="margin:8px 8px 0 0" target="_blank" rel="noopener" href="https://www.facebook.com/FundacjaFoks/"><svg class="bi" aria-hidden="true" focusable="false"><use href="#l-f"/></svg>Facebook Fundacji</a>
     <p style="margin:18px 0 0;text-align:center"><button type="button" class="author-link" data-go="autor" aria-label="Otwórz informacje o autorze aplikacji"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.5 3.2-5.5 7-5.5s6.5 2 7 5.5"/></svg>Autor i wykonanie</button></p>
   <div style="margin-top:18px">
-    <div class="card" id="nrAdminAccess" style="margin-top:10px;position:relative;z-index:6;padding-bottom:90px" hidden>
+    <div class="card" id="nrAdminAccess" style="width:min(100%,420px);box-sizing:border-box;margin:10px auto 80px;position:relative;z-index:6;padding:12px 14px 22px" hidden>
       <button class="btn sm" type="button" id="nrAdminClose" style="float:right;margin-left:10px" aria-label="Zamknij panel administratora">✕ Zamknij panel</button>
-      <h2>Panel administratora FOKS</h2>
-      <p class="meta">Logowanie dostępne wyłącznie dla konta administratora skonfigurowanego w Supabase.</p>
+      <h2 style="font-size:1.15rem;margin:4px 0 8px">Panel administratora FOKS</h2>
+      <p class="meta" style="font-size:.76rem;line-height:1.35;margin:4px 0 8px">Logowanie dostępne wyłącznie dla konta administratora skonfigurowanego w Supabase.</p>
       <form id="nrAdminLogin" hidden>
-      <label for="nrAdminEmail">E-mail administratora</label><input id="nrAdminEmail" type="email" required autocomplete="username">
-      <label for="nrAdminPassword">Hasło</label><input id="nrAdminPassword" type="password" required autocomplete="current-password">
+      <label for="nrAdminEmail" style="margin:9px 0 4px">E-mail administratora</label><input id="nrAdminEmail" style="padding:9px 11px" type="email" required autocomplete="username">
+      <label for="nrAdminPassword" style="margin:9px 0 4px">Hasło</label><input id="nrAdminPassword" style="padding:9px 11px" type="password" required autocomplete="current-password">
       <button class="btn full" type="submit" style="position:relative;z-index:7;pointer-events:auto;touch-action:manipulation">Zaloguj administratora</button>
       <button class="btn sm" type="button" id="nrAdminFirstLoginToggle">Pierwsze logowanie — utwórz konto</button>
     </form>
@@ -925,6 +925,6 @@ fetch("app-version.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Erro
 </script>
 <section id="nrCorrectionForm" class="card" hidden style="margin:18px 0"><h2>Zgłoś poprawkę</h2><p class="meta">Wskaż, co należy poprawić. Administrator sprawdzi zgłoszenie; dane nie zmienią się automatycznie.</p><p id="nrCorrectionTarget" class="meta"></p><form id="nrCorrectionSubmitForm"><input id="nrCorrectionCategory" type="hidden"><input id="nrCorrectionRecordId" type="hidden"><input id="nrCorrectionRecordName" type="hidden"><input id="nrCorrectionRecordAddress" type="hidden"><label for="nrCorrectionDetails">Co należy poprawić? *</label><textarea id="nrCorrectionDetails" required minlength="5" maxlength="3000" rows="4" placeholder="Opisz błąd i podaj prawidłowe informacje."></textarea><label for="nrCorrectionEmail">Adres e-mail do kontaktu *</label><input id="nrCorrectionEmail" type="email" required maxlength="254" placeholder="adres@email.pl"><button class="btn" type="submit">Wyślij poprawkę</button> <button class="btn sm" type="button" id="nrCorrectionCancel">Anuluj</button><p id="nrCorrectionStatus" class="meta" aria-live="polite"></p></form></section>
 <script src="supabase-config.js"></script>
-<script src="supabase-app.js?v=admin-login-tap-area-fix-20261205-5"></script>
+<script src="supabase-app.js?v=admin-panel-compact-20261205-6"></script>
 </body>
 </html>
