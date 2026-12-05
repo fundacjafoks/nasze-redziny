@@ -55,7 +55,7 @@ function decideNgo(id,approved){
   if(!approved)return;
   var s=rows&&rows[0];if(!s)throw new Error('Nie znaleziono zgłoszenia NGO');
   return geocodeNgoAddress(s.address||"").then(function(coords){
-   var entry={category:s.category,name:s.name,url:s.url,facebook_url:s.facebook_url||null,description:s.description,address:s.address||null,contact_person:s.contact_person||null,phone:s.phone||null,email:s.email||null,latitude:coords?coords.latitude:null,longitude:coords?coords.longitude:null,logo_url:s.logo_url||null};
+   var entry={category:s.category,name:s.name,url:s.url,facebook_url:s.facebook_url||null,description:s.description,address:s.address||null,contact_person:s.contact_person||null,phone:s.phone||null,email:s.email||null,latitude:coords?coords.latitude:null,longitude:coords?coords.longitude:null,logo_url:s.logo_approved_url||null};
    return api('/rest/v1/ngo_entries',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(entry)})
   })
  }).then(function(){status('nrAdminStatus',approved?'Zgłoszenie NGO zatwierdzone i dodane do spisu.':'Zgłoszenie NGO odrzucone.');refreshAdmin();loadAdminNgo()})
