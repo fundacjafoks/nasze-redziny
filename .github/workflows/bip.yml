@@ -59,9 +59,9 @@ jobs:
                       if "czytaj artykuł" in label and host.endswith("bip.redziny.pl") and self.h3.strip():
                           title = " ".join(self.h3.split())
                           date = ""
-                          m = re.search(r"Zmodyfikowany:\\s*(\\d{4}-\\d{2}-\\d{2})", self.segment, re.I)
+                          m = re.search(r"Zmodyfikowany:\s*(\d{4}-\d{2}-\d{2})", self.segment, re.I)
                           if not m:
-                              m = re.search(r"Utworzony:\\s*(\\d{4}-\\d{2}-\\d{2})", self.segment, re.I)
+                              m = re.search(r"Utworzony:\s*(\d{4}-\d{2}-\d{2})", self.segment, re.I)
                           if m:
                               date = m.group(1)
                           self.items.append({"title": title, "link": self.href, "date": date})
