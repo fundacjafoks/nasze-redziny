@@ -21,6 +21,8 @@ on:
       - gzk-data.json
       - offline-map.js
       - offline-map.geojson
+      - maplibre-gl.js
+      - maplibre-gl.css
       - service-worker.js
 permissions:
   contents: write
