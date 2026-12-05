@@ -353,7 +353,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 <section class="view" id="v-msze">
   <button class="btn sm" data-go="start">← Wróć</button>
   <h1 class="pg">Rozkład Mszy Świętych</h1>
-  <p class="src">Wybierz parafię z terenu gminy Rędziny. Godziny będą prezentowane z podaniem źródła informacji i daty ostatniej weryfikacji.</p>
+  <p class="src">Wybierz parafię z terenu gminy Rędziny i sprawdź opublikowany porządek Mszy Świętych. Przy każdym rozkładzie podajemy źródło informacji.</p>
   <label for="massParishSelect">Parafia</label>
   <select id="massParishSelect">
     <option value="">Wybierz parafię…</option>
@@ -365,7 +365,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <div class="card" id="massParishInfo" style="margin-top:12px">
     Wybierz parafię, aby wyświetlić jej rozkład Mszy Świętych.
   </div>
-  <p class="meta">Godziny niepotwierdzone bezpośrednio przez parafię nie będą oznaczane jako oficjalne. Przy każdym rozkładzie podamy źródło i datę sprawdzenia.</p>
+  <p class="meta">Godziny przedstawiamy zgodnie z informacjami dostępnymi w podanych źródłach. W przypadku źródeł nieoficjalnych zaznaczamy ich charakter. Rozkład może ulec zmianie — przed wyjściem warto sprawdzić aktualne ogłoszenia parafii.</p>
 </section>
 
 
@@ -952,7 +952,21 @@ loadPoi();
 
 var VIEWS=TABS.map(function(t){return t[0]}).concat(["dostepnosc","ngo","autobusy","msze","zdrowie","firmy","dodaj","autor","ogloszenia"]);
 var NR_PARISHES={redziny:"Rędziny – św. Otylia",rudniki:"Rudniki – Miłosierdzia Bożego",koscielec:"Kościelec – NMP Różańcowej",konin:"Konin – Podwyższenia Krzyża Świętego"};
-function nrSetParish(value){var home=document.getElementById("homeParishSelect"),page=document.getElementById("massParishSelect"),info=document.getElementById("massParishInfo");if(home&&home.value!==value)home.value=value;if(page&&page.value!==value)page.value=value;if(info){info.textContent=value&&NR_PARISHES[value]?"Wybrano: "+NR_PARISHES[value]+". Godziny Mszy zostaną wyświetlone po potwierdzeniu aktualnego harmonogramu przez parafię.":"Wybierz parafię, aby wyświetlić jej rozkład Mszy Świętych."}}
+var NR_MASS_DATA={
+ redziny:{sunday:"7:00 · 9:00 · 10:15 · 11:30 · 17:00",weekday:"17:00 · 17:30",extra:"Święta zniesione: 9:00 · 17:00",source:"Strona parafii św. Otylii",url:"https://swietaotylia.pl/",note:"Godziny przepisane z opublikowanego porządku Mszy."},
+ rudniki:{sunday:"9:00 · 11:00 · 16:00",weekday:"17:00 (w okresie letnim 18:00)",extra:"",source:"Oficjalna strona parafii – Kult",url:"https://parafiarudniki.pl/kult/",note:"Godziny zgodne z informacją opublikowaną przez parafię."},
+ koscielec:{sunday:"8:00 · 10:00 · 16:00",weekday:"17:00",extra:"",source:"Parafia.com.pl – wizytówka parafii",url:"https://parafia.com.pl/koscielec/wolnosci",note:"Źródło informacyjne, nieoficjalna wizytówka; godziny mogą wymagać potwierdzenia."},
+ konin:{sunday:"9:00 · 10:30 · 16:00",weekday:"17:00 (w okresie zimowym 16:00)",extra:"",source:"Parafia.com.pl – zestawienie parafii",url:"https://parafia.com.pl/konin",note:"Źródło informacyjne; godziny mogą wymagać potwierdzenia."}
+};
+function nrSetParish(value){
+ var home=document.getElementById("homeParishSelect"),page=document.getElementById("massParishSelect"),info=document.getElementById("massParishInfo");
+ if(home&&home.value!==value)home.value=value;
+ if(page&&page.value!==value)page.value=value;
+ if(!info)return;
+ if(!value||!NR_MASS_DATA[value]){info.textContent="Wybierz parafię, aby wyświetlić jej rozkład Mszy Świętych.";return}
+ var d=NR_MASS_DATA[value];
+ info.innerHTML='<h2 style="margin-top:0">'+NR_PARISHES[value]+'</h2><p><strong>Niedziele i uroczystości</strong><br>'+d.sunday+'</p><p><strong>Dni powszednie</strong><br>'+d.weekday+'</p>'+(d.extra?'<p><strong>Inne święta</strong><br>'+d.extra+'</p>':'')+'<p class="meta">'+d.note+'</p><p class="meta">Źródło: <a href="'+d.url+'" target="_blank" rel="noopener">'+d.source+'</a></p><p class="meta">Godziny według opublikowanych informacji. Mogą ulec zmianie, szczególnie w święta, wakacje i okresach liturgicznych.</p>';
+}
 document.getElementById("homeParishSelect")?.addEventListener("change",function(){nrSetParish(this.value)});
 document.getElementById("massParishSelect")?.addEventListener("change",function(){nrSetParish(this.value)});
 document.querySelector('.st-parish [data-go="msze"]')?.addEventListener("click",function(){nrSetParish(document.getElementById("homeParishSelect")?.value||"")});
