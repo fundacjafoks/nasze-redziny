@@ -47,7 +47,7 @@ function healthToPoi(x){return {name:x.name,address:x.address,city:'',phone:x.ph
 function loadRemote(){return Promise.all([
  api('/rest/v1/companies?select=*&status=eq.approved&order=name.asc').catch(function(err){console.error('Nie udało się pobrać zatwierdzonych firm:',err);return []}),
  api('/rest/v1/health_places?select=*&status=eq.approved&order=name.asc').catch(function(){return []})
-]).then(function(a){if(window.nrNavSetData){window.nrNavSetData('firmy',a[0]);window.nrNavSetData('zdrowie',a[1])}var cc=a[0].map(companyToPoi),hh=a[1].map(healthToPoi);if(cc.length)window.BUSINESSES=cc.concat(window.BUSINESSES||[]);if(hh.length)window.HEALTH=hh.concat(window.HEALTH||[]);if(window.renderHealth)window.renderHealth();if(window.renderBusinesses)window.renderBusinesses()})}
+]).then(function(a){if(window.nrNavSetData){window.nrNavSetData('firmy',a[0]);window.nrNavSetData('zdrowie',a[1])}var cc=a[0].map(companyToPoi),hh=a[1].map(healthToPoi);window.BUSINESSES=cc;window.HEALTH=hh;if(window.renderHealth)window.renderHealth();if(window.renderBusinesses)window.renderBusinesses()})}
 window.nrLoadRemote=loadRemote;
 function isMinimalHealthType(type){return type==='hydrant'||type==='aed'}
 function toggleHealthExtra(form,type){if(!form)return;var minimal=isMinimalHealthType(type);form.querySelectorAll('[data-health-extra="contact"]').forEach(function(n){n.hidden=minimal});form.querySelectorAll('[data-health-extra="hours"]').forEach(function(n){n.hidden=type==='hydrant'})}
