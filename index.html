@@ -24,6 +24,15 @@ main{max-width:560px;margin:0 auto;padding:0 16px 16px}
 .hero small{opacity:.85;font-size:0.875rem}
 .hero h1{margin:2px 0 14px;font-size:1.75rem;line-height:1.15;font-weight:700;letter-spacing:-.01em}
 .st{display:grid;gap:8px}
+.st-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.st-top .s{min-width:0;padding:10px 11px;align-items:flex-start;flex-direction:column;gap:6px}
+.st-top .s>div{min-width:0}
+.st-top .s b{font-size:.9rem}
+.st-top .s span{font-size:.75rem}
+.st-parish{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;background:rgba(255,255,255,.13);border-radius:16px;padding:10px 12px}
+.st-parish label{grid-column:1/-1;font-size:.8rem;font-weight:700}
+.st-parish select{min-width:0;width:100%;padding:9px;border-radius:10px;border:1px solid var(--line);font:inherit}
+.st-parish .btn{white-space:nowrap;margin:0}
 .s{background:rgba(255,255,255,.13);border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .s b{display:block;font-size:1rem}.s span{font-size:0.8125rem;opacity:.9}
 .pill{font-size:0.8125rem;font-weight:700;border-radius:99px;padding:4px 11px;background:var(--sun);color:var(--onsun);white-space:nowrap}
@@ -168,8 +177,21 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     <small id="today"></small>
     <h1>Nasze Rędziny</h1>
     <div class="st">
-      <div class="s"><div><b>Urząd Gminy</b><span id="offT"></span></div><span class="pill" id="offP"></span></div>
-      <div class="s"><div><b>PSZOK</b><span id="pszT"></span></div><span class="pill" id="pszP"></span></div>
+      <div class="st-top">
+        <div class="s"><div><b>Urząd Gminy</b><span id="offT"></span></div><span class="pill" id="offP"></span></div>
+        <div class="s"><div><b>PSZOK</b><span id="pszT"></span></div><span class="pill" id="pszP"></span></div>
+      </div>
+      <div class="st-parish">
+        <label for="homeParishSelect">Rozkład Mszy Świętych – wybierz parafię</label>
+        <select id="homeParishSelect">
+          <option value="">Wybierz parafię…</option>
+          <option value="redziny">Rędziny – św. Otylia</option>
+          <option value="rudniki">Rudniki – Miłosierdzia Bożego</option>
+          <option value="koscielec">Kościelec – NMP Różańcowej</option>
+          <option value="konin">Konin – Podwyższenia Krzyża Świętego</option>
+        </select>
+        <button class="btn sm" type="button" data-go="msze">Pokaż</button>
+      </div>
       <div class="s" style="display:block">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b><svg aria-hidden="true" style="width:19px;height:19px;vertical-align:-4px;margin-right:5px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12M5 14h14M8 18v2m8-2v2M8 8h8"/></svg>Najbliższy autobus</b><span id="homeBusCountdown" class="pill">Wczytywanie…</span></div>
         <div id="homeBusInfo" style="font-size:.8125rem;margin-top:5px">Wczytywanie rozkładu…</div>
@@ -326,6 +348,24 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     <a class="btn full" target="_blank" rel="noopener" href="https://redziny.pl/dla-mieszkancow/gminny-zaklad-komunikacji/rozklad-jazdy-caloroczny/">Oficjalne rozkłady GZK</a>
     <a class="btn full" target="_blank" rel="noopener" href="https://redziny.kiedyprzyjedzie.pl/">Gdzie jest autobus? – GPS na żywo</a>
   </div>
+</section>
+
+<section class="view" id="v-msze">
+  <button class="btn sm" data-go="start">← Wróć</button>
+  <h1 class="pg">Rozkład Mszy Świętych</h1>
+  <p class="src">Wybierz parafię z terenu gminy Rędziny. Godziny będą prezentowane z podaniem źródła informacji i daty ostatniej weryfikacji.</p>
+  <label for="massParishSelect">Parafia</label>
+  <select id="massParishSelect">
+    <option value="">Wybierz parafię…</option>
+    <option value="redziny">Rędziny – św. Otylia</option>
+    <option value="rudniki">Rudniki – Miłosierdzia Bożego</option>
+    <option value="koscielec">Kościelec – NMP Różańcowej</option>
+    <option value="konin">Konin – Podwyższenia Krzyża Świętego</option>
+  </select>
+  <div class="card" id="massParishInfo" style="margin-top:12px">
+    Wybierz parafię, aby wyświetlić jej rozkład Mszy Świętych.
+  </div>
+  <p class="meta">Godziny niepotwierdzone bezpośrednio przez parafię nie będą oznaczane jako oficjalne. Przy każdym rozkładzie podamy źródło i datę sprawdzenia.</p>
 </section>
 
 
@@ -910,7 +950,7 @@ function loadPoi(){HEALTH=[];BUSINESSES=[];renderHealth();renderBusinesses();if(
 $("#healthSearch").addEventListener("input",renderHealth);$("#healthType").addEventListener("change",renderHealth);$("#businessSearch").addEventListener("input",renderBusinesses);window.addEventListener("online",function(){renderHealth();renderBusinesses()});
 loadPoi();
 
-var VIEWS=TABS.map(function(t){return t[0]}).concat(["dostepnosc","ngo","autobusy","zdrowie","firmy","dodaj","autor","ogloszenia"]);
+var VIEWS=TABS.map(function(t){return t[0]}).concat(["dostepnosc","ngo","autobusy","msze","zdrowie","firmy","dodaj","autor","ogloszenia"]);
 function go(id,initial){
  if(["ogloszenia","ngo","firmy","zdrowie"].indexOf(id)>=0)nrNavMarkRead(id);
  document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="v-"+id)});
@@ -996,6 +1036,6 @@ fetch("app-version.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Erro
 </script>
 <section id="nrCorrectionForm" class="card" hidden style="margin:18px 0"><h2>Zgłoś poprawkę</h2><p class="meta">Wskaż, co należy poprawić. Administrator sprawdzi zgłoszenie; dane nie zmienią się automatycznie.</p><p id="nrCorrectionTarget" class="meta"></p><form id="nrCorrectionSubmitForm"><input id="nrCorrectionCategory" type="hidden"><input id="nrCorrectionRecordId" type="hidden"><input id="nrCorrectionRecordName" type="hidden"><input id="nrCorrectionRecordAddress" type="hidden"><label for="nrCorrectionDetails">Co należy poprawić? *</label><textarea id="nrCorrectionDetails" required minlength="5" maxlength="3000" rows="4" placeholder="Opisz błąd i podaj prawidłowe informacje."></textarea><label for="nrCorrectionEmail">Adres e-mail do kontaktu *</label><input id="nrCorrectionEmail" type="email" required maxlength="254" placeholder="adres@email.pl"><button class="btn" type="submit">Wyślij poprawkę</button> <button class="btn sm" type="button" id="nrCorrectionCancel">Anuluj</button><p id="nrCorrectionStatus" class="meta" aria-live="polite"></p></form></section>
 <script src="supabase-config.js"></script>
-<script src="supabase-app.js?v=announcements-events-v2-20261205"></script>
+<script src="supabase-app.js?v=home-parish-selector-layout-20261205"></script>
 </body>
 </html>
