@@ -19,6 +19,9 @@ on:
       - standardy.js
       - standardy-tresc.js
       - gzk-data.json
+      - offline-map.js
+      - offline-map.geojson
+      - service-worker.js
 permissions:
   contents: write
 concurrency:
@@ -103,7 +106,8 @@ jobs:
              "@capacitor/android":"^6.2.0",
              "@capacitor/cli":"^6.2.0",
              "@capacitor/core":"^6.2.0",
-             "@capacitor/local-notifications":"^6.1.0"
+             "@capacitor/local-notifications":"^6.1.0",
+             "maplibre-gl":"5.6.2"
            },
            "devDependencies":{"@capacitor/assets":"^3.0.5"}}
           EOF
@@ -116,7 +120,7 @@ jobs:
                    informator_gminny.json \
                    senior.html senior.css senior.js \
                    standardy.html standardy.css standardy.js standardy-tresc.js \
-                   standardy-ochrony-maloletnich.pdf app-version.json; do
+                   standardy-ochrony-maloletnich.pdf app-version.json offline-map.js offline-map.geojson service-worker.js; do
             if [ -f "../$f" ]; then cp "../$f" "www/$f"; else echo "::warning::Brak pliku $f w repo, pomijam"; fi
           done
           convert ../icon.jpg -resize 1024x1024 -gravity center -background "#F7F3E7" -extent 1024x1024 PNG32:assets/icon-only.png
@@ -151,6 +155,8 @@ jobs:
           sed -i '0,/<head[^>]*>/s|<head[^>]*>|&\n<script src="app-bridge.js"></script>|' www/index.html
           grep -q 'app-bridge.js' www/index.html || { echo "::error::Nie udało się wstrzyknąć app-bridge.js do index.html"; exit 1; }
           npm install
+          cp node_modules/maplibre-gl/dist/maplibre-gl.js www/maplibre-gl.js
+          cp node_modules/maplibre-gl/dist/maplibre-gl.css www/maplibre-gl.css
           npx cap add android
           npx capacitor-assets generate --android
           npx cap sync android
