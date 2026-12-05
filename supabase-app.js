@@ -312,6 +312,64 @@ function saveDirectoryCandidateEdit(form){
  status('nrAdminStatus','Zapisywanie korekt wpisu…');
  directoryCandidatesRequest(payload).then(function(r){status('nrAdminStatus',r.message||'Zapisano poprawki.');loadAdminDirectoryCandidates()}).catch(function(e){status('nrAdminStatus','Nie udało się zapisać korekt: '+e.message,true)});
 }
+var ANN_FILTER='all';
+function renderAnnouncements(){
+ var box=el('nrAnnouncementsList');if(!box)return;
+ var query='/rest/v1/announcements?select=id,type,category,title,body,contact_name,public_phone,status,created_at,published_at,expires_at,event_date,event_place&status=eq.approved&or=(expires_at.is.null,expires_at.gt.'+encodeURIComponent(new Date().toISOString())+')&order=created_at.desc';
+ api(query).then(function(rows){
+  rows=Array.isArray(rows)?rows:[];
+  if(ANN_FILTER!=='all')rows=rows.filter(function(x){return x.type===ANN_FILTER});
+  box.innerHTML=rows.length?rows.map(function(x){
+   var date=x.event_date?'<p class="meta">Data wydarzenia: '+esc(new Date(x.event_date+'T12:00:00').toLocaleDateString('pl-PL'))+'</p>':'';
+   var place=x.event_place?'<p class="meta">Miejsce: '+esc(x.event_place)+'</p>':'';
+   var phone=x.public_phone?'<p>Kontakt: <a href="tel:'+esc(x.public_phone.replace(/[^+\\d]/g,''))+'">'+esc(x.public_phone)+'</a></p>':'';
+   return '<article class="card"><p class="meta">'+esc(x.category||'Ogłoszenie')+'</p><h3>'+esc(x.title)+'</h3><p>'+esc(x.body).replace(/\\n/g,'<br>')+'</p>'+date+place+phone+'</article>';
+  }).join(''):'<p class="meta">Brak opublikowanych wpisów w tej kategorii.</p>';
+ }).catch(function(err){box.innerHTML='<p class="meta">Nie udało się wczytać ogłoszeń: '+esc(err.message)+'</p>'});
+}
+function loadAnnouncements(){renderAnnouncements()}
+function submitAnnouncement(e){
+ e.preventDefault();
+ var form=el('nrAnnouncementForm'),phone=el('nrAnnPhone').value.trim(),show=el('nrAnnShowPhone').checked;
+ var data={p_type:el('nrAnnType').value,p_category:el('nrAnnCategory').value,p_title:el('nrAnnTitle').value.trim(),p_body:el('nrAnnBody').value.trim(),p_contact_name:el('nrAnnContactName').value.trim(),p_contact_email:el('nrAnnEmail').value.trim(),p_contact_phone:phone||null,p_public_phone:show?phone:null,p_consent:el('nrAnnConsent').checked,p_event_date:el('nrAnnEventDate').value||null,p_event_place:el('nrAnnEventPlace').value.trim()||null};
+ if(show&&!phone){status('nrAnnSubmitStatus','Aby opublikować telefon, najpierw wpisz jego numer.',true);return}
+ status('nrAnnSubmitStatus','Wysyłanie zgłoszenia do weryfikacji…');
+ api('/rest/v1/rpc/submit_announcement',{method:'POST',body:JSON.stringify(data)}).then(function(){
+  form.reset();status('nrAnnSubmitStatus','Dziękujemy! Zgłoszenie trafiło do weryfikacji Fundacji FOKS. Nie jest jeszcze publiczne.');
+ }).catch(function(err){status('nrAnnSubmitStatus','Nie udało się wysłać zgłoszenia: '+err.message,true)});
+}
+function loadAdminAnnouncements(){
+ var box=el('nrAdminAnnouncements');if(!box||!token)return Promise.resolve();
+ box.innerHTML='<p class="meta">Wczytywanie ogłoszeń…</p>';
+ return Promise.all([
+  api('/rest/v1/announcements?select=*&order=created_at.desc&limit=200'),
+  api('/rest/v1/announcement_private_contacts?select=announcement_id,contact_name,contact_email,contact_phone')
+ ]).then(function(result){
+  var contacts={};(result[1]||[]).forEach(function(c){contacts[c.announcement_id]=c});
+  var rows=result[0]||[];
+  box.innerHTML=rows.length?rows.map(function(x){
+   var c=contacts[x.id]||{};
+   var state=x.status==='pending'?'Oczekuje':x.status==='approved'?'Opublikowane':'Odrzucone';
+   var expiry=x.expires_at?new Date(x.expires_at).toLocaleDateString('pl-PL'):'bez terminu';
+   return '<article class="card"><p class="meta">'+esc(x.type==='notice'?'Propozycja komunikatu':'Ogłoszenie mieszkańca')+' · '+esc(x.category)+' · '+esc(state)+'</p><h4>'+esc(x.title)+'</h4><p>'+esc(x.body).replace(/\\n/g,'<br>')+'</p>'+(x.event_date?'<p class="meta">Data wydarzenia: '+esc(new Date(x.event_date+'T12:00:00').toLocaleDateString('pl-PL'))+'</p>':'')+(x.event_place?'<p class="meta">Miejsce: '+esc(x.event_place)+'</p>':'')+'<p class="meta">Kontakt prywatny: '+esc(c.contact_name||'—')+' · '+esc(c.contact_email||'—')+(c.contact_phone?' · '+esc(c.contact_phone):'')+'<br>Wygaśnięcie: '+esc(expiry)+'</p>'+(x.public_phone?'<p>Telefon publiczny: '+esc(x.public_phone)+'</p>':'')+'<div class="grid">'+(x.status!=='approved'?'<button class="btn sm" type="button" data-ann-approve="'+esc(x.id)+'">Zatwierdź i opublikuj</button>':'<button class="btn sm" type="button" data-ann-reject="'+esc(x.id)+'">Wstrzymaj publikację</button>')+(x.status!=='rejected'?'<button class="btn sm" type="button" data-ann-reject="'+esc(x.id)+'">Odrzuć / wstrzymaj</button>':'')+'<button class="btn sm" type="button" data-ann-delete="'+esc(x.id)+'">Usuń</button></div></article>';
+  }).join(''):'<p class="meta">Brak zgłoszonych ogłoszeń i komunikatów.</p>';
+ }).catch(function(err){box.innerHTML='<p class="meta">Nie udało się pobrać ogłoszeń: '+esc(err.message)+'</p>'});
+}
+function decideAnnouncement(id,next){
+ if(!id||!token)return;
+ var patch={status:next};if(next==='approved')patch.published_at=new Date().toISOString();
+ api('/rest/v1/announcements?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(patch)}).then(function(){loadAdminAnnouncements();renderAnnouncements();status('nrAdminStatus',next==='approved'?'Ogłoszenie zostało opublikowane.':'Publikacja została wstrzymana.')}).catch(function(err){status('nrAdminStatus','Nie udało się zmienić statusu ogłoszenia: '+err.message,true)});
+}
+function deleteAnnouncement(id){
+ if(!id||!token||!window.confirm('Usunąć to ogłoszenie wraz z prywatnymi danymi kontaktowymi?'))return;
+ api('/rest/v1/announcements?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{'Prefer':'return=minimal'}}).then(function(){loadAdminAnnouncements();renderAnnouncements();status('nrAdminStatus','Ogłoszenie zostało usunięte.')}).catch(function(err){status('nrAdminStatus','Nie udało się usunąć ogłoszenia: '+err.message,true)});
+}
+function createAdminAnnouncement(e){
+ e.preventDefault();if(!token)return;
+ var expiry=el('nrAdminAnnExpiry').value,eventDate=el('nrAdminAnnEventDate').value,eventPlace=el('nrAdminAnnEventPlace').value.trim();
+ var payload={type:'notice',category:el('nrAdminAnnCategory').value.trim()||'Komunikat Fundacji FOKS',title:el('nrAdminAnnTitle').value.trim(),body:el('nrAdminAnnBody').value.trim(),contact_name:'Fundacja FOKS',status:'approved',created_by_admin:true,published_at:new Date().toISOString(),expires_at:expiry?expiry+'T23:59:59Z':null,event_date:eventDate||null,event_place:eventPlace||null};
+ api('/rest/v1/announcements',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(payload)}).then(function(){el('nrAdminAnnouncementForm').reset();status('nrAdminAnnStatus','Komunikat został opublikowany.');loadAdminAnnouncements();renderAnnouncements()}).catch(function(err){status('nrAdminAnnStatus','Nie udało się opublikować komunikatu: '+err.message,true)});
+}
 function adminManagementRequest(data){return api('/functions/v1/manage-admins',{method:'POST',body:JSON.stringify(data)})}
 function loadAdminUsers(){if(!isOwner)return Promise.resolve();var box=el('nrAdminUsers');if(!box)return Promise.resolve();box.innerHTML='<p class="meta">Wczytywanie administratorów…</p>';return adminManagementRequest({action:'list'}).then(function(r){var users=r.users||[];box.innerHTML=users.map(function(u){return '<article class="card"><b>'+esc(u.email)+'</b><p class="meta">'+(u.role==='owner'?'Główny administrator':'Administrator zatwierdzony')+'</p>'+(u.role==='admin'?'<button class="btn sm" type="button" data-admin-remove="'+esc(u.user_id)+'">Odbierz uprawnienia</button>':'')+'</article>'}).join('')||'<p class="meta">Brak dodatkowych administratorów.</p>'}).catch(function(e){box.innerHTML='<p class="meta">Nie udało się pobrać listy: '+esc(e.message)+'</p>'})}
 function createAdmin(e){
