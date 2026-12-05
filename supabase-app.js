@@ -33,7 +33,7 @@ function addNgoSubmission(e){
  var consent=el('nrNgoRodoConsent');if(!consent||!consent.checked){status('nrNgoSubmitStatus','Aby wysłać zgłoszenie, potwierdź zgodę i zapoznaj się z informacją o przetwarzaniu danych.',true);return}
  var url=el('nrNgoUrl').value.trim();
  if(!/^https?:\/\//i.test(url)){status('nrNgoSubmitStatus','Podaj prawidłowy link zaczynający się od https:// lub http://.',true);return}
- var data={category:el('nrNgoCategory').value,name:el('nrNgoName').value.trim(),url:url,description:el('nrNgoDescription').value.trim(),address:el('nrNgoAddress').value.trim(),contact_person:el('nrNgoContact').value.trim(),email:el('nrNgoEmail').value.trim(),status:'pending',consent_given:true,consent_form:'ngo',consent_version:'ngo-v1',consent_text:'Potwierdzam, że mam prawo przekazać podane informacje i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia organizacji, instytucji lub inicjatywy, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanego wpisu w aplikacji „Nasze Rędziny”.'};
+ var data={category:el('nrNgoCategory').value,name:el('nrNgoName').value.trim(),url:url,description:el('nrNgoDescription').value.trim(),address:el('nrNgoAddress').value.trim(),contact_person:el('nrNgoContact').value.trim(),phone:el('nrNgoPhone').value.trim(),email:el('nrNgoEmail').value.trim(),status:'pending',consent_given:true,consent_form:'ngo',consent_version:'ngo-v1',consent_text:'Potwierdzam, że mam prawo przekazać podane informacje i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia organizacji, instytucji lub inicjatywy, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanego wpisu w aplikacji „Nasze Rędziny”.'};
  if(data.name.length<2){status('nrNgoSubmitStatus','Podaj nazwę organizacji lub profilu.',true);return}
  api('/rest/v1/ngo_submissions',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(data)}).then(function(){el('nrNgoSubmissionForm').reset();status('nrNgoSubmitStatus','Dziękujemy! Zgłoszenie zostało wysłane do weryfikacji.')}).catch(function(err){status('nrNgoSubmitStatus','Nie udało się wysłać zgłoszenia: '+err.message,true)})
 }
@@ -53,7 +53,7 @@ function decideNgo(id,approved){
   if(!approved)return;
   var s=rows&&rows[0];if(!s)throw new Error('Nie znaleziono zgłoszenia NGO');
   return geocodeNgoAddress(s.address||"").then(function(coords){
-   var entry={category:s.category,name:s.name,url:s.url,description:s.description,address:s.address||null,latitude:coords?coords.latitude:null,longitude:coords?coords.longitude:null};
+   var entry={category:s.category,name:s.name,url:s.url,description:s.description,address:s.address||null,contact_person:s.contact_person||null,phone:s.phone||null,email:s.email||null,latitude:coords?coords.latitude:null,longitude:coords?coords.longitude:null};
    return api('/rest/v1/ngo_entries',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(entry)})
   })
  }).then(function(){status('nrAdminStatus',approved?'Zgłoszenie NGO zatwierdzone i dodane do spisu.':'Zgłoszenie NGO odrzucone.');refreshAdmin();loadAdminNgo()})
@@ -92,7 +92,7 @@ function addUnifiedSubmission(e){
  }else{
   var url=el('nrUNgoUrl').value.trim();
   if(!/^https?:\/\//i.test(url)){status('nrUnifiedSubmitStatus','Podaj prawidłowy link zaczynający się od https:// lub http://.',true);return}
-  data={category:el('nrUNgoCategory').value,name:el('nrUNgoName').value.trim(),url:url,description:el('nrUNgoDescription').value.trim(),address:el('nrUNgoAddress').value.trim(),contact_person:el('nrUNgoContact').value.trim(),email:el('nrUNgoEmail').value.trim(),status:'pending'};
+  data={category:el('nrUNgoCategory').value,name:el('nrUNgoName').value.trim(),url:url,description:el('nrUNgoDescription').value.trim(),address:el('nrUNgoAddress').value.trim(),contact_person:el('nrUNgoContact').value.trim(),phone:el('nrUNgoPhone').value.trim(),email:el('nrUNgoEmail').value.trim(),status:'pending'};
   if(data.name.length<2){status('nrUnifiedSubmitStatus','Podaj nazwę organizacji lub profilu.',true);return}
   endpoint='/rest/v1/ngo_submissions';form='ngo';version='ngo-v1';consentText='Potwierdzam, że mam prawo przekazać podane informacje i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia organizacji, instytucji lub inicjatywy, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanego wpisu w aplikacji „Nasze Rędziny”.';
   message='Zgłoszenie organizacji lub instytucji wysłano do weryfikacji.';
