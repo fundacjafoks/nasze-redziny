@@ -859,13 +859,8 @@ function a11yFix(){
  document.querySelectorAll(".dot:not([aria-hidden])").forEach(function(i){i.setAttribute("aria-hidden","true")});
 }
 var NGO_CATS=["Fundacje i stowarzyszenia","Gmina","Szkoły"];
-var NGO=[
- {c:0,n:"Fundacja FOKS (Facebook)",u:"https://www.facebook.com/FundacjaFoks/"},
- {c:0,n:"Fundacja FOKS (spis.ngo.pl)",u:"https://spis.ngo.pl/550835-fundacja-oswiatowo-kulturalno-sportowa-foks"},
- {c:0,n:"Stowarzyszenie",u:"https://www.facebook.com/share/1A2NhM7tzr/"},
- {c:1,n:"Wójt Gminy Rędziny",u:"https://www.facebook.com/share/14weSdLyuxY/"},
- {c:2,n:"Szkoła",u:"https://www.facebook.com/share/1AB3wQ1qoJ/"}
-];
+// Brak wpisów startowych: lista jest zasilana wyłącznie zatwierdzonymi danymi z Supabase.
+var NGO=[];
 var NGO_FILTER="all",NGO_DATA=[],NGO_QUERY="";
 function ngoGroup(cat){var c=String(cat||"").toLocaleLowerCase("pl");if(c==="ngo"||c.indexOf("fundacj")>=0||c.indexOf("stowarzysz")>=0)return "ngo";if(c==="instytucje"||c.indexOf("gmina")>=0||c.indexOf("szko")>=0||c.indexOf("bibliotek")>=0)return "institutions";return "other"}
 function renderNgo(rows){
