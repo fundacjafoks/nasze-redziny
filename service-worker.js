@@ -1,6 +1,6 @@
 "use strict";
 var CACHE_NAME="nasze-redziny-offline-v1";
-var CORE=["./","./index.html","./offline-map.js","./offline-map.geojson","./supabase-config.js","./supabase-app.js","./news.json","./schedule.json","./gzk-data.json","./informator_gminny.json"];
+var CORE=["./","./index.html","./offline-map.js","./offline-map.geojson","./supabase-config.js","./supabase-app.js","./news.json","./schedule.json","./gzk-data.json","./informator_gminny.json","./maplibre-gl.js","./maplibre-gl.css"];
 var MAPLIBRE=["https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js","https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE_NAME).then(function(c){return Promise.all(CORE.map(function(u){return c.add(u).catch(function(){})}))}).then(function(){return self.skipWaiting()}))});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.filter(function(k){return k.indexOf("nasze-redziny-")===0&&k!==CACHE_NAME}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
