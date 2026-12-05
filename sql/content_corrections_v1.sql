@@ -46,3 +46,6 @@ $$;
 revoke all on function public.submit_content_correction(text,text,text,text,text,text) from public;
 grant execute on function public.submit_content_correction(text,text,text,text,text,text) to anon, authenticated;
 grant usage on schema public to anon, authenticated;
+
+-- Odśwież schemat widziany przez Supabase REST API.
+NOTIFY pgrst, 'reload schema';
