@@ -489,7 +489,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <label for="nrNgoUrl">Link do strony internetowej lub Facebooka *</label><input id="nrNgoUrl" type="url" required maxlength="600" placeholder="https://…">
       <label for="nrNgoDescription">Krótki opis (opcjonalnie)</label><textarea id="nrNgoDescription" rows="3" maxlength="1500"></textarea>
       <label for="nrNgoContact">Osoba do kontaktu (opcjonalnie)</label><input id="nrNgoContact" maxlength="120">
-      <label for="nrNgoEmail">E-mail kontaktowy (opcjonalnie)</label><input id="nrNgoEmail" type="email" maxlength="254">
+      <label for="nrNgoPhone">Telefon organizacji lub instytucji (opcjonalnie)</label><input id="nrNgoPhone" type="tel" maxlength="40"><label for="nrNgoEmail">E-mail kontaktowy organizacji lub instytucji (opcjonalnie)</label><input id="nrNgoEmail" type="email" maxlength="254">
       <div class="form-rules" style="margin-top:1rem;font-size:.9rem">
         <label style="display:flex;align-items:flex-start;gap:.5rem;margin:1rem 0;cursor:pointer">
           <input type="checkbox" id="nrNgoRodoConsent" name="rodo_consent" required style="margin-top:.25rem;min-width:20px;min-height:20px">
@@ -551,7 +551,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <label for="nrUNgoUrl">Link do strony internetowej lub Facebooka *</label><input id="nrUNgoUrl" type="url" maxlength="600" placeholder="https://…">
       <label for="nrUNgoDescription">Krótki opis (opcjonalnie)</label><textarea id="nrUNgoDescription" rows="3" maxlength="1500"></textarea>
       <label for="nrUNgoContact">Osoba do kontaktu w organizacji (opcjonalnie)</label><input id="nrUNgoContact" maxlength="120">
-      <label for="nrUNgoEmail">E-mail organizacji (opcjonalnie)</label><input id="nrUNgoEmail" type="email" maxlength="254">
+      <label for="nrUNgoPhone">Telefon organizacji lub instytucji (opcjonalnie)</label><input id="nrUNgoPhone" type="tel" maxlength="40"><label for="nrUNgoEmail">E-mail organizacji (opcjonalnie)</label><input id="nrUNgoEmail" type="email" maxlength="254">
     </div>
     <div class="form-rules" style="margin-top:1rem;font-size:.9rem">
       <p><strong>Weryfikacja:</strong> zgłoszenie nie jest publikowane automatycznie. Administrator sprawdzi je przed dodaniem do odpowiedniego działu. Dane kontaktowe zgłaszającego pozostają prywatne.</p>
@@ -864,7 +864,7 @@ function renderNgo(rows){
  var filtered=NGO_DATA.filter(function(x){return !NGO_QUERY||[x.name,x.category,x.address,x.description].join(" ").toLocaleLowerCase("pl").indexOf(NGO_QUERY)>-1}),shown=NGO_FILTER==="all"?filtered:filtered.filter(function(x){return ngoGroup(x.category)===NGO_FILTER});
  updatePoiMap("ngo",shown.map(function(x){return {name:x.name,address:x.address,lat:x.latitude,lon:x.longitude,category_label:x.category}}));
  var tabs='<div class="grid" role="group" aria-label="Filtruj spis NGO" style="margin:12px 0 16px">'+[{id:"all",name:"Wszystkie" }].concat(groups).map(function(g){return '<button type="button" class="btn sm'+(NGO_FILTER===g.id?' call':'')+'" data-ngo-filter="'+g.id+'" aria-pressed="'+(NGO_FILTER===g.id?'true':'false')+'">'+g.name+'</button>'}).join("")+'</div>';
- var content=groups.filter(function(g){return NGO_FILTER==="all"||NGO_FILTER===g.id}).map(function(g){var items=shown.filter(function(x){return ngoGroup(x.category)===g.id});return items.length?'<h2>'+g.name+'</h2>'+items.map(function(x){var u=String(x.url||"");return '<a class="card" target="_blank" rel="noopener" href="'+esc(u)+'"><h3><svg class="bi" aria-hidden="true" focusable="false"><use href="#'+(/facebook\.com/i.test(u)?'l-f':'l-w')+'"/></svg>'+esc(x.name)+'</h3><p>'+esc(x.description||(/facebook\.com/i.test(u)?"Strona na Facebooku":"Strona w internecie"))+'</p></a>'}).join(""):""}).join("");
+ var content=groups.filter(function(g){return NGO_FILTER==="all"||NGO_FILTER===g.id}).map(function(g){var items=shown.filter(function(x){return ngoGroup(x.category)===g.id});return items.length?'<h2>'+g.name+'</h2>'+items.map(function(x){var u=String(x.url||""),phone=String(x.phone||"").trim(),email=String(x.email||"").trim(),address=String(x.address||"").trim(),person=String(x.contact_person||"").trim();return '<article class="card"><h3>'+esc(x.name)+'</h3><p>'+esc(x.description||(/facebook\\.com/i.test(u)?"Strona na Facebooku":"Strona w internecie"))+'</p>'+(address?'<p>'+esc(address)+'</p>':"")+(person?'<p>Osoba do kontaktu: '+esc(person)+'</p>':"")+(phone?'<p>Telefon: <a href="tel:'+esc(phone.replace(/[^+\\d]/g,""))+'">'+esc(phone)+'</a></p>':"")+(email?'<p>E-mail: <a href="mailto:'+esc(email)+'">'+esc(email)+'</a></p>':"")+(u?'<p><a href="'+esc(u)+'" target="_blank" rel="noopener">Otwórz stronę internetową</a></p>':"")+'</article>'}).join(""):""}).join("");
  $("#ngoList").innerHTML=tabs+(content||'<p class="meta">W tej podgrupie nie ma jeszcze wpisów.</p>');
 }
 document.addEventListener("click",function(e){var b=e.target.closest("[data-ngo-filter]");if(b){NGO_FILTER=b.getAttribute("data-ngo-filter");renderNgo() }});
