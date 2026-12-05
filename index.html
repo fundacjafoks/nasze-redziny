@@ -466,9 +466,41 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 #nrAdminPanel .nr-admin-section{background:var(--surf);border:1px solid var(--line);border-radius:13px;padding:12px;margin:12px 0}
 #nrAdminPanel .nr-admin-section-title{font-size:1rem;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 #nrAdminPanel #nrAdminManagement{font-size:.88rem;padding:12px}
-</style><div id="nrAdminPanel" hidden><section id="nrAdminManagement" class="card" hidden style="margin-bottom:18px"><h3>Zarządzanie administratorami</h3><p class="meta">Tylko główny administrator może dodawać zaproszenia, zatwierdzać nowe konta i odbierać uprawnienia. Osoba zaproszona ustala hasło samodzielnie.</p><form id="nrAdminInviteForm"><label for="nrAdminInviteEmail">E-mail nowego administratora</label><input id="nrAdminInviteEmail" type="email" required maxlength="254" autocomplete="email" placeholder="adres@email.pl"><button class="btn sm" type="submit">Wyślij zaproszenie</button><p id="nrAdminManagementStatus" class="meta" aria-live="polite"></p></form><h4>Oczekujące konta administratorów</h4><div id="nrPendingAdmins"></div><h4>Aktywni administratorzy</h4><div id="nrAdminUsers"></div></section><section class="nr-admin-section"><h3 class="nr-admin-section-title">Weryfikacja zgłoszeń</h3><h3>Oczekujące zgłoszenia firm</h3><button class="btn sm" type="button" id="nrRefreshPending">Odśwież listę</button><div id="nrPending"></div><h3 style="margin-top:18px">Nowe firmy z OpenStreetMap — do zatwierdzenia</h3><p class="meta">Nowe firmy nie są widoczne publicznie, dopóki administrator ich nie zatwierdzi.</p><div id="nrPoiBusinessPending"></div></section><section class="nr-admin-section"><h3 class="nr-admin-section-title">Katalog firm, zdrowia i NGO</h3><h3 style="margin-top:18px">Zarządzaj firmami w katalogu</h3><p class="meta">Możesz poprawiać dane firm zapisanych w bazie Fundacji FOKS. Zewnętrzne wpisy OSM nadal zarządzane są przez zatwierdzanie lub ukrywanie.</p><div id="nrAdminCompanies"></div><h3 style="margin-top:18px">Zarządzaj placówkami zdrowia</h3><p class="meta">Możesz poprawiać dane placówek zapisanych w bazie Fundacji FOKS. Zewnętrzne wpisy katalogowe można ukrywać.</p><div id="nrAdminHealthPlaces"></div><h3 style="margin-top:18px">Oczekujące zgłoszenia placówek zdrowia</h3><div id="nrHealthPending"></div><h3 style="margin-top:18px">Oczekujące zgłoszenia NGO</h3><div id="nrNgoPending"></div><h3 style="margin-top:18px">Zarządzaj spisem NGO</h3><p class="meta">Możesz poprawiać dane, scalać duplikaty i usuwać błędne wpisy.</p><div id="nrAdminNgo"></div>
-</section><section class="nr-admin-section"><h3 class="nr-admin-section-title">Ogłoszenia i zgłoszone poprawki</h3><h3 style="margin-top:18px">Zarządzanie ogłoszeniami i komunikatami</h3><p class="meta">Możesz edytować również wpisy już opublikowane. Zmiana statusu pozwala wstrzymać publikację.</p><div id="nrAdminAnnouncements"><p class="meta">Wczytywanie…</p></div><h3 style="margin-top:18px">Zgłoszone poprawki</h3><div id="nrAdminCorrections"><p class="meta">Wczytywanie…</p></div>
-</section><section class="nr-admin-section"><h3 class="nr-admin-section-title">Dodawanie komunikatu</h3><h3 style="margin-top:18px">Dodaj oficjalny komunikat</h3>
+#nrAdminPanel .nr-dashboard{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 14px}
+#nrAdminPanel .nr-dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#nrAdminPanel .nr-dashboard-head h3{margin:0;font-size:1.05rem}
+#nrAdminPanel .nr-dashboard-alert{margin:10px 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--sun) 22%,var(--surf));font-weight:650;font-size:.84rem}
+#nrAdminPanel .nr-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+#nrAdminPanel .nr-dashboard-stat{display:block;text-decoration:none;color:inherit;background:var(--surf);border:1px solid var(--line);border-radius:11px;padding:10px;min-width:0}
+#nrAdminPanel .nr-dashboard-stat strong{display:block;font-size:1.35rem;line-height:1.2;font-variant-numeric:tabular-nums}
+#nrAdminPanel .nr-dashboard-stat span{display:block;color:var(--mute);font-size:.75rem;line-height:1.3;margin-top:3px}
+#nrAdminPanel .nr-dashboard-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#nrAdminPanel .nr-dashboard-link{display:block;text-align:center;text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:9px 7px;background:var(--surf);font-size:.78rem;font-weight:650}
+#nrAdminPanel .nr-dashboard-foot{font-size:.7rem;color:var(--mute);margin-top:8px}
+
+</style><div id="nrAdminPanel" hidden><section id="nrAdminDashboard" class="nr-dashboard" aria-label="Pulpit administratora">
+<div class="nr-dashboard-head"><h3>Centrum zarządzania</h3><button class="btn sm" type="button" id="nrDashboardRefresh">Odśwież</button></div>
+<div id="nrDashboardAlert" class="nr-dashboard-alert" role="status" aria-live="polite">Sprawdzanie nowych zgłoszeń…</div>
+<div class="nr-dashboard-grid">
+<a class="nr-dashboard-stat" href="#nrAdminVerification"><strong id="nrDashTotal">…</strong><span>Wszystkie oczekujące zgłoszenia</span></a>
+<a class="nr-dashboard-stat" href="#nrAdminVerification"><strong id="nrDashCompanies">…</strong><span>Firmy i usługi</span></a>
+<a class="nr-dashboard-stat" href="#nrAdminCatalog"><strong id="nrDashHealth">…</strong><span>Zdrowie i bezpieczeństwo</span></a>
+<a class="nr-dashboard-stat" href="#nrAdminCatalog"><strong id="nrDashNgo">…</strong><span>NGO i instytucje</span></a>
+<a class="nr-dashboard-stat" href="#nrAdminPosts"><strong id="nrDashCorrections">…</strong><span>Zgłoszone poprawki</span></a>
+<a class="nr-dashboard-stat" id="nrDashAdminCard" href="#nrAdminManagement" hidden><strong id="nrDashAdmins">…</strong><span>Administratorzy oczekujący na zatwierdzenie</span></a>
+</div>
+<div class="nr-dashboard-links">
+<a class="nr-dashboard-link" href="#nrAdminVerification">Weryfikacja zgłoszeń</a>
+<a class="nr-dashboard-link" href="#nrAdminCatalog">Katalog</a>
+<a class="nr-dashboard-link" href="#nrAdminPosts">Ogłoszenia i poprawki</a>
+<a class="nr-dashboard-link" href="#nrAdminMessages">Dodaj komunikat</a>
+<a class="nr-dashboard-link" href="#nrAdminDocs">Dokumenty</a>
+<a class="nr-dashboard-link" href="#nrAdminManagement">Administratorzy</a>
+</div>
+<div id="nrDashboardUpdated" class="nr-dashboard-foot">Liczniki są aktualizowane automatycznie co 30 sekund.</div>
+</section><section id="nrAdminManagement" class="card" hidden style="margin-bottom:18px"><h3>Zarządzanie administratorami</h3><p class="meta">Tylko główny administrator może dodawać zaproszenia, zatwierdzać nowe konta i odbierać uprawnienia. Osoba zaproszona ustala hasło samodzielnie.</p><form id="nrAdminInviteForm"><label for="nrAdminInviteEmail">E-mail nowego administratora</label><input id="nrAdminInviteEmail" type="email" required maxlength="254" autocomplete="email" placeholder="adres@email.pl"><button class="btn sm" type="submit">Wyślij zaproszenie</button><p id="nrAdminManagementStatus" class="meta" aria-live="polite"></p></form><h4>Oczekujące konta administratorów</h4><div id="nrPendingAdmins"></div><h4>Aktywni administratorzy</h4><div id="nrAdminUsers"></div></section><section id="nrAdminVerification" class="nr-admin-section"><h3 class="nr-admin-section-title">Weryfikacja zgłoszeń</h3><h3>Oczekujące zgłoszenia firm</h3><button class="btn sm" type="button" id="nrRefreshPending">Odśwież listę</button><div id="nrPending"></div><h3 style="margin-top:18px">Nowe firmy z OpenStreetMap — do zatwierdzenia</h3><p class="meta">Nowe firmy nie są widoczne publicznie, dopóki administrator ich nie zatwierdzi.</p><div id="nrPoiBusinessPending"></div></section><section id="nrAdminCatalog" class="nr-admin-section"><h3 class="nr-admin-section-title">Katalog firm, zdrowia i NGO</h3><h3 style="margin-top:18px">Zarządzaj firmami w katalogu</h3><p class="meta">Możesz poprawiać dane firm zapisanych w bazie Fundacji FOKS. Zewnętrzne wpisy OSM nadal zarządzane są przez zatwierdzanie lub ukrywanie.</p><div id="nrAdminCompanies"></div><h3 style="margin-top:18px">Zarządzaj placówkami zdrowia</h3><p class="meta">Możesz poprawiać dane placówek zapisanych w bazie Fundacji FOKS. Zewnętrzne wpisy katalogowe można ukrywać.</p><div id="nrAdminHealthPlaces"></div><h3 style="margin-top:18px">Oczekujące zgłoszenia placówek zdrowia</h3><div id="nrHealthPending"></div><h3 style="margin-top:18px">Oczekujące zgłoszenia NGO</h3><div id="nrNgoPending"></div><h3 style="margin-top:18px">Zarządzaj spisem NGO</h3><p class="meta">Możesz poprawiać dane, scalać duplikaty i usuwać błędne wpisy.</p><div id="nrAdminNgo"></div>
+</section><section id="nrAdminPosts" class="nr-admin-section"><h3 class="nr-admin-section-title">Ogłoszenia i zgłoszone poprawki</h3><h3 style="margin-top:18px">Zarządzanie ogłoszeniami i komunikatami</h3><p class="meta">Możesz edytować również wpisy już opublikowane. Zmiana statusu pozwala wstrzymać publikację.</p><div id="nrAdminAnnouncements"><p class="meta">Wczytywanie…</p></div><h3 style="margin-top:18px">Zgłoszone poprawki</h3><div id="nrAdminCorrections"><p class="meta">Wczytywanie…</p></div>
+</section><section id="nrAdminMessages" class="nr-admin-section"><h3 class="nr-admin-section-title">Dodawanie komunikatu</h3><h3 style="margin-top:18px">Dodaj oficjalny komunikat</h3>
 <form id="nrAdminAnnouncementForm">
 <label for="nrAdminAnnCategory">Kategoria</label><input id="nrAdminAnnCategory" maxlength="80" value="Komunikat Fundacji FOKS">
 <label for="nrAdminAnnTitle">Tytuł</label><input id="nrAdminAnnTitle" required maxlength="120">
@@ -476,7 +508,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 <label for="nrAdminAnnExpiry">Data wygaśnięcia (opcjonalnie)</label><input id="nrAdminAnnExpiry" type="date">
 <button class="btn sm" type="submit">Opublikuj komunikat</button><p id="nrAdminAnnStatus" class="meta" aria-live="polite"></p>
 </form>
-</section><section class="nr-admin-section"><h3 class="nr-admin-section-title">Dokumenty i harmonogramy</h3><h3 style="margin-top:20px">Rozkłady GZK i harmonogramy odpadów — dokumenty PDF</h3>
+</section><section id="nrAdminDocs" class="nr-admin-section"><h3 class="nr-admin-section-title">Dokumenty i harmonogramy</h3><h3 style="margin-top:20px">Rozkłady GZK i harmonogramy odpadów — dokumenty PDF</h3>
 <p class="meta">Dodaj oficjalny dokument PDF. Plik trafi do prywatnego archiwum i będzie oczekiwał na odczyt oraz weryfikację. Samo dodanie PDF nie zmienia danych widocznych w aplikacji.</p>
 <label for="nrScheduleKind">Rodzaj dokumentu</label>
 <select id="nrScheduleKind"><option value="gzk">Rozkład jazdy GZK Rędziny</option><option value="waste">Harmonogram odbioru odpadów</option></select>
@@ -936,6 +968,6 @@ fetch("app-version.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Erro
 </script>
 <section id="nrCorrectionForm" class="card" hidden style="margin:18px 0"><h2>Zgłoś poprawkę</h2><p class="meta">Wskaż, co należy poprawić. Administrator sprawdzi zgłoszenie; dane nie zmienią się automatycznie.</p><p id="nrCorrectionTarget" class="meta"></p><form id="nrCorrectionSubmitForm"><input id="nrCorrectionCategory" type="hidden"><input id="nrCorrectionRecordId" type="hidden"><input id="nrCorrectionRecordName" type="hidden"><input id="nrCorrectionRecordAddress" type="hidden"><label for="nrCorrectionDetails">Co należy poprawić? *</label><textarea id="nrCorrectionDetails" required minlength="5" maxlength="3000" rows="4" placeholder="Opisz błąd i podaj prawidłowe informacje."></textarea><label for="nrCorrectionEmail">Adres e-mail do kontaktu *</label><input id="nrCorrectionEmail" type="email" required maxlength="254" placeholder="adres@email.pl"><button class="btn" type="submit">Wyślij poprawkę</button> <button class="btn sm" type="button" id="nrCorrectionCancel">Anuluj</button><p id="nrCorrectionStatus" class="meta" aria-live="polite"></p></form></section>
 <script src="supabase-config.js"></script>
-<script src="supabase-app.js?v=admin-panel-sections-20261205-7"></script>
+<script src="supabase-app.js?v=admin-dashboard-20261205-1"></script>
 </body>
 </html>
