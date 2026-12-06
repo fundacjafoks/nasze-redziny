@@ -1020,7 +1020,8 @@ function renderUnifiedMapList(){
  });
  box.innerHTML='<h2>Wyniki <span class="meta">('+unifiedMapState.visible.length+')</span></h2>'+(unifiedMapState.visible.length?unifiedMapState.visible.map(function(p,index){
   var label=p._mapKind==="health"?"Zdrowie i bezpieczeństwo":p._mapKind==="business"?"Firma i usługa":"NGO i instytucja",coords=poiCoords(p);
-  return '<article class="card" style="margin:8px 0"><strong>'+unifiedMapEscape(p.name||"Bez nazwy")+'</strong><p class="meta">'+label+' · '+unifiedMapEscape(p._mapCategory)+(p.address?' · '+unifiedMapEscape(p.address):"")+'</p><button class="btn sm" type="button" data-unified-map-index="'+index+'">'+(coords?"Pokaż na mapie":"Otwórz lokalizację")+'</button></article>';
+  var googleMap=poiMap(p);
+  return '<article class="card" style="margin:8px 0"><strong>'+unifiedMapEscape(p.name||"Bez nazwy")+'</strong><p class="meta">'+label+' · '+unifiedMapEscape(p._mapCategory)+(p.address?' · '+unifiedMapEscape(p.address):"")+'</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">'+(coords?'<button class="btn sm" type="button" data-unified-map-index="'+index+'">Pokaż na mapie</button>':'')+(googleMap?'<a class="btn sm" target="_blank" rel="noopener noreferrer" href="'+unifiedMapEscape(googleMap)+'">Otwórz w Google Maps</a>':'')+'</div></article>';
  }).join(""):'<p class="meta">Brak pasujących miejsc. Zmień wyszukiwanie lub kategorię.</p>');
  if(unifiedMapState.map)renderUnifiedMapMarkers(false);
 }
