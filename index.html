@@ -930,16 +930,24 @@ function openPoiListItem(kind,index,attempt){
  var row=poiMapRows[kind]&&poiMapRows[kind][index],coords=row&&poiCoords(row),obj=poiMaps[kind],marker=poiMapMarkerIndexes[kind]&&poiMapMarkerIndexes[kind][index],prefix=kind==="health"?"healthMap":kind==="business"?"businessMap":"ngoMap",status=document.getElementById(prefix+"Status"),mapEl=document.getElementById(prefix);
  if(!row)return;
  if(!coords){if(status)status.textContent="Ten wpis nie ma przypisanych współrzędnych GPS. Nie można wskazać pinezki na mapie; adres wymaga uzupełnienia.";return}
- if(!obj||!marker){if((attempt||0)<16){setTimeout(function(){openPoiListItem(kind,index,(attempt||0)+1)},200);return}if(status)status.textContent="Nie udało się jeszcze przygotować pinezki. Odśwież katalog i spróbuj ponownie.";return}
- if(mapEl)mapEl.scrollIntoView({behavior:"smooth",block:"center"});
- setTimeout(function(){
-  if(!mapEl||!mapEl.isConnected)return;
-  obj.map.invalidateSize({pan:false});
-  var target=marker.getLatLng();
-  obj.map.setView(target,Math.max(16,obj.map.getZoom()),{animate:true});
-  marker.openPopup();
-  setTimeout(function(){obj.map.invalidateSize({pan:false});marker.openPopup()},180);
- },220);
+ if(!mapEl||!mapEl.isConnected){if(status)status.textContent="Nie można teraz otworzyć mapy. Przejdź do właściwej zakładki i spróbuj ponownie.";return}
+ if(!obj||!marker){
+  if((attempt||0)<40){setTimeout(function(){openPoiListItem(kind,index,(attempt||0)+1)},150);return}
+  if(status)status.textContent="Nie udało się przygotować pinezki. Odśwież katalog i spróbuj ponownie.";
+  return;
+ }
+ mapEl.scrollIntoView({behavior:"smooth",block:"center"});
+ requestAnimationFrame(function(){
+  requestAnimationFrame(function(){
+   if(!mapEl.isConnected||!mapEl.clientWidth||!mapEl.clientHeight)return;
+   obj.map.invalidateSize({pan:false});
+   var currentRow=poiMapRows[kind]&&poiMapRows[kind][index],currentMarker=poiMapMarkerIndexes[kind]&&poiMapMarkerIndexes[kind][index];
+   if(currentRow!==row||!currentMarker){if(status)status.textContent="Lista punktów właśnie się odświeża. Naciśnij „Pokaż na mapie” ponownie za chwilę.";return}
+   obj.map.flyTo(currentMarker.getLatLng(),Math.max(16,obj.map.getZoom()),{animate:true,duration:0.65});
+   currentMarker.openPopup();
+   setTimeout(function(){if(mapEl.isConnected){obj.map.invalidateSize({pan:false});currentMarker.openPopup()}},250);
+  });
+ });
 }
 document.addEventListener("click",function(e){var icon=e.target.closest("[data-poi-open]");if(icon){openPoiListItem(icon.getAttribute("data-poi-open"),Number(icon.getAttribute("data-poi-index")));return}var card=e.target.closest("[data-poi-card]");if(!card||e.target.closest("a,button,input,select,textarea"))return;openPoiListItem(card.getAttribute("data-poi-card"),Number(card.getAttribute("data-poi-index")))});
 document.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var card=e.target.closest("[data-poi-card]");if(!card)return;e.preventDefault();openPoiListItem(card.getAttribute("data-poi-card"),Number(card.getAttribute("data-poi-index")))});
