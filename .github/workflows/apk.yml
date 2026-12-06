@@ -162,6 +162,12 @@ jobs:
           npm install
           cp node_modules/maplibre-gl/dist/maplibre-gl.js www/maplibre-gl.js
           cp node_modules/maplibre-gl/dist/maplibre-gl.css www/maplibre-gl.css
+          test -s www/offline-map.js
+          test -s www/offline-map.geojson
+          test -s www/maplibre-gl.js
+          test -s www/maplibre-gl.css
+          echo "Zasoby mapy w APK:"
+          du -h www/offline-map.geojson www/maplibre-gl.js www/maplibre-gl.css
           npx cap add android
           npx capacitor-assets generate --android
           npx cap sync android
