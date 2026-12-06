@@ -115,7 +115,7 @@ jobs:
           EOF
           mkdir www assets
           for f in index.html supabase-config.js supabase-app.js splash.jpg news.json schedule.json gzk-data.json \
-                   informator_gminny.json \
+                   informator_gminny.json bip-news.json \
                    senior.html senior.css senior.js \
                    standardy.html standardy.css standardy.js standardy-tresc.js \
                    standardy-ochrony-maloletnich.pdf app-version.json service-worker.js; do
@@ -129,13 +129,20 @@ jobs:
           (function(){
             var f = window.fetch.bind(window);
             var B = "https://fundacjafoks.github.io/nasze-redziny/";
-            var TIMEOUT = 25000;
+            var DATA = {"news.json":1,"bip-news.json":1,"schedule.json":1,"informator_gminny.json":1};
+            var TIMEOUT = 12000;
             window.fetch = function(u, o) {
-              var m = typeof u === "string" && u.match(/(news|schedule|informator_gminny)\.json/);
-              if (!m) return f(u, o);
-              var name = m[0];
-              var q = u.indexOf("?") > -1 ? u.slice(u.indexOf("?")) : "";
-              var online = u.indexOf("http") === 0 ? u : B + name + q;
+              var raw = typeof u === "string" ? u : (u && u.url) || "";
+              var parsed, name;
+              try {
+                parsed = new URL(raw, location.href);
+                name = parsed.pathname.split("/").pop();
+              } catch(e) {
+                return f(u, o);
+              }
+              if (!DATA[name]) return f(u, o);
+              var online = parsed.origin === "https://fundacjafoks.github.io"
+                ? parsed.href : B + name + parsed.search;
               var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
               var t = ctl ? setTimeout(function(){ ctl.abort(); }, TIMEOUT) : null;
               var opts = ctl ? Object.assign({}, o || {}, { signal: ctl.signal }) : o;
@@ -145,7 +152,9 @@ jobs:
                 return r;
               }).catch(function(){
                 if (t) clearTimeout(t);
-                return f(name, o);
+                var fallbackOpts = Object.assign({}, o || {});
+                delete fallbackOpts.signal;
+                return f(name, fallbackOpts);
               });
             };
           })();
@@ -214,13 +223,33 @@ jobs:
           done
           echo "::error::Budowanie APK nie powiodło się po 3 próbach."
           exit 1
-      - name: Wydanie
+      - name: Wydanie wersjonowane i aktualizacja linku najnowszego APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -e
+          APK="apk/android/app/build/outputs/apk/release/app-release.apk"
+          NOTES="Wersja aplikacji: $APP_VERSION. Numer Android versionCode: $APP_VERSION_CODE. APK podpisany stałym kluczem aplikacji."
+          for i in 1 2 3; do
+            if gh release create "v$APP_VERSION" "$APK" --title "Nasze Rędziny $APP_VERSION" --notes "$NOTES"; then
+              break
+            fi
+            if [ "$i" -eq 3 ]; then
+              echo "::error::Nie udało się utworzyć trwałego wydania v$APP_VERSION."
+              exit 1
+            fi
+            echo "Tworzenie wydania wersjonowanego nieudane (próba $i), ponawiam"; sleep 15
+          done
+          # Trwałe wydanie vX.Y.ZZZ powstaje jako pierwsze. Alias apk-latest
+          # można odtworzyć bez utraty poprzednich, wersjonowanych APK.
           gh release delete apk-latest -y --cleanup-tag || true
           for i in 1 2 3; do
-            gh release create apk-latest apk/android/app/build/outputs/apk/release/app-release.apk \
-              --title "Nasze Rędziny $APP_VERSION" --notes "Wersja aplikacji: $APP_VERSION. Numer Android versionCode: $APP_VERSION_CODE. APK podpisany stałym kluczem aplikacji." && break
-            echo "Próba $i nieudana, ponawiam"; sleep 15
+            if gh release create apk-latest "$APK" --title "Najnowsze APK — Nasze Rędziny $APP_VERSION" --notes "$NOTES"; then
+              exit 0
+            fi
+            if [ "$i" -eq 3 ]; then
+              echo "::error::Wydanie v$APP_VERSION istnieje, ale nie udało się odświeżyć linku apk-latest."
+              exit 1
+            fi
+            echo "Aktualizacja aliasu apk-latest nieudana (próba $i), ponawiam"; sleep 15
           done
