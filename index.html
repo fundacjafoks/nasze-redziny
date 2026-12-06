@@ -400,6 +400,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <h1 class="pg">Zdrowie i bezpieczeństwo</h1><p class="src">Apteki, przychodnie, gabinety lekarskie, stomatologiczne i weterynaryjne. Dane zapisane w aplikacji, dostępne także offline.</p>
   <label for="healthSearch">Szukaj placówki</label>
   <input id="healthSearch" type="search" placeholder="Nazwa, miejscowość, ulica…" autocomplete="off">
+  <button class="btn sm" type="button" data-go="mapa">Zobacz wspólną mapę wszystkich miejsc</button>
   <label for="healthType">Rodzaj placówki</label>
   <select id="healthType"><option value="all">Wszystkie punkty</option><option value="pharmacy">Apteki</option><option value="clinic">Przychodnie</option><option value="doctor">Lekarze</option><option value="dentist">Dentyści</option><option value="veterinary">Weterynarze</option><option value="aed">AED – defibrylatory</option><option value="fire_station">OSP i remizy</option><option value="hydrant">Hydranty</option><option value="first_aid">Punkty pierwszej pomocy</option></select>
   <p class="meta">Wspólna mapa wszystkich miejsc jest dostępna w sekcji „Mapa Rędzin”.</p>
@@ -438,6 +439,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <h1 class="pg">Firmy i usługi</h1><p class="src">Lokalne sklepy, punkty usługowe, gastronomia, rzemiosło i inne przedsiębiorstwa z terenu gminy Rędziny.</p>
   <label for="businessSearch">Szukaj firmy lub usługi</label>
   <input id="businessSearch" type="search" placeholder="Nazwa, branża, miejscowość…" autocomplete="off">
+  <button class="btn sm" type="button" data-go="mapa">Zobacz wspólną mapę wszystkich miejsc</button>
   <p class="meta">Wspólna mapa wszystkich miejsc jest dostępna w sekcji „Mapa Rędzin”.</p>
   <div id="businessList" class="directory-list" aria-live="polite"><p class="meta">Wczytywanie katalogu…</p></div>
   <p class="note">Katalog łączy dane z lokalnych źródeł z wizytówkami zgłaszanymi Fundacji FOKS. Nowe wizytówki są publikowane po sprawdzeniu i zatwierdzeniu przez administratora. Na mapie wyświetlają się pozycje z przypisanymi współrzędnymi; pozostałe można otworzyć w Mapach Google, korzystając z przycisku przy danym wpisie. Do wyświetlania mapy potrzebne jest połączenie z internetem.</p>
@@ -634,6 +636,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <h1 class="pg">Spis NGO Rędziny</h1><p class="meta" style="margin:0 0 6px">Organizacje, instytucje i profile związane z gminą. Linki otwierają ich strony na Facebooku lub w internecie.</p>
   <label for="ngoSearch">Szukaj organizacji lub instytucji</label>
   <input id="ngoSearch" type="search" placeholder="Nazwa, kategoria, adres…" autocomplete="off">
+  <button class="btn sm" type="button" data-go="mapa">Zobacz wspólną mapę wszystkich miejsc</button>
   <p class="meta">Wspólna mapa wszystkich miejsc jest dostępna w sekcji „Mapa Rędzin”.</p>
   <div id="ngoList"><p class="meta">Wczytywanie spisu…</p></div>
   <div class="card" style="margin-top:16px">
@@ -953,6 +956,13 @@ function poiCoords(p){var lat=Number(p.lat),lon=Number(p.lon);return p.lat!=null
 function openPoiListItem(kind,index,attempt){
  var row=poiMapRows[kind]&&poiMapRows[kind][index],coords=row&&poiCoords(row),obj=poiMaps[kind],marker=poiMapMarkerIndexes[kind]&&poiMapMarkerIndexes[kind][index],prefix=kind==="health"?"healthMap":kind==="business"?"businessMap":"ngoMap",status=document.getElementById(prefix+"Status"),mapEl=document.getElementById(prefix);
  if(!row)return;
+ if(!mapEl){
+  if(!coords){var external=poiMap(row);if(external)window.open(external,"_blank","noopener");return}
+  var search=document.getElementById("unifiedMapSearch"),filter=document.getElementById("unifiedMapFilter"),details=document.getElementById("unifiedMapDetails");
+  if(filter)filter.value=kind;if(search)search.value=poiText(row.name);go("mapa");renderUnifiedMapList();if(details)details.open=true;
+  setTimeout(function(){var marker=unifiedMapState.markers&&unifiedMapState.markers.getLayers().find(function(m){return m._unifiedIndex===0});if(marker&&unifiedMapState.map){unifiedMapState.map.setView(marker.getLatLng(),16);marker.openPopup()}},300);
+  return;
+ }
  if(!coords){if(status)status.textContent="Ten wpis nie ma przypisanych współrzędnych GPS. Nie można wskazać pinezki na mapie; adres wymaga uzupełnienia.";return}
  if(!obj||!marker){if((attempt||0)<16){setTimeout(function(){openPoiListItem(kind,index,(attempt||0)+1)},200);return}if(status)status.textContent="Nie udało się jeszcze przygotować pinezki. Odśwież katalog i spróbuj ponownie.";return}
  if(mapEl)mapEl.scrollIntoView({behavior:"smooth",block:"center"});
