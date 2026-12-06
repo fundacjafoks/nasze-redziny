@@ -1,12 +1,12 @@
 "use strict";
-var CACHE_NAME="nasze-redziny-offline-v5";
-var OFFLINE_ASSETS=[
+var CACHE_NAME="nasze-redziny-offline-v6";
+var CORE_ASSETS=[
  "./index.html",
  "./offline-map.js",
- "./offline-map.geojson",
  "./maplibre-gl.js",
  "./maplibre-gl.css"
 ];
+var MAP_DATA_ASSET="./offline-map.geojson";
 var OPTIONAL_ASSETS=[
  "./supabase-config.js",
  "./supabase-app.js",
@@ -28,7 +28,7 @@ self.addEventListener("install",function(event){
  event.waitUntil(
   caches.open(CACHE_NAME)
    .then(function(cache){
-    return cache.addAll(OFFLINE_ASSETS).then(function(){
+    return cache.addAll(CORE_ASSETS).then(function(){
      return Promise.all(OPTIONAL_ASSETS.map(function(url){return cache.add(url).catch(function(){return null})}));
     });
    })
@@ -46,7 +46,7 @@ self.addEventListener("message",function(event){
  if(!event.data||event.data.type!=="CACHE_OFFLINE_MAP")return;
  event.waitUntil(
   caches.open(CACHE_NAME).then(function(cache){
-   return cache.addAll(OFFLINE_ASSETS).then(function(){
+   return cache.addAll(CORE_ASSETS.concat([MAP_DATA_ASSET])).then(function(){
     return Promise.all(OPTIONAL_ASSETS.map(function(url){return cache.add(url).catch(function(){return null})}));
    });
   }).then(function(){
