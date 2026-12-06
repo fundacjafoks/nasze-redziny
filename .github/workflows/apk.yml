@@ -121,6 +121,16 @@ jobs:
                    standardy-ochrony-maloletnich.pdf app-version.json service-worker.js; do
             if [ -f "../$f" ]; then cp "../$f" "www/$f"; else echo "::warning::Brak pliku $f w repo, pomijam"; fi
           done
+          for data_file in news.json bip-news.json; do
+            if [ ! -s "www/$data_file" ]; then
+              echo "::error::Brakuje lokalnej kopii $data_file — przerywam budowanie APK."
+              exit 1
+            fi
+            python3 -m json.tool "www/$data_file" >/dev/null || {
+              echo "::error::Plik $data_file nie zawiera poprawnego JSON."
+              exit 1
+            }
+          done
           convert ../icon.jpg -resize 1024x1024 -gravity center -background "#F7F3E7" -extent 1024x1024 PNG32:assets/icon-only.png
           convert ../icon.jpg -resize 720x720 -gravity center -background "#F7F3E7" -extent 1024x1024 PNG32:assets/icon-foreground.png
           convert -size 1024x1024 xc:"#F7F3E7" PNG32:assets/icon-background.png
@@ -161,6 +171,8 @@ jobs:
           EOF
           sed -i '0,/<head[^>]*>/s|<head[^>]*>|&\n<script src="app-bridge.js"></script>|' www/index.html
           grep -q 'app-bridge.js' www/index.html || { echo "::error::Nie udało się wstrzyknąć app-bridge.js do index.html"; exit 1; }
+          grep -q '"bip-news.json":1' www/app-bridge.js || { echo "::error::Fallback BIP nie został skonfigurowany"; exit 1; }
+          node --check www/app-bridge.js
           npm install
           npx cap add android
           npx capacitor-assets generate --android
