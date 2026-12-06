@@ -219,6 +219,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     <a class="tile" href="standardy.html"><svg class="ti" aria-hidden="true" focusable="false"><use href="#t-u"/></svg><strong>Standardy Ochrony Małoletnich</strong><span>Bezpieczeństwo dzieci i młodzieży – Fundacja FOKS</span></a>
     <button class="tile" data-go="dostepnosc"><svg class="ti" aria-hidden="true" focusable="false"><use href="#t-u"/></svg><strong>Dostępność</strong><span>Kontrast, rozmiar tekstu</span></button>
     <a class="tile" href="#donation" aria-label="Przejdź do informacji o darowiźnie dla Fundacji FOKS"><svg class="ti" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8z"/></svg><strong>Wesprzyj nas</strong><span>Wesprzyj działania Fundacji FOKS</span></a>
+    <button class="tile" type="button" data-go="motywy"><svg class="ti" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h.9A4 4 0 0 0 21 10.7C21 6.4 17 3 12 3Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="16" cy="8" r="1"/></svg><strong>Motywy</strong><span>Kolory kart i kafelków</span></button>
   </div>
   <h2>Bezpieczeństwo w internecie</h2>
   <p class="meta" style="margin:0 0 10px">Dostałeś podejrzany SMS lub e-mail? Nie klikaj w link. Sprawdź go albo zgłoś do CERT Polska.</p>
@@ -650,12 +651,17 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <button class="btn sm" data-go="start" aria-label="Wróć do ekranu głównego">← Wróć</button>
   <h1 class="pg">Dostępność</h1>
   <fieldset><legend>Motyw wyglądu</legend><div id="thOpts"></div></fieldset>
-  <fieldset><legend>Kolor tła kart</legend><p class="meta">Wybierz kolor tła kart inspirowany barwami Gminy Rędziny lub mocniejszy wariant granatowy albo czerwony. Zmienia się wyłącznie tło kart i kafelków — menu rozwijane oraz ikony pozostają bez zmian.</p><div id="cardBgOpts"></div></fieldset>
   <fieldset><legend>Rozmiar tekstu</legend><div id="fzOpts"></div></fieldset>
   <h2>Uwagi dotyczące dostępności</h2>
   <div class="card">
     <p style="margin:0">Jeśli napotkasz trudności w korzystaniu z aplikacji lub masz uwagi dotyczące jej dostępności, napisz do nas na adres: <a href="mailto:fundacja.foks@gmail.com?subject=Uwagi%20do%20aplikacji%20Nasze%20Rędziny" style="text-decoration:underline">fundacja.foks@gmail.com</a>.</p>
   </div>
+</section>
+<section class="view" id="v-motywy">
+  <button class="btn sm" data-go="start" aria-label="Wróć do ekranu głównego">← Wróć</button>
+  <h1 class="pg">Motywy</h1>
+  <p class="meta">Dostosuj wygląd kart i kafelków. Wybrany kolor zapisuje się na tym urządzeniu.</p>
+  <fieldset><legend>Kolor tła kart i kafelków</legend><p class="meta">Wybierz kolor inspirowany barwami Gminy Rędziny lub mocniejszy wariant granatowy albo czerwony. Zmienia się wyłącznie tło kart i kafelków — menu rozwijane oraz ikony pozostają bez zmian.</p><div id="cardBgOpts"></div></fieldset>
 </section>
 <section class="view" id="v-autor">
   <button class="btn sm" data-go="kontakt" aria-label="Wróć do informacji o aplikacji">← Wróć</button>
@@ -946,7 +952,7 @@ function loadPoi(){HEALTH=[];BUSINESSES=[];renderHealth();renderBusinesses();if(
 var poiSearchTimers={health:null,business:null};function schedulePoiSearch(kind){clearTimeout(poiSearchTimers[kind]);poiSearchTimers[kind]=setTimeout(kind==="health"?renderHealth:renderBusinesses,160)}$("#healthSearch").addEventListener("input",function(){schedulePoiSearch("health")});$("#healthType").addEventListener("change",renderHealth);$("#businessSearch").addEventListener("input",function(){schedulePoiSearch("business")});$("#businessType").addEventListener("change",renderBusinesses);
 setTimeout(function(){loadPoi();if(typeof renderNgo==="function")renderNgo()},0);
 
-var VIEWS=TABS.map(function(t){return t[0]}).concat(["dostepnosc","ngo","autobusy","msze","zdrowie","firmy","dodaj","autor","ogloszenia"]);
+var VIEWS=TABS.map(function(t){return t[0]}).concat(["dostepnosc","motywy","ngo","autobusy","msze","zdrowie","firmy","dodaj","autor","ogloszenia"]);
 var NR_PARISHES={redziny:"Rędziny – św. Otylia",rudniki:"Rudniki – Miłosierdzia Bożego",koscielec:"Kościelec – NMP Różańcowej",konin:"Konin – Podwyższenia Krzyża Świętego"};
 var NR_MASS_DATA={
  redziny:{sunday:"7:00 · 9:00 · 10:15 · 11:30 · 17:00",weekday:"17:00 · 17:30",extra:"Święta zniesione: 9:00 · 17:00",source:"Strona parafii św. Otylii",url:"https://swietaotylia.pl/",note:"Godziny przepisane z opublikowanego porządku Mszy."},
