@@ -27,9 +27,9 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "");
     if (action === "krs_lookup") {
-      const krs = String(body.krs || "").replace(/\\D/g, "");
+      const krs = String(body.krs || "").replace(/[^0-9]/g, "");
       const register = String(body.register || "P");
-      if (!/^\\d{10}$/.test(krs)) return reply({ error: "Numer KRS musi zawierać dokładnie 10 cyfr." }, 400);
+      if (!/^[0-9]{10}$/.test(krs)) return reply({ error: "Numer KRS musi zawierać dokładnie 10 cyfr." }, 400);
       if (register !== "P" && register !== "S") return reply({ error: "Nieprawidłowy rodzaj rejestru KRS." }, 400);
       const krsUrl = "https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/" + krs + "?rejestr=" + register + "&format=json";
       const krsResponse = await fetch(krsUrl, { headers: { "Accept": "application/json" } });
