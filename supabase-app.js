@@ -88,7 +88,7 @@ function writeCachedCompanies(rows){try{localStorage.setItem('nr-companies-cache
 function loadRemote(){
  // Pokaż zapisane dane od razu, zanim zakończą się żądania sieciowe.
  var cachedCompanies=readCachedCompanies();
- var cachedHealth=readCachedHealthPlaces().filter(function(x){return !/^\\s*\\[TEST FOKS\\]/i.test(String(x.name||''))});
+ var cachedHealth=readCachedHealthPlaces().filter(function(x){return !/^\s*\[TEST FOKS\]/i.test(String(x.name||''))});
  if(window.nrNavSetData){window.nrNavSetData('firmy',cachedCompanies);window.nrNavSetData('zdrowie',cachedHealth)}
  window.BUSINESSES=cachedCompanies.map(companyToPoi);
  window.HEALTH=cachedHealth.map(healthToPoi);
@@ -125,7 +125,7 @@ function loadRemote(){
 
  var healthJob=api('/rest/v1/health_places?select=*&status=eq.approved&order=name.asc').then(function(rows){
   rows=Array.isArray(rows)?rows:[];
-  rows=rows.filter(function(x){return !/^\\s*\\[TEST FOKS\\]/i.test(String(x.name||''))});
+  rows=rows.filter(function(x){return !/^\s*\[TEST FOKS\]/i.test(String(x.name||''))});
   writeCachedHealthPlaces(rows);
   if(window.nrNavSetData)window.nrNavSetData('zdrowie',rows);
   window.HEALTH=rows.map(healthToPoi);
