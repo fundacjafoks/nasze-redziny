@@ -9,7 +9,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1d4d3b">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9t7/miZyoHS5obTRR9BMY=" crossorigin="">
 <script>try{var _t=localStorage.getItem("theme"),_f=localStorage.getItem("fz");if(_t&&_t!=="auto")document.documentElement.setAttribute("data-theme",_t);if(_f)document.documentElement.style.setProperty("--fz",_f+"%")}catch(e){}</script>
 <style>
 :root{--bg:#eef3f0;--surf:#fff;--ink:#14261f;--mute:#566a61;--line:#d5e0da;--pine:#1d4d3b;--onpine:#fff;--sun:#f2b705;--onsun:#2a2000;--bar:#fff;--ok:#1d7a4d;--no:#a33a2a;
@@ -88,7 +87,6 @@ select{font-size:1rem;min-height:48px;appearance:none;-webkit-appearance:none;ba
 @media (prefers-color-scheme:dark){:root:not([data-theme]) .nr-direction{color:#8ed8b8}}
 :root[data-theme="dark"] .nr-direction{color:#8ed8b8}
 #gzkStop{font-size:.9rem;padding:11px 12px}.gzk-row{display:grid;grid-template-columns:3rem 1fr;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);align-items:start}.gzk-row:last-child{border:0}.gzk-hour{font-weight:800;font-variant-numeric:tabular-nums;color:var(--pine)}.gzk-times{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.gzk-empty{color:var(--mute);font-size:.875rem;padding:10px 0}
-.poi-map{display:block;box-sizing:border-box;height:min(72vh,680px);min-height:360px;width:100%;max-width:100%;min-width:0;position:relative;left:auto;transform:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surf);margin:10px 0 8px;z-index:1}.poi-map .leaflet-container{width:100%;height:100%;overflow:hidden}.poi-map .leaflet-tile-container img,.poi-map img.leaflet-tile{display:block!important;position:absolute!important;width:256px!important;height:256px!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;box-sizing:content-box!important}.poi-map .leaflet-pane,.poi-map .leaflet-tile,.poi-map .leaflet-marker-icon,.poi-map .leaflet-marker-shadow{box-sizing:content-box}.poi-map-controls{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surf)}.poi-map-controls label{margin:0;white-space:nowrap;font-size:.85rem}.poi-map-controls input[type=range]{flex:1;min-width:0;width:auto;padding:0;accent-color:var(--pine)}.poi-map-controls output{min-width:2.5rem;text-align:right;font-size:.85rem;font-variant-numeric:tabular-nums;color:var(--mute)}.poi-map-status{font-size:.8rem;color:var(--mute);margin:4px 0 8px}.poi-card-head{display:flex;align-items:center;gap:10px;margin:2px 0 6px}.poi-list-icon{width:38px;height:38px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid var(--line);background:var(--surf);font-size:21px;overflow:hidden}.poi-list-icon img{width:100%;height:100%;object-fit:contain}.poi-list-icon-button{padding:0;cursor:pointer;font:inherit;appearance:none}.poi-list-icon-button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.poi-map-card{cursor:pointer}.poi-map-card:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.leaflet-container{font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
 
 
 .ico{width:2rem;height:2rem;padding:.3rem;border-radius:.5rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;border:1px solid rgba(0,0,0,.3)}
@@ -135,6 +133,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 .directory-actions .btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 @media(max-width:380px){.directory-actions{gap:8px}.directory-actions .btn{min-width:0;padding:10px 12px;font-size:.88rem}}
 .directory-list{min-width:0}
+.nr-picker-trigger{border-radius:14px;font-size:1rem}.nr-picker-trigger:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.directory-map-note{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surf);color:var(--mute);font-size:.9rem}.directory-entry{cursor:pointer;margin:10px 0}.directory-entry:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.directory-entry-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.directory-entry-actions .btn{min-height:44px;border-radius:999px}.directory-entry-actions .btn.call{background:var(--sun);color:var(--onsun)}
 </style>
 
 <style>
@@ -421,7 +420,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <label for="businessType">Branża</label><select id="businessType"><option value="all">Wszystkie branże</option><option value="Gastronomia">Gastronomia</option><option value="Sklepy">Sklepy</option><option value="Usługi">Usługi</option><option value="Budownictwo i remonty">Budownictwo i remonty</option><option value="Transport">Transport</option><option value="Zdrowie i uroda">Zdrowie i uroda</option><option value="Edukacja">Edukacja</option><option value="Sport i rekreacja">Sport i rekreacja</option><option value="Inne">Inne</option></select>
   <div id="businessList" class="directory-list" aria-live="polite"><p class="meta">Wczytywanie katalogu…</p></div>
   <p class="directory-map-note">Lokalizację każdej firmy otworzysz bezpośrednio w Mapach Google z poziomu jej karty.</p>
-  <p class="note">Katalog łączy dane z lokalnych źródeł z wizytówkami zgłaszanymi Fundacji FOKS. Nowe wizytówki są publikowane po sprawdzeniu i zatwierdzeniu przez administratora. Na mapie wyświetlają się pozycje z przypisanymi współrzędnymi; pozostałe można otworzyć w Mapach Google, korzystając z przycisku przy danym wpisie. Do wyświetlania mapy potrzebne jest połączenie z internetem.</p>
+  <p class="note">Katalog łączy dane z lokalnych źródeł z wizytówkami zgłaszanymi Fundacji FOKS. Nowe wizytówki są publikowane po sprawdzeniu i zatwierdzeniu przez administratora. Lokalizację wpisu można otworzyć w Mapach Google.</p>
   <div class="card" id="businessSubmitCard" style="margin-top:16px">
     <h2>Zgłoś swoją firmę</h2>
     <p class="meta">Zgłoszenie zostanie sprawdzone przez administratora przed publikacją. Telefon, e-mail, osoba do kontaktu, strona internetowa i opis są opcjonalne — możesz zostawić te pola puste.</p>
@@ -921,7 +920,7 @@ function poiIconSpec(p,kind){
 function poiListIconHtml(p,kind,index){
  var spec=poiIconSpec(p,kind),image=spec.image&&(/^(https?):\/\//i.test(String(spec.image))||/^data:image\/(png|jpeg|webp);base64,/i.test(String(spec.image)))?spec.image:null;
  var content=image?'<img src="'+poiEsc(image)+'" alt="" loading="lazy" onerror="this.parentNode.textContent=\''+spec.symbol+'\'">':spec.symbol;
- return '<button type="button" class="poi-list-icon poi-list-icon-button" data-poi-open="'+kind+'" data-poi-index="'+index+'" aria-label="Pokaż '+poiEsc(p.name||"wpis")+' na mapie" title="Pokaż na mapie" style="color:'+spec.color+'">'+content+'</button>';
+ return '<button type="button" class="poi-list-icon poi-list-icon-button" data-poi-open="'+kind+'" data-poi-index="'+index+'" aria-label="Pokaż '+poiEsc(p.name||"wpis")+' na mapie" title="Otwórz w Mapach Google" style="color:'+spec.color+'">'+content+'</button>';
 }
 function poiCard(p,kind,index){
  var title=poiText(p.name)||"Punkt bez nazwy",address=[poiText(p.address),poiText(p.city)].filter(Boolean).join(", "),phone=poiText(p.phone),web=poiText(p.website),hours=poiText(p.opening_hours),map=poiMap(p);
@@ -930,9 +929,7 @@ function poiCard(p,kind,index){
  return '<article class="card directory-entry" data-poi-card="'+kind+'" data-poi-index="'+index+'" tabindex="0" role="link" aria-label="Otwórz lokalizację '+poiEsc(title)+' w Mapach Google"><div class="meta">'+poiEsc(tag)+(p.verified?' · wpis zweryfikowany':'')+'</div><div class="poi-card-head">'+poiListIconHtml(p,kind,index)+'<h3>'+poiEsc(title)+'</h3></div>'+(address?'<p>'+poiEsc(address)+'</p>':'')+(hours?'<p class="meta">Godziny: '+poiEsc(hours)+'</p>':'')+(p.source?'<p class="meta">Źródło: '+poiEsc(p.source)+'</p>':'')+'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'+(phone?'<a class="btn call sm" href="tel:'+poiEsc(phone.replace(/[^+\\d]/g,''))+'">Zadzwoń: '+poiEsc(phone)+'</a>':'')+(web?'<a class="btn sm" target="_blank" rel="noopener" href="'+poiEsc(/^https?:\\/\\//i.test(web)?web:'https://'+web)+'">Strona www</a>':'')+(map?'<a class="btn sm call" target="_blank" rel="noopener" href="'+poiEsc(map)+'">Otwórz w Mapach Google</a>':'')+'</div>'+correctionButton+'</article>'
 }
 
-var HEALTH=[],BUSINESSES=[],poiMaps={health:null,business:null,ngo:null},poiMapRows={health:[],business:[],ngo:[]},poiMapMarkerIndexes={health:{},business:{},ngo:{}},poiMapUpdateTokens={health:0,business:0,ngo:0},poiLeafletLoading=null;
-function loadLeaflet(){if(window.L)return Promise.resolve(window.L);if(poiLeafletLoading)return poiLeafletLoading;poiLeafletLoading=new Promise(function(resolve,reject){var sc=document.createElement("script");sc.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";sc.integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";sc.crossOrigin="";sc.onload=function(){resolve(window.L)};sc.onerror=function(){reject(new Error("Nie udało się pobrać biblioteki mapy"))};document.head.appendChild(sc)});return poiLeafletLoading}
-function poiCoords(p){var lat=Number(p.lat),lon=Number(p.lon);return p.lat!=null&&p.lon!=null&&isFinite(lat)&&isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180?[lat,lon]:null}
+var HEALTH=[],BUSINESSES=[],poiMapRows={health:[],business:[],ngo:[]},poiMapMarkerIndexes={health:{},business:{},ngo:{}};
 function openPoiListItem(kind,index){var row=poiMapRows[kind]&&poiMapRows[kind][index];if(!row)return;var url=poiMap(row);if(url)window.open(url,"_blank","noopener")}
 document.addEventListener("click",function(e){var icon=e.target.closest("[data-poi-open]");if(icon){openPoiListItem(icon.getAttribute("data-poi-open"),Number(icon.getAttribute("data-poi-index")));return}var card=e.target.closest("[data-poi-card]");if(!card||e.target.closest("a,button,input,select,textarea"))return;openPoiListItem(card.getAttribute("data-poi-card"),Number(card.getAttribute("data-poi-index")))});
 document.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var card=e.target.closest("[data-poi-card]");if(!card)return;e.preventDefault();openPoiListItem(card.getAttribute("data-poi-card"),Number(card.getAttribute("data-poi-index")))});
