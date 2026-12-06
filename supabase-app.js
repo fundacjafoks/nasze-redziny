@@ -41,7 +41,9 @@ function refreshAdminDashboard(){
 }
 
 function activateAdminPanel(){el('nrAdminAccess').hidden=false;el('nrAdminLogin').hidden=true;el('nrAdminPanel').hidden=false;var ownerBox=el('nrAdminManagement');if(ownerBox)ownerBox.hidden=!isOwner;var adminCount=el('nrDashAdminCard');if(adminCount)adminCount.hidden=!isOwner;var adminLink=el('nrDashboardAdminLink');if(adminLink)adminLink.hidden=!isOwner;if(isOwner){loadAdminUsers();}loadAdminParishSchedule();loadAdminCompanies();loadAdminHealth();loadAdminNgo();if(typeof loadAdminPoiPending==='function')loadAdminPoiPending();if(typeof loadAdminDirectoryCandidates==='function')loadAdminDirectoryCandidates();if(typeof loadScheduleDocuments==='function')loadScheduleDocuments();if(typeof loadAdminAnnouncements==='function')loadAdminAnnouncements();if(typeof loadAdminCorrections==='function')loadAdminCorrections();if(typeof refreshAdmin==='function')refreshAdmin();refreshAdminDashboard();if(nrDashboardTimer)window.clearInterval(nrDashboardTimer);nrDashboardTimer=window.setInterval(function(){if(token)refreshAdminDashboard()},30000);setTimeout(function(){var panel=el('nrAdminPanel'),access=el('nrAdminAccess');if(panel&&access&&!access.hidden){panel.style.scrollMarginTop='100px';panel.scrollIntoView({behavior:'smooth',block:'start'});}},180) }
-function restoreAdminSession(){var raw=null;try{raw=localStorage.getItem('nr_admin_session')}catch(e){}if(!raw)return Promise.resfunction restoreAdminSession(){try{localStorage.removeItem('nr_admin_session')}catch(e){}return Promise.resolve(false)}tegory,recordName,recordAddress,recordId){
+function restoreAdminSession(){try{localStorage.removeItem('nr_admin_session')}catch(e){}return Promise.resolve(false)}
+function status(id,msg,bad){var n=el(id);if(n){n.textContent=msg;n.style.color=bad?'#b42318':''}}
+function openCorrectionForm(category,recordName,recordAddress,recordId){
  var box=el('nrCorrectionForm'),form=el('nrCorrectionSubmitForm');
  if(!box||!form){return}
  form.reset();
