@@ -373,7 +373,7 @@ function overrideHomeMassWithParishEvents(){
 
 function loadParishSchedule(){
  return api('/rest/v1/parish_schedule_public?select=id,parish_key,event_type,title,schedule_type,event_date,end_date,event_time,weekday,description,source_url,created_at&order=event_date.asc')
- .then(function(rows){window.NR_PARISH_EVENTS=Array.isArray(rows)?rows:[];overrideHomeMassWithParishEvents();renderParishSchedulePage();if(typeof window.nrRenderHomeMass==='function')window.nrRenderHomeMass();})
+ .then(function(rows){rows=Array.isArray(rows)?rows:[];window.NR_PARISH_EVENTS=rows;if(window.nrNavSetData)window.nrNavSetData('start',rows);overrideHomeMassWithParishEvents();renderParishSchedulePage();if(typeof window.nrRenderHomeMass==='function')window.nrRenderHomeMass();})
  .catch(function(){var box=el('massParishEvents');if(box)box.innerHTML='<p class="meta">Nie udało się pobrać aktualizacji parafialnych.</p>';});
 }
 function renderParishSchedulePage(){
@@ -411,6 +411,7 @@ function renderAnnouncements(){
  var query='/rest/v1/announcements?select=id,type,category,title,body,contact_name,public_phone,status,created_at,published_at,expires_at,event_date,event_place&status=eq.approved&or=(expires_at.is.null,expires_at.gt.'+encodeURIComponent(new Date().toISOString())+')&order=created_at.desc';
  api(query).then(function(rows){
   rows=Array.isArray(rows)?rows:[];
+  if(window.nrNavSetData)window.nrNavSetData('ogloszenia',rows);
   if(ANN_FILTER!=='all')rows=rows.filter(function(x){return x.type===ANN_FILTER});
   box.innerHTML=rows.length?rows.map(function(x){
    var date=x.event_date?'<p class="meta">Data wydarzenia: '+esc(new Date(x.event_date+'T12:00:00').toLocaleDateString('pl-PL'))+'</p>':'';
