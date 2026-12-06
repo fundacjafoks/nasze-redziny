@@ -242,8 +242,21 @@ jobs:
           set -e
           APK="apk/android/app/build/outputs/apk/release/app-release.apk"
           NOTES="Wersja aplikacji: $APP_VERSION. Numer Android versionCode: $APP_VERSION_CODE. APK podpisany stałym kluczem aplikacji."
+          # Zachowaj również dotychczasowe wydanie apk-latest (np. 1.0.140),
+          # zanim ruchomy alias zostanie zastąpiony nowym APK.
+          OLD_TITLE="$(gh release view apk-latest --json name --jq .name 2>/dev/null || true)"
+          OLD_VERSION="${OLD_TITLE##* }"
+          if [[ "$OLD_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]{3}$ ]] && ! gh release view "v$OLD_VERSION" >/dev/null 2>&1; then
+            mkdir -p /tmp/previous-apk
+            gh release download apk-latest --pattern app-release.apk --dir /tmp/previous-apk
+            OLD_SHA="$(gh api "repos/$GITHUB_REPOSITORY/commits/apk-latest" --jq .sha)"
+            gh release create "v$OLD_VERSION" /tmp/previous-apk/app-release.apk \
+              --target "$OLD_SHA" --title "Nasze Rędziny $OLD_VERSION" \
+              --notes "Archiwalne APK zachowane automatycznie przed publikacją kolejnej wersji."
+          fi
+          CURRENT_SHA="$(git rev-parse HEAD)"
           for i in 1 2 3; do
-            if gh release create "v$APP_VERSION" "$APK" --title "Nasze Rędziny $APP_VERSION" --notes "$NOTES"; then
+            if gh release create "v$APP_VERSION" "$APK" --target "$CURRENT_SHA" --title "Nasze Rędziny $APP_VERSION" --notes "$NOTES"; then
               break
             fi
             if [ "$i" -eq 3 ]; then
