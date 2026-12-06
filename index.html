@@ -1009,7 +1009,7 @@ function poiIconSpec(p,kind){
  return {symbol:"🏪",color:"#2563eb",image:p.logo_url||null};
 }
 function poiListIconHtml(p,kind){
- var spec=poiIconSpec(p,kind),image=spec.image&&/^https?:\/\//i.test(String(spec.image))?spec.image:null;
+ var spec=poiIconSpec(p,kind),image=spec.image&&(/^(https?):\/\//i.test(String(spec.image))||/^data:image\/(png|jpeg|webp);base64,/i.test(String(spec.image)))?spec.image:null;
  if(image)return '<span class="poi-list-icon"><img src="'+poiEsc(image)+'" alt="" loading="lazy" onerror="this.parentNode.textContent=\''+spec.symbol+'\'"></span>';
  return '<span class="poi-list-icon" style="color:'+spec.color+'">'+spec.symbol+'</span>';
 }
