@@ -59,7 +59,7 @@ function ensureControls(prefix,status,map){
    if(!event.data||event.data.type!=="OFFLINE_MAP_READY")return;
    navigator.serviceWorker.removeEventListener("message",handler);
    b.disabled=false;
-   if(event.data.ok){b.textContent="Mapa zapisana offline";status.textContent="Lokalne dane wektorowe gminy, MapLibre i pliki aplikacji zapisano offline. Kafelki rastrowe poza pobranym obszarem wymagają internetu."}
+   if(event.data.ok){b.textContent="Mapa zapisana offline";status.textContent="Lokalne dane wektorowe gminy, MapLibre i pliki aplikacji zapisano offline. Podkład rastrowy OSM wymaga internetu."}
    else{b.textContent="Spróbuj ponownie";status.textContent="Nie udało się zapisać wszystkich plików mapy offline: "+(event.data.error||"błąd pamięci podręcznej")}
   };
   navigator.serviceWorker.addEventListener("message",handler);
