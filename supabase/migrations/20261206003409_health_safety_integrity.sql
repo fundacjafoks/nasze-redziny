@@ -35,8 +35,8 @@ GRANT SELECT, INSERT, UPDATE ON TABLE public.health_submissions TO authenticated
 GRANT ALL ON TABLE public.health_submissions TO service_role;
 ALTER FUNCTION public.set_submission_consent_audit() SET search_path = '';
 
-UPDATE public.health_places SET status='rejected',updated_at=now() WHERE id='ca0d734e-0dcf-494d-8065-db9c23525bcd' AND name ILIKE '[[]TEST[]]%';
-UPDATE public.health_submissions SET status='rejected' WHERE id='d3eac24e-255a-4bdb-ac1b-a9222c390c9f' AND place_name ILIKE '[[]TEST[]]%';
+UPDATE public.health_places SET status='rejected',updated_at=now() WHERE id='ca0d734e-0dcf-494d-8065-db9c23525bcd' AND left(name,6)='[TEST]';
+UPDATE public.health_submissions SET status='rejected' WHERE id='d3eac24e-255a-4bdb-ac1b-a9222c390c9f' AND left(place_name,6)='[TEST]';
 INSERT INTO public.health_places(name,type,address,phone,email,website,facebook_url,opening_hours,description,latitude,longitude,status,source_submission_id,created_at,updated_at)
 SELECT s.place_name,CASE WHEN lower(s.type)='doctors' THEN 'doctor' ELSE lower(s.type) END,s.address,NULLIF(s.phone,''),NULLIF(s.email,''),NULLIF(s.website,''),NULLIF(s.facebook_url,''),NULLIF(s.opening_hours,''),NULLIF(s.description,''),s.latitude,s.longitude,'approved',s.id,s.created_at,now()
 FROM public.health_submissions s
