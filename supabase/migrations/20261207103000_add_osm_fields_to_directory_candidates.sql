@@ -7,4 +7,4 @@ alter table public.directory_candidates
 
 create unique index if not exists directory_candidates_osm_object_uidx
   on public.directory_candidates (osm_type, osm_id)
-  where osm_type is not null and osm_id is not null;
+  ;
