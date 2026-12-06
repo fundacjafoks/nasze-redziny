@@ -42,6 +42,42 @@ function refreshAdminDashboard(){
 function activateAdminPanel(){el('nrAdminAccess').hidden=false;el('nrAdminLogin').hidden=true;el('nrAdminPanel').hidden=false;var ownerBox=el('nrAdminManagement');if(ownerBox)ownerBox.hidden=!isOwner;var adminCount=el('nrDashAdminCard');if(adminCount)adminCount.hidden=!isOwner;var adminLink=el('nrDashboardAdminLink');if(adminLink)adminLink.hidden=!isOwner;if(isOwner){loadAdminUsers();}loadAdminParishSchedule();loadAdminCompanies();loadAdminHealth();loadAdminNgo();if(typeof loadAdminPoiPending==='function')loadAdminPoiPending();if(typeof loadAdminDirectoryCandidates==='function')loadAdminDirectoryCandidates();if(typeof loadScheduleDocuments==='function')loadScheduleDocuments();if(typeof loadAdminAnnouncements==='function')loadAdminAnnouncements();if(typeof loadAdminCorrections==='function')loadAdminCorrections();if(typeof refreshAdmin==='function')refreshAdmin();refreshAdminDashboard();if(nrDashboardTimer)window.clearInterval(nrDashboardTimer);nrDashboardTimer=window.setInterval(function(){if(token)refreshAdminDashboard()},30000);setTimeout(function(){var panel=el('nrAdminPanel'),access=el('nrAdminAccess');if(panel&&access&&!access.hidden){panel.style.scrollMarginTop='100px';panel.scrollIntoView({behavior:'smooth',block:'start'});}},180) }
 function restoreAdminSession(){var raw=null;try{raw=localStorage.getItem('nr_admin_session')}catch(e){}if(!raw)return Promise.resolve(false);var saved;try{saved=JSON.parse(raw)}catch(e){clearAdminSession();return Promise.resolve(false)}if(!saved||!saved.access_token||!saved.refresh_token){clearAdminSession();return Promise.resolve(false)}token=saved.access_token;refreshToken=saved.refresh_token;user=saved.user||null;return api('/auth/v1/user').then(function(u){user=u;return api('/rest/v1/rpc/is_app_admin',{method:'POST',body:'{}'})}).then(function(ok){if(ok!==true)throw new Error('Brak uprawnień administratora.');return api('/rest/v1/rpc/is_app_owner',{method:'POST',body:'{}'}).catch(function(){return false})}).then(function(owner){isOwner=owner===true;status('nrAdminStatus','Przywrócono bezpieczną sesję administratora.');activateAdminPanel();return true}).catch(function(){clearAdminSession();return false})}
 function status(id,msg,bad){var n=el(id);if(n){n.textContent=msg;n.style.color=bad?'#b42318':''}}
+function openCorrectionForm(category,recordName,recordAddress,recordId){
+ var box=el('nrCorrectionForm'),form=el('nrCorrectionSubmitForm');
+ if(!box||!form){return}
+ form.reset();
+ el('nrCorrectionCategory').value=String(category||'');
+ el('nrCorrectionRecordId').value=String(recordId||'');
+ el('nrCorrectionRecordName').value=String(recordName||'');
+ el('nrCorrectionRecordAddress').value=String(recordAddress||'');
+ var target=el('nrCorrectionTarget');
+ if(target)target.textContent='Zgłoszenie dotyczy: '+String(recordName||'wpis')+(recordAddress?' — '+String(recordAddress):'');
+ status('nrCorrectionStatus','');
+ box.hidden=false;
+ box.scrollIntoView({behavior:'smooth',block:'center'});
+ var details=el('nrCorrectionDetails');if(details)setTimeout(function(){details.focus({preventScroll:true})},250);
+}
+function submitCorrection(e){
+ e.preventDefault();
+ var form=el('nrCorrectionSubmitForm'),button=form&&form.querySelector('button[type="submit"]');
+ var payload={
+  p_category:el('nrCorrectionCategory').value,
+  p_record_id:el('nrCorrectionRecordId').value||null,
+  p_record_name:el('nrCorrectionRecordName').value.trim(),
+  p_record_address:el('nrCorrectionRecordAddress').value.trim()||null,
+  p_correction:el('nrCorrectionDetails').value.trim(),
+  p_contact_email:el('nrCorrectionEmail').value.trim()
+ };
+ if(button){button.disabled=true;button.textContent='Wysyłanie…'}
+ status('nrCorrectionStatus','Wysyłanie zgłoszenia do administratora…');
+ api('/rest/v1/rpc/submit_content_correction',{method:'POST',body:JSON.stringify(payload)})
+ .then(function(){
+  form.reset();
+  status('nrCorrectionStatus','Dziękujemy! Poprawka została przekazana administratorowi do weryfikacji.');
+ })
+ .catch(function(err){status('nrCorrectionStatus','Nie udało się wysłać poprawki: '+err.message,true)})
+ .finally(function(){if(button){button.disabled=false;button.textContent='Wyślij poprawkę'}});
+}
 function companyToPoi(x){return {name:x.name,address:x.address,city:x.city||'Rędziny',phone:x.phone,email:x.email,website:x.website,facebook_url:x.facebook_url,lat:x.latitude,lon:x.longitude,category_label:(x.category&&x.category.name)||x.category_name||'Firma / usługa',source:'Katalog Fundacji FOKS',verified:true,logo_url:x.logo_url}}
 function normalizeHealthType(value){var raw=String(value||'').trim().toLowerCase();if(raw==='doctors')raw='doctor';return ['pharmacy','clinic','doctor','dentist','veterinary','aed','fire_station','hydrant','first_aid','other'].indexOf(raw)>=0?raw:null}
 function healthToPoi(x){var type=normalizeHealthType(x.type)||'other';return {name:x.name,address:x.address,city:'',phone:x.phone,website:x.website,email:x.email,facebook_url:x.facebook_url,opening_hours:x.opening_hours,lat:x.latitude,lon:x.longitude,type:type,amenity:type,source:'Katalog Fundacji FOKS',verified:true}}
