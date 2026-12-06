@@ -86,7 +86,8 @@ Deno.serve(async (req: Request) => {
           const { error } = await service.from("ngo_entries").insert({
             category, name: candidate.name, url: candidate.website || candidate.source_url,
             description: sourceDescription, address: candidate.address || candidate.locality || null,
-            phone: candidate.phone || null, email: candidate.email || null, contact_person: candidate.contact_person || null
+            phone: candidate.phone || null, email: candidate.email || null, contact_person: candidate.contact_person || null,
+            status: "approved"
           });
           if (error) return reply({ error: "Nie udało się opublikować wpisu w Spisie NGO: " + error.message }, 500);
         }
