@@ -195,6 +195,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <div class="card" id="homeNext"></div>
   <h2>Na skróty</h2>
   <div class="grid">
+    <button class="tile" data-go="mapa"><svg class="ti" aria-hidden="true" focusable="false"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg><strong>Mapa Rędzin</strong><span>Zdrowie, bezpieczeństwo, firmy, NGO i instytucje w jednym miejscu</span></button>
     <button class="tile" data-go="odpady"><svg class="ti" aria-hidden="true" focusable="false"><use href="#i-z"/></svg><strong>Odpady</strong><span>Harmonogram i PSZOK</span></button>
     <button class="tile" data-go="autobusy"><svg class="ti" aria-hidden="true" focusable="false"><path d="M5 18V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12M5 14h14M8 18v2m8-2v2M8 8h8"/></svg><strong>Autobusy GZK</strong><span>Rozkład 74 przystanków offline</span></button>
     <button class="tile" data-go="zdrowie"><svg class="ti" aria-hidden="true" focusable="false"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/><path d="M12 8v7M8.5 11.5h7"/></svg><strong>Zdrowie i bezpieczeństwo</strong><span>Apteki, placówki medyczne i ważne punkty bezpieczeństwa</span></button>
@@ -367,6 +368,33 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 </section>
 
 
+<section class="view" id="v-mapa">
+  <button class="btn sm" data-go="start">← Wróć</button>
+  <h1 class="pg">Mapa Rędzin</h1>
+  <p class="src">Wszystkie ważne miejsca w gminie: zdrowie i bezpieczeństwo, firmy i usługi, NGO oraz instytucje.</p>
+  <label for="unifiedMapSearch">Szukaj miejsca</label>
+  <input id="unifiedMapSearch" type="search" placeholder="Nazwa, adres, kategoria…" autocomplete="off">
+  <label for="unifiedMapFilter">Pokaż kategorię</label>
+  <select id="unifiedMapFilter">
+    <option value="all">Wszystkie miejsca</option>
+    <option value="health">Zdrowie i bezpieczeństwo</option>
+    <option value="business">Firmy i usługi</option>
+    <option value="ngo">NGO i instytucje</option>
+  </select>
+  <details id="unifiedMapDetails" class="card" style="margin:14px 0;padding:12px">
+    <summary style="cursor:pointer;font-weight:700">Otwórz mapę wszystkich miejsc</summary>
+    <div class="poi-map-controls" style="margin-top:12px">
+      <button class="btn sm" type="button" id="unifiedMapZoomOut" aria-label="Pomniejsz mapę">−</button>
+      <button class="btn sm" type="button" id="unifiedMapZoomIn" aria-label="Powiększ mapę">+</button>
+      <button class="btn sm" type="button" id="unifiedMapReset">Cała gmina</button>
+    </div>
+    <div id="unifiedMap" class="poi-map" role="application" aria-label="Wspólna mapa Rędzin" style="height:360px"></div>
+    <p id="unifiedMapStatus" class="poi-map-status" aria-live="polite">Mapa zostanie załadowana dopiero po jej otwarciu.</p>
+  </details>
+  <div id="unifiedMapList" class="directory-list" aria-live="polite"><p class="meta">Wczytywanie katalogu…</p></div>
+  <p class="note">Lista działa niezależnie od mapy. Mapa internetowa ładuje się dopiero po otwarciu. Wpisy bez współrzędnych nadal można wyszukać i otworzyć w Mapach Google.</p>
+</section>
+
 <section class="view" id="v-zdrowie">
   <button class="btn sm" data-go="start">← Wróć</button>
   <h1 class="pg">Zdrowie i bezpieczeństwo</h1><p class="src">Apteki, przychodnie, gabinety lekarskie, stomatologiczne i weterynaryjne. Dane zapisane w aplikacji, dostępne także offline.</p>
@@ -374,7 +402,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <input id="healthSearch" type="search" placeholder="Nazwa, miejscowość, ulica…" autocomplete="off">
   <label for="healthType">Rodzaj placówki</label>
   <select id="healthType"><option value="all">Wszystkie punkty</option><option value="pharmacy">Apteki</option><option value="clinic">Przychodnie</option><option value="doctor">Lekarze</option><option value="dentist">Dentyści</option><option value="veterinary">Weterynarze</option><option value="aed">AED – defibrylatory</option><option value="fire_station">OSP i remizy</option><option value="hydrant">Hydranty</option><option value="first_aid">Punkty pierwszej pomocy</option></select>
-  <h2 style="margin-top:18px">Mapa zdrowia i bezpieczeństwa</h2><div class="poi-map-controls" aria-label="Sterowanie mapą placówek zdrowia"><button class="btn sm" type="button" id="healthMapZoomOut" aria-label="Pomniejsz mapę">−</button><button class="btn sm" type="button" id="healthMapZoomIn" aria-label="Powiększ mapę">+</button><button class="btn sm" type="button" id="healthMapReset">Cała gmina</button><label for="healthMapZoom">Powiększenie</label><input id="healthMapZoom" type="range" min="8" max="19" step="1" value="13" aria-label="Powiększenie mapy placówek zdrowia"><output id="healthMapZoomValue" for="healthMapZoom">13×</output></div><div class="poi-map-controls" aria-label="Przesuwanie mapy placówek zdrowia"><button class="btn sm" type="button" id="healthMapPanUp" aria-label="Przesuń mapę w górę">↑</button><button class="btn sm" type="button" id="healthMapPanLeft" aria-label="Przesuń mapę w lewo">←</button><button class="btn sm" type="button" id="healthMapPanDown" aria-label="Przesuń mapę w dół">↓</button><button class="btn sm" type="button" id="healthMapPanRight" aria-label="Przesuń mapę w prawo">→</button></div><div id="healthMap" class="poi-map" role="application" aria-label="Interaktywna mapa zdrowia i bezpieczeństwa"></div><p id="healthMapStatus" class="poi-map-status" aria-live="polite">Mapa internetowa. Wybierz pinezkę lub wpis, aby otworzyć trasę w Mapach Google.</p>
+  <p class="meta">Wspólna mapa wszystkich miejsc jest dostępna w sekcji „Mapa Rędzin”.</p>
   <div id="healthList" class="directory-list" aria-live="polite"><p class="meta">Wczytywanie katalogu…</p></div>
   <div class="card" style="margin-top:16px">
     <h2>Zgłoś punkt zdrowia lub bezpieczeństwa</h2>
@@ -410,7 +438,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <h1 class="pg">Firmy i usługi</h1><p class="src">Lokalne sklepy, punkty usługowe, gastronomia, rzemiosło i inne przedsiębiorstwa z terenu gminy Rędziny.</p>
   <label for="businessSearch">Szukaj firmy lub usługi</label>
   <input id="businessSearch" type="search" placeholder="Nazwa, branża, miejscowość…" autocomplete="off">
-  <h2 style="margin-top:18px">Mapa firm i usług</h2><div class="poi-map-controls" aria-label="Sterowanie mapą firm i usług"><button class="btn sm" type="button" id="businessMapZoomOut" aria-label="Pomniejsz mapę">−</button><button class="btn sm" type="button" id="businessMapZoomIn" aria-label="Powiększ mapę">+</button><button class="btn sm" type="button" id="businessMapReset">Cała gmina</button><label for="businessMapZoom">Powiększenie</label><input id="businessMapZoom" type="range" min="8" max="19" step="1" value="13" aria-label="Powiększenie mapy firm i usług"><output id="businessMapZoomValue" for="businessMapZoom">13×</output></div><div class="poi-map-controls" aria-label="Przesuwanie mapy"><button class="btn sm" type="button" id="businessMapPanUp" aria-label="Przesuń mapę w górę">↑</button><button class="btn sm" type="button" id="businessMapPanLeft" aria-label="Przesuń mapę w lewo">←</button><button class="btn sm" type="button" id="businessMapPanDown" aria-label="Przesuń mapę w dół">↓</button><button class="btn sm" type="button" id="businessMapPanRight" aria-label="Przesuń mapę w prawo">→</button></div><div id="businessMap" class="poi-map" role="application" aria-label="Interaktywna mapa firm i usług"></div><p id="businessMapStatus" class="poi-map-status" aria-live="polite">Mapa internetowa. Wybierz pinezkę lub wpis, aby otworzyć trasę w Mapach Google.</p>
+  <p class="meta">Wspólna mapa wszystkich miejsc jest dostępna w sekcji „Mapa Rędzin”.</p>
   <div id="businessList" class="directory-list" aria-live="polite"><p class="meta">Wczytywanie katalogu…</p></div>
   <p class="note">Katalog łączy dane z lokalnych źródeł z wizytówkami zgłaszanymi Fundacji FOKS. Nowe wizytówki są publikowane po sprawdzeniu i zatwierdzeniu przez administratora. Na mapie wyświetlają się pozycje z przypisanymi współrzędnymi; pozostałe można otworzyć w Mapach Google, korzystając z przycisku przy danym wpisie. Do wyświetlania mapy potrzebne jest połączenie z internetem.</p>
   <div class="card" style="margin-top:16px">
@@ -606,11 +634,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <h1 class="pg">Spis NGO Rędziny</h1><p class="meta" style="margin:0 0 6px">Organizacje, instytucje i profile związane z gminą. Linki otwierają ich strony na Facebooku lub w internecie.</p>
   <label for="ngoSearch">Szukaj organizacji lub instytucji</label>
   <input id="ngoSearch" type="search" placeholder="Nazwa, kategoria, adres…" autocomplete="off">
-  <h2 style="margin-top:18px">Mapa organizacji i instytucji</h2>
-  <div class="poi-map-controls" aria-label="Sterowanie mapą NGO"><button class="btn sm" type="button" id="ngoMapZoomOut" aria-label="Pomniejsz mapę">−</button><button class="btn sm" type="button" id="ngoMapZoomIn" aria-label="Powiększ mapę">+</button><button class="btn sm" type="button" id="ngoMapReset">Cała gmina</button><label for="ngoMapZoom">Powiększenie</label><input id="ngoMapZoom" type="range" min="8" max="19" step="1" value="13" aria-label="Powiększenie mapy NGO"><output id="ngoMapZoomValue" for="ngoMapZoom">13×</output></div>
-  <div class="poi-map-controls" aria-label="Przesuwanie mapy NGO"><button class="btn sm" type="button" id="ngoMapPanUp" aria-label="Przesuń mapę w górę">↑</button><button class="btn sm" type="button" id="ngoMapPanLeft" aria-label="Przesuń mapę w lewo">←</button><button class="btn sm" type="button" id="ngoMapPanDown" aria-label="Przesuń mapę w dół">↓</button><button class="btn sm" type="button" id="ngoMapPanRight" aria-label="Przesuń mapę w prawo">→</button></div>
-  <div id="ngoMap" class="poi-map" role="application" aria-label="Interaktywna mapa organizacji i instytucji"></div>
-  <p id="ngoMapStatus" class="poi-map-status" aria-live="polite">Mapa internetowa. Wybierz pinezkę lub wpis, aby otworzyć trasę w Mapach Google.</p>
+  <p class="meta">Wspólna mapa wszystkich miejsc jest dostępna w sekcji „Mapa Rędzin”.</p>
   <div id="ngoList"><p class="meta">Wczytywanie spisu…</p></div>
   <div class="card" style="margin-top:16px">
     <h2>Zgłoś organizację, instytucję lub profil</h2>
@@ -943,7 +967,7 @@ function openPoiListItem(kind,index,attempt){
 }
 document.addEventListener("click",function(e){var icon=e.target.closest("[data-poi-open]");if(icon){openPoiListItem(icon.getAttribute("data-poi-open"),Number(icon.getAttribute("data-poi-index")));return}var card=e.target.closest("[data-poi-card]");if(!card||e.target.closest("a,button,input,select,textarea"))return;openPoiListItem(card.getAttribute("data-poi-card"),Number(card.getAttribute("data-poi-index")))});
 document.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var card=e.target.closest("[data-poi-card]");if(!card)return;e.preventDefault();openPoiListItem(card.getAttribute("data-poi-card"),Number(card.getAttribute("data-poi-index")))});
-function updatePoiMap(kind,list){poiMapRows[kind]=list.slice();poiMapMarkerIndexes[kind]={};var updateToken=++poiMapUpdateTokens[kind];var prefix=kind==="health"?"healthMap":kind==="business"?"businessMap":"ngoMap",el=document.getElementById(prefix),status=document.getElementById(prefix+"Status"),withCoords=list.map(function(p,index){return{p:p,ll:poiCoords(p),index:index}}).filter(function(x){return x.ll});if(!navigator.onLine){status.textContent="Brak internetu — mapa online jest niedostępna. Połącz się z internetem, aby wyświetlić punkty i korzystać z wyszukiwania na mapie.";return}loadLeaflet().then(function(L){if(updateToken!==poiMapUpdateTokens[kind])return;if(!poiMaps[kind]){var map=L.map(el,{dragging:true,touchZoom:true,scrollWheelZoom:true,doubleClickZoom:true,boxZoom:false,keyboard:true,zoomControl:kind==="health",inertia:true}).setView([50.86,19.22],13);var poiTileLayer=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{tileSize:256,maxZoom:19,keepBuffer:3,updateWhenIdle:true,updateWhenZooming:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(map);poiMaps[kind]={map:map,markers:L.featureGroup().addTo(map),tiles:poiTileLayer,updateMarkerScale:null};var updatePoiMarkerScale=function(){var scale=Math.max(.18,Math.min(1.15,.62*Math.pow(.72,13-map.getZoom())));poiMaps[kind].markers.eachLayer(function(marker){var markerEl=marker.getElement();if(!markerEl)return;markerEl.style.setProperty("--poi-marker-scale",scale.toFixed(3));var visual=markerEl.firstElementChild;if(visual){visual.style.setProperty("transform","scale("+scale.toFixed(3)+")","important");visual.style.setProperty("transform-origin",markerEl.classList.contains("nr-map-pin-icon")?"50% 96%":"50% 50%","important")}})};poiMaps[kind].updateMarkerScale=updatePoiMarkerScale;map.on("zoom",updatePoiMarkerScale);map.on("zoomend",updatePoiMarkerScale);map.on("moveend",updatePoiMarkerScale);var refreshPoiMapSize=function(){if(!el.isConnected||el.clientWidth<100||el.clientHeight<100)return;map.invalidateSize({animate:false,pan:true});poiTileLayer.redraw()};if(window.ResizeObserver){var mapResizeObserver=new ResizeObserver(function(){refreshPoiMapSize()});mapResizeObserver.observe(el);poiMaps[kind].resizeObserver=mapResizeObserver;}var zoomInput=document.getElementById(prefix+"Zoom"),zoomValue=document.getElementById(prefix+"ZoomValue");if(zoomInput){zoomInput.addEventListener("input",function(){var z=Number(zoomInput.value);map.setZoom(z);if(zoomValue)zoomValue.textContent=z+"×"});map.on("zoomend",function(){zoomInput.value=map.getZoom();if(zoomValue)zoomValue.textContent=map.getZoom()+"×"})}var mapPrefix=prefix,byId=function(id){return document.getElementById(id)},on=function(id,fn){var b=byId(mapPrefix+id);if(b)b.addEventListener("click",fn)};on("ZoomIn",function(){map.zoomIn()});on("ZoomOut",function(){map.zoomOut()});on("Reset",function(){if(poiMaps[kind]&&poiMaps[kind].markers.getLayers().length)map.fitBounds(poiMaps[kind].markers.getBounds().pad(.15),{maxZoom:15});else map.setView([50.86,19.22],13)});var panMap=function(offset){map.panBy(offset,{animate:false});requestAnimationFrame(function(){map.invalidateSize()})};on("PanUp",function(){panMap([0,-90])});on("PanDown",function(){panMap([0,90])});on("PanLeft",function(){panMap([-90,0])});on("PanRight",function(){panMap([90,0])})}var obj=poiMaps[kind];if(updateToken!==poiMapUpdateTokens[kind])return;obj.markers.clearLayers();withCoords.forEach(function(x){var p=x.p,title=poiText(p.name)||"Punkt bez nazwy",minimal=kind==="health"&&(String(p.amenity||p.type||"")==="hydrant"||String(p.amenity||p.type||"")==="aed"),popup='<strong>'+poiEsc(title)+'</strong>'+(p.address?'<br>'+poiEsc(p.address):"")+(p.city?'<br>'+poiEsc(p.city):"")+(!minimal&&p.phone?'<br>Telefon: <a href="tel:'+poiEsc(p.phone)+'">'+poiEsc(p.phone)+'</a>':"")+(!minimal&&p.email?'<br>E-mail: <a href="mailto:'+poiEsc(p.email)+'">'+poiEsc(p.email)+'</a>':"")+(!minimal&&p.website?'<br><a href="'+poiEsc(p.website)+'" target="_blank" rel="noopener">Strona internetowa</a>':"")+(!minimal&&p.facebook_url?'<br><a href="'+poiEsc(p.facebook_url)+'" target="_blank" rel="noopener">Facebook</a>':"")+(poiMap(p)?'<br><a href="'+poiEsc(poiMap(p))+'" target="_blank" rel="noopener">Nawiguj w Google Maps</a>':"")+'<br><button type="button" class="btn sm" data-correction-open="'+(kind==='health'?'health':kind==='business'?'company':'ngo')+'" data-record-name="'+poiEsc(title)+'" data-record-address="'+poiEsc(p.address||'')+'" data-record-id="'+poiEsc(p.id||'')+'">Zgłoś poprawkę</button>';(function(){var markerOptions={},healthType=String(p.amenity||p.type||"").toLowerCase(),pinColor="#2563eb",pinSymbol="🏪";if(kind==="health"){var healthIcons={pharmacy:["💊","#167a52"],clinic:["🏥","#1769aa"],doctor:["🩺","#1769aa"],doctors:["🩺","#1769aa"],dentist:["🦷","#1769aa"],veterinary:["🐾","#8b5a2b"],aed:["❤️","#c62828"],fire_station:["🚒","#c62828"],hydrant:["🚰","#d97706"],first_aid:["🩹","#c62828"]},healthIcon=healthIcons[healthType]||["＋","#475569"];pinSymbol=healthIcon[0];pinColor=healthIcon[1]}else if(kind==="ngo"){pinSymbol="👥";pinColor="#16834a";var ngoCat=String(p.category_label||"").toLocaleLowerCase("pl");if(/miejsca kultu|parafi|kościo|koscio/.test(ngoCat)){pinSymbol="⛪";pinColor="#7c3aed"}}else if(kind==="business"){pinSymbol="🏪";pinColor="#2563eb"}var isFoks=kind==="ngo"&&/foks/i.test(String(p.name||""));
+function updatePoiMap(kind,list){poiMapRows[kind]=list.slice();poiMapMarkerIndexes[kind]={};var updateToken=++poiMapUpdateTokens[kind];var prefix=kind==="health"?"healthMap":kind==="business"?"businessMap":"ngoMap",el=document.getElementById(prefix),status=document.getElementById(prefix+"Status"),withCoords=list.map(function(p,index){return{p:p,ll:poiCoords(p),index:index}}).filter(function(x){return x.ll});if(!el||!status)return;if(!navigator.onLine){status.textContent="Brak internetu — mapa online jest niedostępna. Połącz się z internetem, aby wyświetlić punkty i korzystać z wyszukiwania na mapie.";return}loadLeaflet().then(function(L){if(updateToken!==poiMapUpdateTokens[kind])return;if(!poiMaps[kind]){var map=L.map(el,{dragging:true,touchZoom:true,scrollWheelZoom:true,doubleClickZoom:true,boxZoom:false,keyboard:true,zoomControl:kind==="health",inertia:true}).setView([50.86,19.22],13);var poiTileLayer=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{tileSize:256,maxZoom:19,keepBuffer:3,updateWhenIdle:true,updateWhenZooming:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(map);poiMaps[kind]={map:map,markers:L.featureGroup().addTo(map),tiles:poiTileLayer,updateMarkerScale:null};var updatePoiMarkerScale=function(){var scale=Math.max(.18,Math.min(1.15,.62*Math.pow(.72,13-map.getZoom())));poiMaps[kind].markers.eachLayer(function(marker){var markerEl=marker.getElement();if(!markerEl)return;markerEl.style.setProperty("--poi-marker-scale",scale.toFixed(3));var visual=markerEl.firstElementChild;if(visual){visual.style.setProperty("transform","scale("+scale.toFixed(3)+")","important");visual.style.setProperty("transform-origin",markerEl.classList.contains("nr-map-pin-icon")?"50% 96%":"50% 50%","important")}})};poiMaps[kind].updateMarkerScale=updatePoiMarkerScale;map.on("zoom",updatePoiMarkerScale);map.on("zoomend",updatePoiMarkerScale);map.on("moveend",updatePoiMarkerScale);var refreshPoiMapSize=function(){if(!el.isConnected||el.clientWidth<100||el.clientHeight<100)return;map.invalidateSize({animate:false,pan:true});poiTileLayer.redraw()};if(window.ResizeObserver){var mapResizeObserver=new ResizeObserver(function(){refreshPoiMapSize()});mapResizeObserver.observe(el);poiMaps[kind].resizeObserver=mapResizeObserver;}var zoomInput=document.getElementById(prefix+"Zoom"),zoomValue=document.getElementById(prefix+"ZoomValue");if(zoomInput){zoomInput.addEventListener("input",function(){var z=Number(zoomInput.value);map.setZoom(z);if(zoomValue)zoomValue.textContent=z+"×"});map.on("zoomend",function(){zoomInput.value=map.getZoom();if(zoomValue)zoomValue.textContent=map.getZoom()+"×"})}var mapPrefix=prefix,byId=function(id){return document.getElementById(id)},on=function(id,fn){var b=byId(mapPrefix+id);if(b)b.addEventListener("click",fn)};on("ZoomIn",function(){map.zoomIn()});on("ZoomOut",function(){map.zoomOut()});on("Reset",function(){if(poiMaps[kind]&&poiMaps[kind].markers.getLayers().length)map.fitBounds(poiMaps[kind].markers.getBounds().pad(.15),{maxZoom:15});else map.setView([50.86,19.22],13)});var panMap=function(offset){map.panBy(offset,{animate:false});requestAnimationFrame(function(){map.invalidateSize()})};on("PanUp",function(){panMap([0,-90])});on("PanDown",function(){panMap([0,90])});on("PanLeft",function(){panMap([-90,0])});on("PanRight",function(){panMap([90,0])})}var obj=poiMaps[kind];if(updateToken!==poiMapUpdateTokens[kind])return;obj.markers.clearLayers();withCoords.forEach(function(x){var p=x.p,title=poiText(p.name)||"Punkt bez nazwy",minimal=kind==="health"&&(String(p.amenity||p.type||"")==="hydrant"||String(p.amenity||p.type||"")==="aed"),popup='<strong>'+poiEsc(title)+'</strong>'+(p.address?'<br>'+poiEsc(p.address):"")+(p.city?'<br>'+poiEsc(p.city):"")+(!minimal&&p.phone?'<br>Telefon: <a href="tel:'+poiEsc(p.phone)+'">'+poiEsc(p.phone)+'</a>':"")+(!minimal&&p.email?'<br>E-mail: <a href="mailto:'+poiEsc(p.email)+'">'+poiEsc(p.email)+'</a>':"")+(!minimal&&p.website?'<br><a href="'+poiEsc(p.website)+'" target="_blank" rel="noopener">Strona internetowa</a>':"")+(!minimal&&p.facebook_url?'<br><a href="'+poiEsc(p.facebook_url)+'" target="_blank" rel="noopener">Facebook</a>':"")+(poiMap(p)?'<br><a href="'+poiEsc(poiMap(p))+'" target="_blank" rel="noopener">Nawiguj w Google Maps</a>':"")+'<br><button type="button" class="btn sm" data-correction-open="'+(kind==='health'?'health':kind==='business'?'company':'ngo')+'" data-record-name="'+poiEsc(title)+'" data-record-address="'+poiEsc(p.address||'')+'" data-record-id="'+poiEsc(p.id||'')+'">Zgłoś poprawkę</button>';(function(){var markerOptions={},healthType=String(p.amenity||p.type||"").toLowerCase(),pinColor="#2563eb",pinSymbol="🏪";if(kind==="health"){var healthIcons={pharmacy:["💊","#167a52"],clinic:["🏥","#1769aa"],doctor:["🩺","#1769aa"],doctors:["🩺","#1769aa"],dentist:["🦷","#1769aa"],veterinary:["🐾","#8b5a2b"],aed:["❤️","#c62828"],fire_station:["🚒","#c62828"],hydrant:["🚰","#d97706"],first_aid:["🩹","#c62828"]},healthIcon=healthIcons[healthType]||["＋","#475569"];pinSymbol=healthIcon[0];pinColor=healthIcon[1]}else if(kind==="ngo"){pinSymbol="👥";pinColor="#16834a";var ngoCat=String(p.category_label||"").toLocaleLowerCase("pl");if(/miejsca kultu|parafi|kościo|koscio/.test(ngoCat)){pinSymbol="⛪";pinColor="#7c3aed"}}else if(kind==="business"){pinSymbol="🏪";pinColor="#2563eb"}var isFoks=kind==="ngo"&&/foks/i.test(String(p.name||""));
 var isAster=kind==="ngo"&&/stowarzyszenie seniorow.*aster|aster/i.test(String(p.name||""));
 var isOrchestra=kind==="ngo"&&/orkiestra\s*d[eę]ta/i.test(String(p.name||""));
 var isNursery=kind==="ngo"&&/żłobek|zlobek/i.test(String(p.name||""));
@@ -955,13 +979,88 @@ if(isFoks){
 }else markerOptions.icon=L.divIcon({className:"nr-map-pin-icon",html:'<span style="position:relative;display:block;width:32px;height:40px;filter:drop-shadow(0 2px 3px #0005)"><svg viewBox="0 0 48 60" width="32" height="40" aria-hidden="true" style="position:absolute;inset:0"><path d="M24 2C11.85 2 2 11.85 2 24c0 14.5 22 34 22 34s22-19.5 22-34C46 11.85 36.15 2 24 2Z" fill="'+pinColor+'" stroke="#fff" stroke-width="3"/><circle cx="24" cy="23" r="14" fill="#fff" fill-opacity=".18"/></svg><span style="position:absolute;left:0;right:0;top:6px;text-align:center;font-size:15px;line-height:22px">'+pinSymbol+'</span></span>',iconSize:[32,40],iconAnchor:[16,38],popupAnchor:[0,-36]});if((kind==="business"||kind==="ngo")&&p.logo_url&&/^https?:\/\//i.test(String(p.logo_url))&&!isFoks&&!isAster&&!isOrchestra&&!isNursery){markerOptions.icon=L.divIcon({className:"nr-map-logo-wrap",html:'<span class="nr-map-logo"><img src="'+poiEsc(p.logo_url)+'" alt=""></span>',iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-14]})}
 var marker=L.marker(x.ll,markerOptions).bindPopup(popup).addTo(obj.markers);poiMapMarkerIndexes[kind][x.index]=marker})()});if(obj.updateMarkerScale)obj.updateMarkerScale();if(withCoords.length){if(withCoords.length===1)obj.map.setView(withCoords[0].ll,16);else obj.map.fitBounds(obj.markers.getBounds().pad(.15),{maxZoom:15});status.textContent="Na mapie: "+withCoords.length+" z "+list.length+" pozycji."+(list.length>withCoords.length?" Pozostałe wpisy są dostępne na liście; przyciskiem „Nawiguj w Google Maps” możesz otworzyć wyszukiwanie ich lokalizacji.":"")}else{obj.map.setView([50.86,19.22],13);status.textContent=list.length===0?"Nie znaleziono pozycji spełniających kryteria wyszukiwania. Zmień lub wyczyść wyszukiwanie.":"Wybrane wpisy nie mają przypisanych współrzędnych, dlatego nie są widoczne jako pinezki. Możesz otworzyć ich lokalizację z poziomu listy."}requestAnimationFrame(function(){obj.map.invalidateSize({animate:false,pan:true});if(obj.tiles)obj.tiles.redraw()});[180].forEach(function(delay){setTimeout(function(){if(el.isConnected&&el.clientWidth>0&&el.clientHeight>0){obj.map.invalidateSize({animate:false,pan:true})}},delay)})}).catch(function(){status.textContent="Nie udało się załadować mapy. Sprawdź połączenie z internetem; możesz też otworzyć lokalizację z poziomu wpisu."})}
 function renderDirectoryList(id,kind,rows){var box=document.getElementById(id);if(!box)return;var label=kind==="health"?"placówek i punktów":"firm i usług";box.innerHTML='<h2>Lista '+label+' <span class="meta">('+rows.length+')</span></h2>'+(rows.length?rows.map(function(p,index){return poiCard(p,kind,index)}).join(""):'<p class="meta">Brak wpisów pasujących do wyszukiwania. Zmień frazę lub filtr.</p>')}
-function renderHealth(){var q=poiText($("#healthSearch").value).toLocaleLowerCase("pl"),type=$("#healthType").value,list=HEALTH.filter(function(p){var a=p.amenity||p.type||"",hay=[p.name,p.address,p.city,p.phone,p.email,p.website,p.facebook_url,a].join(" ").toLocaleLowerCase("pl");return(type==="all"||a===type)&&(!q||hay.indexOf(q)>-1)});renderDirectoryList("healthList","health",list);updatePoiMap("health",list)}
-function renderBusinesses(){var q=poiText($("#businessSearch").value).toLocaleLowerCase("pl"),list=BUSINESSES.filter(function(p){return !q||[p.name,p.address,p.city,p.phone,p.email,p.website,p.facebook_url,p.category_label,p.shop,p.craft,p.office,p.amenity,p.tourism].join(" ").toLocaleLowerCase("pl").indexOf(q)>-1});renderDirectoryList("businessList","business",list);updatePoiMap("business",list)}
+function renderHealth(){var q=poiText($("#healthSearch").value).toLocaleLowerCase("pl"),type=$("#healthType").value,list=HEALTH.filter(function(p){var a=p.amenity||p.type||"",hay=[p.name,p.address,p.city,p.phone,p.email,p.website,p.facebook_url,a].join(" ").toLocaleLowerCase("pl");return(type==="all"||a===type)&&(!q||hay.indexOf(q)>-1)});renderDirectoryList("healthList","health",list);updatePoiMap("health",list);refreshUnifiedMapData()}
+function renderBusinesses(){var q=poiText($("#businessSearch").value).toLocaleLowerCase("pl"),list=BUSINESSES.filter(function(p){return !q||[p.name,p.address,p.city,p.phone,p.email,p.website,p.facebook_url,p.category_label,p.shop,p.craft,p.office,p.amenity,p.tourism].join(" ").toLocaleLowerCase("pl").indexOf(q)>-1});renderDirectoryList("businessList","business",list);updatePoiMap("business",list);refreshUnifiedMapData()}
 function loadPoi(){HEALTH=[];BUSINESSES=[];renderHealth();renderBusinesses();if(window.nrLoadRemote)window.nrLoadRemote()}window.nrReloadPoi=loadPoi;
 var poiSearchTimers={health:null,business:null};function schedulePoiSearch(kind){clearTimeout(poiSearchTimers[kind]);poiSearchTimers[kind]=setTimeout(kind==="health"?renderHealth:renderBusinesses,160)}$("#healthSearch").addEventListener("input",function(){schedulePoiSearch("health")});$("#healthType").addEventListener("change",renderHealth);$("#businessSearch").addEventListener("input",function(){schedulePoiSearch("business")});window.addEventListener("online",function(){renderHealth();renderBusinesses()});
 setTimeout(function(){loadPoi();if(typeof renderNgo==="function")renderNgo()},0);
 
-var VIEWS=TABS.map(function(t){return t[0]}).concat(["dostepnosc","ngo","autobusy","msze","zdrowie","firmy","dodaj","autor","ogloszenia"]);
+var VIEWS=TABS.map(function(t){return t[0]}).concat(["dostepnosc","ngo","autobusy","msze","mapa","zdrowie","firmy","dodaj","autor","ogloszenia"]);
+
+var unifiedMapState={map:null,markers:null,rows:[],visible:[],details:null,filter:"all",query:"",openedIndex:null};
+function unifiedMapRows(){
+ var rows=[];
+ (HEALTH||[]).forEach(function(p){rows.push(Object.assign({},p,{_mapKind:"health",_mapCategory:p.amenity||p.type||"Zdrowie i bezpieczeństwo"}))});
+ (BUSINESSES||[]).forEach(function(p){rows.push(Object.assign({},p,{_mapKind:"business",_mapCategory:p.category_label||"Firma / usługa"}))});
+ (NGO_DATA||[]).forEach(function(p){rows.push({name:p.name,address:p.address,phone:p.phone,email:p.email,website:p.url,facebook_url:p.facebook_url,lat:p.latitude,lon:p.longitude,logo_url:p.logo_url,_mapKind:"ngo",_mapCategory:p.category||"NGO i instytucje"})});
+ return rows;
+}
+function unifiedMapEscape(value){return String(value==null?"":value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+function refreshUnifiedMapData(){if(!document.getElementById("unifiedMapList"))return;renderUnifiedMapList()}
+function renderUnifiedMapList(){
+ var search=document.getElementById("unifiedMapSearch"),filter=document.getElementById("unifiedMapFilter"),box=document.getElementById("unifiedMapList");
+ if(!box)return;
+ if(search)unifiedMapState.query=poiText(search.value).toLocaleLowerCase("pl");
+ if(filter)unifiedMapState.filter=filter.value||"all";
+ unifiedMapState.rows=unifiedMapRows();
+ unifiedMapState.visible=unifiedMapState.rows.filter(function(p){
+  var matchesFilter=unifiedMapState.filter==="all"||p._mapKind===unifiedMapState.filter;
+  var hay=[p.name,p.address,p.city,p._mapCategory,p.phone,p.email,p.website,p.facebook_url].join(" ").toLocaleLowerCase("pl");
+  return matchesFilter&&(!unifiedMapState.query||hay.indexOf(unifiedMapState.query)>=0);
+ });
+ box.innerHTML='<h2>Wyniki <span class="meta">('+unifiedMapState.visible.length+')</span></h2>'+(unifiedMapState.visible.length?unifiedMapState.visible.map(function(p,index){
+  var label=p._mapKind==="health"?"Zdrowie i bezpieczeństwo":p._mapKind==="business"?"Firma i usługa":"NGO i instytucja",coords=poiCoords(p);
+  return '<article class="card" style="margin:8px 0"><strong>'+unifiedMapEscape(p.name||"Bez nazwy")+'</strong><p class="meta">'+label+' · '+unifiedMapEscape(p._mapCategory)+(p.address?' · '+unifiedMapEscape(p.address):"")+'</p><button class="btn sm" type="button" data-unified-map-index="'+index+'">'+(coords?"Pokaż na mapie":"Otwórz lokalizację")+'</button></article>';
+ }).join(""):'<p class="meta">Brak pasujących miejsc. Zmień wyszukiwanie lub kategorię.</p>');
+ if(unifiedMapState.map)renderUnifiedMapMarkers(false);
+}
+function renderUnifiedMapMarkers(fit){
+ var state=unifiedMapState;if(!state.map||!state.markers)return;
+ state.markers.clearLayers();
+ var L=window.L,bounds=[];
+ state.visible.forEach(function(p,index){
+  var ll=poiCoords(p);if(!ll)return;
+  var colors={health:"#c62828",business:"#2563eb",ngo:"#16834a"},color=colors[p._mapKind]||"#475569";
+  var marker=L.circleMarker(ll,{radius:8,color:"#fff",weight:2,fillColor:color,fillOpacity:.95}).addTo(state.markers);
+  var popup='<strong>'+unifiedMapEscape(p.name||"Bez nazwy")+'</strong>'+(p._mapCategory?'<br>'+unifiedMapEscape(p._mapCategory):"")+(p.address?'<br>'+unifiedMapEscape(p.address):"")+(poiMap(p)?'<br><a href="'+unifiedMapEscape(poiMap(p))+'" target="_blank" rel="noopener">Nawiguj w Google Maps</a>':"");
+  marker.bindPopup(popup);marker._unifiedIndex=index;bounds.push(ll);
+ });
+ var status=document.getElementById("unifiedMapStatus");
+ if(status)status.textContent=bounds.length?"Na mapie: "+bounds.length+" z "+state.visible.length+" miejsc."+(state.visible.length>bounds.length?" Pozostałe miejsca mają nieuzupełnione współrzędne.":""):"Brak punktów z przypisanymi współrzędnymi w wybranym widoku.";
+ if(fit&&bounds.length){if(bounds.length===1)state.map.setView(bounds[0],15);else state.map.fitBounds(bounds,{padding:[24,24],maxZoom:15})}
+}
+function openUnifiedMap(){
+ var details=document.getElementById("unifiedMapDetails"),status=document.getElementById("unifiedMapStatus");
+ if(!details||!details.open)return;
+ loadLeaflet().then(function(L){
+  if(!details.open)return;
+  var el=document.getElementById("unifiedMap");if(!el)return;
+  if(!unifiedMapState.map){
+   unifiedMapState.map=L.map(el,{zoomControl:true,scrollWheelZoom:false,preferCanvas:true}).setView([50.86,19.22],13);
+   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,updateWhenIdle:true,keepBuffer:2,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(unifiedMapState.map);
+   unifiedMapState.markers=L.featureGroup().addTo(unifiedMapState.map);
+   document.getElementById("unifiedMapZoomIn").addEventListener("click",function(){unifiedMapState.map&&unifiedMapState.map.zoomIn()});
+   document.getElementById("unifiedMapZoomOut").addEventListener("click",function(){unifiedMapState.map&&unifiedMapState.map.zoomOut()});
+   document.getElementById("unifiedMapReset").addEventListener("click",function(){renderUnifiedMapMarkers(true)});
+  }
+  setTimeout(function(){if(unifiedMapState.map){unifiedMapState.map.invalidateSize({animate:false});renderUnifiedMapMarkers(true)}},80);
+ }).catch(function(err){if(status)status.textContent="Nie udało się załadować mapy. Lista miejsc nadal działa. "+err.message});
+}
+function closeUnifiedMap(){if(unifiedMapState.map){unifiedMapState.map.remove();unifiedMapState.map=null;unifiedMapState.markers=null}}
+document.getElementById("unifiedMapDetails").addEventListener("toggle",function(){if(this.open)openUnifiedMap();else closeUnifiedMap()});
+document.getElementById("unifiedMapSearch").addEventListener("input",renderUnifiedMapList);
+document.getElementById("unifiedMapFilter").addEventListener("change",renderUnifiedMapList);
+document.addEventListener("click",function(e){
+ var button=e.target.closest("[data-unified-map-index]");if(!button)return;
+ var index=Number(button.getAttribute("data-unified-map-index")),row=unifiedMapState.visible[index],details=document.getElementById("unifiedMapDetails");
+ if(!row)return;
+ if(!poiCoords(row)){var url=poiMap(row);if(url)window.open(url,"_blank","noopener");return}
+ if(details&&!details.open)details.open=true;
+ openUnifiedMap();
+ var focus=function(){var marker=unifiedMapState.markers&&unifiedMapState.markers.getLayers().find(function(m){return m._unifiedIndex===index});if(marker&&unifiedMapState.map){unifiedMapState.map.setView(marker.getLatLng(),16);marker.openPopup()}};
+ setTimeout(focus,250);
+});
+
 var NR_PARISHES={redziny:"Rędziny – św. Otylia",rudniki:"Rudniki – Miłosierdzia Bożego",koscielec:"Kościelec – NMP Różańcowej",konin:"Konin – Podwyższenia Krzyża Świętego"};
 var NR_MASS_DATA={
  redziny:{sunday:"7:00 · 9:00 · 10:15 · 11:30 · 17:00",weekday:"17:00 · 17:30",extra:"Święta zniesione: 9:00 · 17:00",source:"Strona parafii św. Otylii",url:"https://swietaotylia.pl/",note:"Godziny przepisane z opublikowanego porządku Mszy."},
@@ -1025,6 +1124,7 @@ function go(id,initial){
  var h1=document.querySelector("#v-"+id+" h1");
  if(h1){h1.setAttribute("tabindex","-1");if(!initial)h1.focus({preventScroll:true});document.title=(id==="start"?"":h1.textContent+" – ")+"Nasze Rędziny"}
  try{history.replaceState(null,"","#"+id)}catch(e){}
+ if(id==="mapa")renderUnifiedMapList();
  if(id==="zdrowie"&&poiMaps.health){requestAnimationFrame(function(){var e=document.getElementById("healthMap");if(e&&e.clientWidth>0&&e.clientHeight>0)poiMaps.health.map.invalidateSize({animate:false,pan:false})})}
  if(id==="firmy"&&poiMaps.business){requestAnimationFrame(function(){var e=document.getElementById("businessMap");if(e&&e.clientWidth>0&&e.clientHeight>0)poiMaps.business.map.invalidateSize({animate:false,pan:false})})}
  if(id==="ngo"&&poiMaps.ngo){requestAnimationFrame(function(){var e=document.getElementById("ngoMap");if(e&&e.clientWidth>0&&e.clientHeight>0)poiMaps.ngo.map.invalidateSize({animate:false,pan:false})})}
@@ -1064,7 +1164,7 @@ function renderNgo(rows){
  if(!NGO_DATA.length)NGO_DATA=NGO.map(function(x){return {category:NGO_CATS[x.c],name:x.n,url:x.u,description:""}});
  var groups=[{id:"ngo",name:"NGO"},{id:"institutions",name:"Instytucje"},{id:"worship",name:"Miejsca kultu"},{id:"other",name:"Pozostałe profile"}];
  var filtered=NGO_DATA.filter(function(x){return !NGO_QUERY||[x.name,x.category,x.address,x.description,x.phone,x.email,x.url,x.facebook_url].join(" ").toLocaleLowerCase("pl").indexOf(NGO_QUERY)>-1}),shown=NGO_FILTER==="all"?filtered:filtered.filter(function(x){return ngoGroup(x.category)===NGO_FILTER});
- updatePoiMap("ngo",shown.map(function(x){var u=String(x.url||""),fb=isFb(u)?u:"";return {name:x.name,address:x.address,phone:x.phone,email:x.email,website:fb?null:u,facebook_url:x.facebook_url||fb||null,lat:x.latitude,lon:x.longitude,logo_url:x.logo_url||null,category_label:x.category}}));
+ updatePoiMap("ngo",shown.map(function(x){var u=String(x.url||""),fb=isFb(u)?u:"";return {name:x.name,address:x.address,phone:x.phone,email:x.email,website:fb?null:u,facebook_url:x.facebook_url||fb||null,lat:x.latitude,lon:x.longitude,logo_url:x.logo_url||null,category_label:x.category}}));refreshUnifiedMapData();
  var tabs='<div class="grid" role="group" aria-label="Filtruj spis NGO" style="margin:12px 0 16px">'+[{id:"all",name:"Wszystkie"}].concat(groups).map(function(g){return '<button type="button" class="btn sm'+(NGO_FILTER===g.id?' call':'')+'" data-ngo-filter="'+g.id+'" aria-pressed="'+(NGO_FILTER===g.id?'true':'false')+'">'+g.name+'</button>'}).join("")+'</div>';
  var content=groups.filter(function(g){return NGO_FILTER==="all"||NGO_FILTER===g.id}).map(function(g){
   var items=shown.filter(function(x){return ngoGroup(x.category)===g.id});
