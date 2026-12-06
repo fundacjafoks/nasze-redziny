@@ -101,17 +101,44 @@ Deno.serve(async (req: Request) => {
       if (kind === "all" || kind === "fire_service") clauses.push(`nwr(${around})["name"]["amenity"="fire_station"];`);
       if (kind === "all" || kind === "institutions") clauses.push(`nwr(${around})["name"]["amenity"~"school|college|university|community_centre|social_facility|police|library|townhall|clinic|hospital"];`);
       const query = "[out:json][timeout:25];(" + clauses.join("") + ");out center tags 250;";
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 28000);
-      let response: Response;
-      try {
-        response = await fetch("https://overpass-api.de/api/interpreter", {
-          method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8", "Accept": "application/json", "User-Agent": "NaszeRedziny-FOKS/1.0" },
-          body: query, signal: controller.signal,
-        });
-      } finally { clearTimeout(timeout); }
-      if (!response!.ok) return reply({ error: "OpenStreetMap Overpass zwrócił HTTP " + response!.status + ". Spróbuj ponownie za chwilę." }, 502);
-      const data = await response!.json();
+      // Overpass instances may temporarily reject requests (e.g. HTTP 406/429).
+      // Send a standard form-encoded POST and try independent public mirrors.
+      const endpoints = [
+        "https://overpass-api.de/api/interpreter",
+        "https://overpass.kumi.systems/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+      ];
+      let data: any = null;
+      const failures: string[] = [];
+      for (const endpoint of endpoints) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 14000);
+        try {
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+              "Accept": "application/json",
+              "User-Agent": "NaszeRedziny-FOKS/1.1 (https://github.com/fundacjafoks/nasze-redziny)",
+            },
+            body: new URLSearchParams({ data: query }).toString(),
+            signal: controller.signal,
+          });
+          if (!response.ok) {
+            failures.push(new URL(endpoint).host + " HTTP " + response.status);
+            continue;
+          }
+          data = await response.json();
+          break;
+        } catch (error) {
+          failures.push(new URL(endpoint).host + " " + (error instanceof Error ? error.message : "błąd połączenia"));
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+      if (!data) return reply({
+        error: "Nie udało się połączyć z żadnym serwerem OpenStreetMap Overpass. " + failures.join("; ") + ". Spróbuj ponownie za chwilę."
+      }, 502);
       const elements = Array.isArray(data?.elements) ? data.elements : [];
       const results = elements.map((item: any) => {
         const tags = item.tags || {};
