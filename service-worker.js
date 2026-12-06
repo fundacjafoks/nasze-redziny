@@ -1,12 +1,6 @@
 "use strict";
-var CACHE_NAME="nasze-redziny-offline-v6";
-var CORE_ASSETS=[
- "./index.html",
- "./offline-map.js",
- "./maplibre-gl.js",
- "./maplibre-gl.css"
-];
-var MAP_DATA_ASSET="./offline-map.geojson";
+var CACHE_NAME="nasze-redziny-app-v7";
+var CORE_ASSETS=["./index.html"];
 var OPTIONAL_ASSETS=[
  "./supabase-config.js",
  "./supabase-app.js",
@@ -40,20 +34,6 @@ self.addEventListener("activate",function(event){
   caches.keys().then(function(keys){
    return Promise.all(keys.filter(function(key){return key.indexOf("nasze-redziny-offline-")===0&&key!==CACHE_NAME}).map(function(key){return caches.delete(key)}));
   }).then(function(){return self.clients.claim()})
- );
-});
-self.addEventListener("message",function(event){
- if(!event.data||event.data.type!=="CACHE_OFFLINE_MAP")return;
- event.waitUntil(
-  caches.open(CACHE_NAME).then(function(cache){
-   return cache.addAll(CORE_ASSETS.concat([MAP_DATA_ASSET])).then(function(){
-    return Promise.all(OPTIONAL_ASSETS.map(function(url){return cache.add(url).catch(function(){return null})}));
-   });
-  }).then(function(){
-   if(event.source)event.source.postMessage({type:"OFFLINE_MAP_READY",ok:true});
-  }).catch(function(error){
-   if(event.source)event.source.postMessage({type:"OFFLINE_MAP_READY",ok:false,error:String(error&&error.message||error)});
-  })
  );
 });
 self.addEventListener("fetch",function(event){
