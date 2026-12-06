@@ -1,5 +1,5 @@
 "use strict";
-var CACHE_NAME="nasze-redziny-offline-v3";
+var CACHE_NAME="nasze-redziny-offline-v4";
 var OFFLINE_ASSETS=[
  "./index.html",
  "./offline-map.js",
