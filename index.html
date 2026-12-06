@@ -545,7 +545,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     </div>
     <div id="nrUnifiedNgo" data-unified-fields hidden>
       <h2>Dane organizacji lub instytucji</h2>
-      <label for="nrUNgoCategory">Rodzaj wpisu *</label><select id="nrUNgoCategory"><option value="NGO">NGO – fundacje i stowarzyszenia</option><option value="Instytucje">Instytucje – szkoły, biblioteki i jednostki publiczne</option><option value="Pozostałe profile">Pozostałe profile – inicjatywy lokalne</option></select>
+      <label for="nrUNgoCategory">Rodzaj wpisu *</label><select id="nrUNgoCategory"><option value="NGO">NGO – fundacje i stowarzyszenia</option><option value="Instytucje">Instytucje – szkoły, biblioteki i jednostki publiczne</option><option value="Pozostałe profile">Pozostałe profile – inicjatywy lokalne</option><option value="Miejsca kultu">Miejsca kultu – kościoły i kaplice</option><option value="Miejsca kultu">Miejsca kultu – kościoły i kaplice</option></select>
       <label for="nrUNgoName">Nazwa organizacji lub profilu *</label><input id="nrUNgoName" maxlength="180">
       <label for="nrUNgoAddress">Adres siedziby lub lokalizacji (opcjonalnie)</label><input id="nrUNgoAddress" maxlength="250">
       <label for="nrUNgoUrl">Strona internetowa (opcjonalnie)</label><input id="nrUNgoUrl" type="url" maxlength="600" placeholder="https://…">
@@ -1118,13 +1118,13 @@ var NGO_CATS=["Fundacje i stowarzyszenia","Gmina","Szkoły"];
 // Brak wpisów startowych: lista jest zasilana wyłącznie zatwierdzonymi danymi z Supabase.
 var NGO=[];
 var NGO_FILTER="all",NGO_DATA=[],NGO_QUERY="";
-function ngoGroup(cat){var c=String(cat||"").toLocaleLowerCase("pl");if(c==="ngo"||c.indexOf("fundacj")>=0||c.indexOf("stowarzysz")>=0)return "ngo";if(c==="instytucje"||c.indexOf("gmina")>=0||c.indexOf("szko")>=0||c.indexOf("bibliotek")>=0)return "institutions";return "other"}
+function ngoGroup(cat){var c=String(cat||"").toLocaleLowerCase("pl");if(c.indexOf("miejsca kultu")>=0||c.indexOf("parafi")>=0||c.indexOf("kościo")>=0||c.indexOf("koscio")>=0||c.indexOf("kaplic")>=0)return "worship";if(c==="ngo"||c.indexOf("fundacj")>=0||c.indexOf("stowarzysz")>=0)return "ngo";if(c==="instytucje"||c.indexOf("gmina")>=0||c.indexOf("szko")>=0||c.indexOf("bibliotek")>=0)return "institutions";return "other"}
 function renderNgo(rows){
  function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
  function isFb(u){return /facebook\.com|fb\.com/i.test(String(u||""))}
  if(Array.isArray(rows))NGO_DATA=rows;
  if(!NGO_DATA.length)NGO_DATA=NGO.map(function(x){return {category:NGO_CATS[x.c],name:x.n,url:x.u,description:""}});
- var groups=[{id:"ngo",name:"NGO"},{id:"institutions",name:"Instytucje"},{id:"other",name:"Pozostałe profile"}];
+ var groups=[{id:"ngo",name:"NGO"},{id:"institutions",name:"Instytucje"},{id:"worship",name:"Miejsca kultu"},{id:"other",name:"Pozostałe profile"}];
  var filtered=NGO_DATA.filter(function(x){return !NGO_QUERY||[x.name,x.category,x.address,x.description,x.phone,x.email,x.url,x.facebook_url].join(" ").toLocaleLowerCase("pl").indexOf(NGO_QUERY)>-1}),shown=NGO_FILTER==="all"?filtered:filtered.filter(function(x){return ngoGroup(x.category)===NGO_FILTER});
  updatePoiMap("ngo",shown.map(function(x){var u=String(x.url||""),fb=isFb(u)?u:"";return {name:x.name,address:x.address,phone:x.phone,email:x.email,website:fb?null:u,facebook_url:x.facebook_url||fb||null,lat:x.latitude,lon:x.longitude,logo_url:x.logo_url||null,category_label:x.category}}));
  var tabs='<div class="grid" role="group" aria-label="Filtruj spis NGO" style="margin:12px 0 16px">'+[{id:"all",name:"Wszystkie"}].concat(groups).map(function(g){return '<button type="button" class="btn sm'+(NGO_FILTER===g.id?' call':'')+'" data-ngo-filter="'+g.id+'" aria-pressed="'+(NGO_FILTER===g.id?'true':'false')+'">'+g.name+'</button>'}).join("")+'</div>';
