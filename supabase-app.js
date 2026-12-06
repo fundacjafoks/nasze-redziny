@@ -85,26 +85,59 @@ function readCachedHealthPlaces(){try{var rows=JSON.parse(localStorage.getItem('
 function writeCachedHealthPlaces(rows){try{localStorage.setItem('nr-health-places-cache-v1',JSON.stringify(rows||[]))}catch(e){}}
 function readCachedCompanies(){try{var rows=JSON.parse(localStorage.getItem('nr-companies-cache-v1')||'[]');return Array.isArray(rows)?rows:[]}catch(e){return []}}
 function writeCachedCompanies(rows){try{localStorage.setItem('nr-companies-cache-v1',JSON.stringify(rows||[]))}catch(e){}}
-function loadRemote(){return Promise.all([
- api('/rest/v1/companies?select=*&status=eq.approved&order=name.asc').then(function(rows){rows=Array.isArray(rows)?rows:[];writeCachedCompanies(rows);return rows}).catch(function(err){console.error('Nie udało się pobrać katalogu firm z Supabase:',err);return readCachedCompanies()}),
- api('/rest/v1/health_places?select=*&status=eq.approved&order=name.asc').then(function(rows){rows=Array.isArray(rows)?rows:[];rows=rows.filter(function(x){return !/^\s*\[TEST FOKS\]/i.test(String(x.name||''))});writeCachedHealthPlaces(rows);return rows}).catch(function(err){console.error('Nie udało się pobrać katalogu zdrowia i bezpieczeństwa z Supabase:',err);return readCachedHealthPlaces().filter(function(x){return !/^\s*\[TEST FOKS\]/i.test(String(x.name||''))})})
-]).then(function(a){
- var companies=a[0],health=a[1];
- if(window.nrNavSetData){window.nrNavSetData('firmy',companies);window.nrNavSetData('zdrowie',health)}
- window.BUSINESSES=companies.map(companyToPoi);window.HEALTH=health.map(healthToPoi);
- if(window.renderHealth)window.renderHealth();if(window.renderBusinesses)window.renderBusinesses();
- // Geokodowanie w tle — brak współrzędnych nie blokuje wyświetlenia listy.
+function loadRemote(){
+ // Pokaż zapisane dane od razu, zanim zakończą się żądania sieciowe.
+ var cachedCompanies=readCachedCompanies();
+ var cachedHealth=readCachedHealthPlaces().filter(function(x){return !/^\\s*\\[TEST FOKS\\]/i.test(String(x.name||''))});
+ if(window.nrNavSetData){window.nrNavSetData('firmy',cachedCompanies);window.nrNavSetData('zdrowie',cachedHealth)}
+ window.BUSINESSES=cachedCompanies.map(companyToPoi);
+ window.HEALTH=cachedHealth.map(healthToPoi);
+ if(window.renderHealth)window.renderHealth();
+ if(window.renderBusinesses)window.renderBusinesses();
+
  function enrichCoordinates(rows,geocoder,cacheWriter,target,mapper,renderer){
   var pending=rows.filter(function(x){return (x.latitude==null||x.longitude==null)&&x.address});
-  if(!pending.length)return;
-  Promise.all(pending.map(function(x){return geocoder(x.address).then(function(coords){if(coords){x.latitude=coords.latitude;x.longitude=coords.longitude}}).catch(function(err){console.warn('Nie udało się ustalić współrzędnych wpisu:',err)})})).then(function(){
-   cacheWriter(rows);window[target]=rows.map(mapper);if(renderer)renderer();
+  if(!pending.length)return Promise.resolve(rows);
+  return Promise.all(pending.map(function(x){
+   return geocoder(x.address).then(function(coords){
+    if(coords){x.latitude=coords.latitude;x.longitude=coords.longitude}
+   }).catch(function(err){console.warn('Nie udało się ustalić współrzędnych wpisu:',err)})
+  })).then(function(){
+   cacheWriter(rows);
+   window[target]=rows.map(mapper);
+   if(renderer)renderer();
+   return rows;
   });
  }
- enrichCoordinates(companies,geocodeNgoAddress,writeCachedCompanies,'BUSINESSES',companyToPoi,window.renderBusinesses);
- enrichCoordinates(health,geocodeHealthAddress,writeCachedHealthPlaces,'HEALTH',healthToPoi,window.renderHealth);
- return a;
-})}
+
+ // Każdy katalog publikuje świeże dane niezależnie od pozostałych.
+ var companiesJob=api('/rest/v1/companies?select=*&status=eq.approved&order=name.asc').then(function(rows){
+  rows=Array.isArray(rows)?rows:[];
+  writeCachedCompanies(rows);
+  if(window.nrNavSetData)window.nrNavSetData('firmy',rows);
+  window.BUSINESSES=rows.map(companyToPoi);
+  if(window.renderBusinesses)window.renderBusinesses();
+  return enrichCoordinates(rows,geocodeNgoAddress,writeCachedCompanies,'BUSINESSES',companyToPoi,window.renderBusinesses);
+ }).catch(function(err){
+  console.error('Nie udało się pobrać katalogu firm z Supabase:',err);
+  return cachedCompanies;
+ });
+
+ var healthJob=api('/rest/v1/health_places?select=*&status=eq.approved&order=name.asc').then(function(rows){
+  rows=Array.isArray(rows)?rows:[];
+  rows=rows.filter(function(x){return !/^\\s*\\[TEST FOKS\\]/i.test(String(x.name||''))});
+  writeCachedHealthPlaces(rows);
+  if(window.nrNavSetData)window.nrNavSetData('zdrowie',rows);
+  window.HEALTH=rows.map(healthToPoi);
+  if(window.renderHealth)window.renderHealth();
+  return enrichCoordinates(rows,geocodeHealthAddress,writeCachedHealthPlaces,'HEALTH',healthToPoi,window.renderHealth);
+ }).catch(function(err){
+  console.error('Nie udało się pobrać katalogu zdrowia i bezpieczeństwa z Supabase:',err);
+  return cachedHealth;
+ });
+
+ return Promise.all([companiesJob,healthJob]);
+}
 window.nrLoadRemote=loadRemote;
 function isMinimalHealthType(type){return type==='hydrant'||type==='aed'}
 function geocodeHealthAddress(address){var query=nrGeocodeQueryForLocalAddress(address);return query?nrGeocodeQueued(query):Promise.resolve(null)}
