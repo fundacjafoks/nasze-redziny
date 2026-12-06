@@ -833,14 +833,15 @@ var DL=["Poniedziałek","Wtorek","Środa","Czwartek","Piątek"];
 $("#hours").innerHTML=[1,2,3,4,5].map(function(d){return'<div class="row'+(now.getDay()===d?" today":"")+'"><span>'+DL[d-1]+'</span><span>'+hm(OFFICE[d][0])+" – "+hm(OFFICE[d][1])+'</span></div>'}).join("");
 $("#pszCard").innerHTML=[[1,"Poniedziałek"],[3,"Środa"],[6,"Sobota"]].map(function(a){return'<div class="row'+(now.getDay()===a[0]?" today":"")+'"><span>'+a[1]+'</span><span>'+hm(PSZOK[a[0]][0])+" – "+hm(PSZOK[a[0]][1])+'</span></div>'}).join("");
 var API="https://redziny.pl/wp-json/wp/v2/posts?per_page=15&_fields=id,date,link,title,excerpt";
-function clean(h){var d=document.createElement("div");d.innerHTML=h||"";return(d.textContent||"").replace(/\s+/g," ").trim()}
-function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function clean(h){var d=new DOMParser().parseFromString(String(h||""),"text/html");return(d.body.textContent||"").replace(/\s+/g," ").trim()}
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function safeHttpUrl(value){try{var u=new URL(String(value||""),location.href);return u.protocol==="https:"||u.protocol==="http:"?u.href:""}catch(e){return""}}
 function fmt(d){var x=new Date(d);return isNaN(x)?"":x.getDate()+"."+String(x.getMonth()+1).padStart(2,"0")+"."+x.getFullYear()}
 function fixT(t){t=String(t);return(t===t.toUpperCase()&&t.length<=24)?t.charAt(0)+t.slice(1).toLowerCase():t}
 function okEx(e){return !!e&&e.indexOf("_")<0}
 function cutEx(e){e=String(e);if(e.length<190)return e;var i=e.lastIndexOf(" ",190);return e.slice(0,i>80?i:190)+"…"}
 function renderNews(list,live){
- $("#newsList").innerHTML=list.map(function(n){return'<a class="card" target="_blank" rel="noopener" href="'+esc(n.link)+'"><div class="meta">'+(n.date?fmt(n.date):"")+'</div><h3>'+esc(fixT(n.title))+'</h3>'+(okEx(n.excerpt)?'<p>'+esc(cutEx(n.excerpt))+'</p>':"")+'</a>'}).join("");
+ $("#newsList").innerHTML=list.map(function(n){return'<a class="card" target="_blank" rel="noopener" href="'+esc(safeHttpUrl(n.link)||"#")+'"><div class="meta">'+(n.date?fmt(n.date):"")+'</div><h3>'+esc(fixT(n.title))+'</h3>'+(okEx(n.excerpt)?'<p>'+esc(cutEx(n.excerpt))+'</p>':"")+'</a>'}).join("");
  $("#newsSrc").textContent=live?"Źródło: redziny.pl · aktualizowane automatycznie":"Źródło: redziny.pl · tryb offline, zapisana lista z 26.11.2026";
 }
 renderNews(NEWS.map(function(n){return{title:n[1],link:n[3],date:n[0]?n[0].split(".").reverse().join("-"):""}}),false);
@@ -871,7 +872,7 @@ function dots(f){return DI[f[0]].map(function(x){return ico(x[0],x[1],x[2])}).jo
 function renderNext(){
  var g=SCHED[$("#grp").value];
  $("#streets").textContent=g.streets;
- $("#pdf").href=g.pdf;
+ $("#pdf").href=safeHttpUrl(g.pdf)||"#";
  var n=nextFor(g).sort(function(a,b){return (a.d||9e15)-(b.d||9e15)});
  $("#nextList").innerHTML=n.map(function(x){return'<div class="row"><span class="sw">'+dots(x.f)+'<b>'+x.f[1]+'</b></span><span class="meta">'+(x.d?relD(x.d):"brak terminu")+'</span></div>'}).join("");
  var first=n[0];
@@ -883,9 +884,9 @@ function renderHome(){
  var el=$("#homeNext");
  if(v===null||!SCHED[v]){el.innerHTML='<p style="margin:0 0 10px">Wybierz swoją ulicę, a pokażę najbliższe odbiory.</p><button class="btn sm" data-go="odpady">Wybierz ulicę</button>';return}
  var n=nextFor(SCHED[v]).filter(function(x){return x.d}).sort(function(a,b){return a.d-b.d}).slice(0,3);
- el.innerHTML='<div class="meta" style="margin-bottom:6px">'+SCHED[v].name+'</div>'+(n.length?n.map(function(x){return'<div class="row"><span class="sw">'+dots(x.f)+'<b>'+x.f[1]+'</b></span><span class="meta">'+relD(x.d)+'</span></div>'}).join(""):'<p class="meta" style="margin:0">Brak terminów do końca bieżącego harmonogramu. Sprawdź nowy PDF.</p>')+'<button class="btn sm" data-go="odpady" style="margin-top:10px">Wszystkie terminy</button>';
+ el.innerHTML='<div class="meta" style="margin-bottom:6px">'+esc(SCHED[v].name)+'</div>'+(n.length?n.map(function(x){return'<div class="row"><span class="sw">'+dots(x.f)+'<b>'+x.f[1]+'</b></span><span class="meta">'+relD(x.d)+'</span></div>'}).join(""):'<p class="meta" style="margin:0">Brak terminów do końca bieżącego harmonogramu. Sprawdź nowy PDF.</p>')+'<button class="btn sm" data-go="odpady" style="margin-top:10px">Wszystkie terminy</button>';
 }
-function fillSel(){$("#grp").innerHTML=SCHED.map(function(g,i){return'<option value="'+i+'">'+g.name+'</option>'}).join("");var v=null;try{v=localStorage.getItem("grp")}catch(e){}if(v!==null&&SCHED[v])$("#grp").value=v;renderNext()}
+function fillSel(){$("#grp").innerHTML=SCHED.map(function(g,i){return'<option value="'+i+'">'+esc(g.name)+'</option>'}).join("");var v=null;try{v=localStorage.getItem("grp")}catch(e){}if(v!==null&&SCHED[v])$("#grp").value=v;renderNext()}
 $("#grp").addEventListener("change",renderNext);fillSel();
 fetch(BASE+"schedule.json?"+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&Array.isArray(d.groups)&&d.groups.length>=10&&good(d.groups)&&(hasFut(d.groups)||!hasFut(SCHED))){SCHED=d.groups;fillSel()}}).catch(function(){});
 function setMail(){
@@ -1014,10 +1015,10 @@ function poiListIconHtml(p,kind,index){
  return '<button type="button" class="poi-list-icon poi-list-icon-button" data-poi-open="'+kind+'" data-poi-index="'+index+'" aria-label="Pokaż '+poiEsc(p.name||"wpis")+' na mapie" title="Pokaż na mapie" style="color:'+spec.color+'">'+content+'</button>';
 }
 function poiCard(p,kind,index){
- var title=poiText(p.name)||"Punkt bez nazwy",address=[poiText(p.address),poiText(p.city)].filter(Boolean).join(", "),phone=poiText(p.phone),web=poiText(p.website),hours=poiText(p.opening_hours),map=poiMap(p);
+ var title=poiText(p.name)||"Punkt bez nazwy",address=[poiText(p.address),poiText(p.city)].filter(Boolean).join(", "),phone=poiText(p.phone),web=safeHttpUrl(/^https?:\/\//i.test(poiText(p.website))?poiText(p.website):'https://'+poiText(p.website)),hours=poiText(p.opening_hours),map=safeHttpUrl(poiMap(p));
  var correctionKind=kind==="health"?"health":"company",correctionButton='<div style="display:flex;justify-content:flex-start;margin-top:6px"><button class="correction-mini" type="button" title="Zgłoś poprawkę" aria-label="Zgłoś poprawkę dla '+poiEsc(title)+'" data-correction-open="'+correctionKind+'" data-record-name="'+poiEsc(title)+'" data-record-address="'+poiEsc(p.address||"")+'" data-record-id="'+poiEsc(p.id||"")+'">✎</button></div>';
  var tag=kind==="health"?({pharmacy:"Apteka",clinic:"Przychodnia",doctor:"Lekarz",doctors:"Lekarz",dentist:"Dentysta",veterinary:"Weterynarz",aed:"AED – defibrylator",fire_station:"OSP / remiza",hydrant:"Hydrant",first_aid:"Punkt pierwszej pomocy",other:"Placówka zdrowia"}[p.amenity||p.type]||"Placówka zdrowia"):poiText(p.category_label||p.shop||p.craft||p.office||p.amenity||p.tourism||"Firma / usługa");
- return '<article class="card poi-map-card" data-poi-card="'+kind+'" data-poi-index="'+index+'" tabindex="0" role="button" aria-label="Pokaż '+poiEsc(title)+' na mapie"><div class="meta">'+poiEsc(tag)+(p.verified?' · wpis zweryfikowany':'')+'</div><div class="poi-card-head">'+poiListIconHtml(p,kind,index)+'<h3>'+poiEsc(title)+'</h3></div>'+(address?'<p>'+poiEsc(address)+'</p>':'')+(poiCoords(p)?'<p class="meta">Kliknij wpis, aby zobaczyć pinezkę na mapie.</p>':'<p class="meta">Brak współrzędnych GPS — wpis nie ma pinezki na mapie.</p>')+(hours?'<p class="meta">Godziny: '+poiEsc(hours)+'</p>':'')+(p.source?'<p class="meta">Źródło: '+poiEsc(p.source)+'</p>':'')+'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'+(phone?'<a class="btn call sm" href="tel:'+poiEsc(phone.replace(/[^+\\d]/g,''))+'">Zadzwoń: '+poiEsc(phone)+'</a>':'')+(web?'<a class="btn sm" target="_blank" rel="noopener" href="'+poiEsc(/^https?:\/\//i.test(web)?web:'https://'+web)+'">Strona www</a>':'')+(map?'<a class="btn sm" target="_blank" rel="noopener" href="'+poiEsc(map)+'">'+(poiCoords(p)?'Nawiguj w Google Maps':'Znajdź adres w OpenStreetMap')+'</a>':'')+'</div>'+correctionButton+'</article>'
+ return '<article class="card poi-map-card" data-poi-card="'+kind+'" data-poi-index="'+index+'" tabindex="0" role="button" aria-label="Pokaż '+poiEsc(title)+' na mapie"><div class="meta">'+poiEsc(tag)+(p.verified?' · wpis zweryfikowany':'')+'</div><div class="poi-card-head">'+poiListIconHtml(p,kind,index)+'<h3>'+poiEsc(title)+'</h3></div>'+(address?'<p>'+poiEsc(address)+'</p>':'')+(poiCoords(p)?'<p class="meta">Kliknij wpis, aby zobaczyć pinezkę na mapie.</p>':'<p class="meta">Brak współrzędnych GPS — wpis nie ma pinezki na mapie.</p>')+(hours?'<p class="meta">Godziny: '+poiEsc(hours)+'</p>':'')+(p.source?'<p class="meta">Źródło: '+poiEsc(p.source)+'</p>':'')+'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'+(phone?'<a class="btn call sm" href="tel:'+poiEsc(phone.replace(/[^+\\d]/g,''))+'">Zadzwoń: '+poiEsc(phone)+'</a>':'')+(web?'<a class="btn sm" target="_blank" rel="noopener" href="'+poiEsc(web)+'">Strona www</a>':'')+(map?'<a class="btn sm" target="_blank" rel="noopener" href="'+poiEsc(map)+'">'+(poiCoords(p)?'Nawiguj w Google Maps':'Znajdź adres w OpenStreetMap')+'</a>':'')+'</div>'+correctionButton+'</article>'
 }
 var HEALTH=[],BUSINESSES=[],poiMaps={health:null,business:null,ngo:null},poiMapRows={health:[],business:[],ngo:[]},poiMapMarkerIndexes={health:{},business:{},ngo:{}},poiMapUpdateTokens={health:0,business:0,ngo:0},poiLeafletLoading=null;
 function loadLeaflet(){if(window.L)return Promise.resolve(window.L);if(poiLeafletLoading)return poiLeafletLoading;poiLeafletLoading=new Promise(function(resolve,reject){var sc=document.createElement("script");sc.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";sc.integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";sc.crossOrigin="";sc.onload=function(){resolve(window.L)};sc.onerror=function(){reject(new Error("Nie udało się pobrać biblioteki mapy"))};document.head.appendChild(sc)});return poiLeafletLoading}
@@ -1114,7 +1115,7 @@ function nrSetParish(value){
  if(!info)return;
  if(!value||!NR_MASS_DATA[value]){info.textContent="Wybierz parafię, aby wyświetlić jej rozkład Mszy Świętych.";return}
  var d=NR_MASS_DATA[value];
- info.innerHTML='<h2 style="margin-top:0">'+NR_PARISHES[value]+'</h2><p><strong>Niedziele i uroczystości</strong><br>'+d.sunday+'</p><p><strong>Dni powszednie</strong><br>'+d.weekday+'</p>'+(d.extra?'<p><strong>Inne święta</strong><br>'+d.extra+'</p>':'')+'<p class="meta">'+d.note+'</p><p class="meta">Źródło: <a href="'+d.url+'" target="_blank" rel="noopener">'+d.source+'</a></p><p class="meta">Godziny według opublikowanych informacji. Mogą ulec zmianie, szczególnie w święta, wakacje i okresach liturgicznych.</p>';
+ info.innerHTML='<h2 style="margin-top:0">'+esc(NR_PARISHES[value])+'</h2><p><strong>Niedziele i uroczystości</strong><br>'+esc(d.sunday)+'</p><p><strong>Dni powszednie</strong><br>'+esc(d.weekday)+'</p>'+(d.extra?'<p><strong>Inne święta</strong><br>'+esc(d.extra)+'</p>':'')+'<p class="meta">'+esc(d.note)+'</p><p class="meta">Źródło: <a href="'+esc(safeHttpUrl(d.url)||"#")+'" target="_blank" rel="noopener noreferrer">'+esc(d.source)+'</a></p><p class="meta">Godziny według opublikowanych informacji. Mogą ulec zmianie, szczególnie w święta, wakacje i okresach liturgicznych.</p>';
 }
 document.getElementById("homeParishSelect")?.addEventListener("change",function(){nrSetParish(this.value)});
 document.getElementById("massParishSelect")?.addEventListener("change",function(){nrSetParish(this.value)});
