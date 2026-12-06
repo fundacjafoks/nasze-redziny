@@ -26,6 +26,19 @@ Deno.serve(async (req: Request) => {
     if (roleError || isAdmin !== true) return reply({ error: "Operacja dostępna wyłącznie dla zatwierdzonego administratora." }, 403);
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "");
+    if (action === "krs_lookup") {
+      const krs = String(body.krs || "").replace(/\\D/g, "");
+      const register = String(body.register || "P");
+      if (!/^\\d{10}$/.test(krs)) return reply({ error: "Numer KRS musi zawierać dokładnie 10 cyfr." }, 400);
+      if (register !== "P" && register !== "S") return reply({ error: "Nieprawidłowy rodzaj rejestru KRS." }, 400);
+      const krsUrl = "https://api-krs.ms.gov.pl/api/krs/OdpisAktualny/" + krs + "?rejestr=" + register + "&format=json";
+      const krsResponse = await fetch(krsUrl, { headers: { "Accept": "application/json" } });
+      if (krsResponse.status === 404) return reply({ error: "Nie znaleziono podmiotu w wybranym rejestrze KRS." }, 404);
+      if (!krsResponse.ok) return reply({ error: "Oficjalne API KRS zwróciło błąd HTTP " + krsResponse.status + "." }, 502);
+      const krsData = await krsResponse.json().catch(() => null);
+      if (!krsData || typeof krsData !== "object") return reply({ error: "API KRS zwróciło nieprawidłową odpowiedź JSON." }, 502);
+      return reply({ success: true, krs, register, source: krsUrl, data: krsData });
+    }
     if (action === "list") {
       const { data, error } = await service.from("directory_candidates").select("id,name,candidate_type,locality,address,website,description,phone,email,contact_person,opening_hours,target_section,target_category_id,source_label,source_url,source_checked_at,verification_status,publication_status,requires_self_submission,notes,created_at").order("candidate_type", { ascending: true }).order("name", { ascending: true });
       if (error) return reply({ error: "Nie udało się pobrać kandydatów: " + error.message }, 500);
