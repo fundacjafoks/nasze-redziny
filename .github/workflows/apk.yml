@@ -19,10 +19,6 @@ on:
       - standardy.js
       - standardy-tresc.js
       - gzk-data.json
-      - offline-map.js
-      - offline-map.geojson
-      - maplibre-gl.js
-      - maplibre-gl.css
       - service-worker.js
 permissions:
   contents: write
@@ -77,8 +73,6 @@ jobs:
       - name: Sprawdź składnię JavaScript
         run: |
           node --check supabase-app.js
-          node --check offline-map.js
-          python3 -m py_compile scripts/build_offline_map.py
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - name: Przygotuj i sprawdź stały klucz podpisu
@@ -111,8 +105,7 @@ jobs:
              "@capacitor/android":"^6.2.0",
              "@capacitor/cli":"^6.2.0",
              "@capacitor/core":"^6.2.0",
-             "@capacitor/local-notifications":"^6.1.0",
-             "maplibre-gl":"5.6.2"
+             "@capacitor/local-notifications":"^6.1.0"
            },
            "devDependencies":{"@capacitor/assets":"^3.0.5"}}
           EOF
@@ -125,7 +118,7 @@ jobs:
                    informator_gminny.json \
                    senior.html senior.css senior.js \
                    standardy.html standardy.css standardy.js standardy-tresc.js \
-                   standardy-ochrony-maloletnich.pdf app-version.json offline-map.js offline-map.geojson service-worker.js; do
+                   standardy-ochrony-maloletnich.pdf app-version.json service-worker.js; do
             if [ -f "../$f" ]; then cp "../$f" "www/$f"; else echo "::warning::Brak pliku $f w repo, pomijam"; fi
           done
           convert ../icon.jpg -resize 1024x1024 -gravity center -background "#F7F3E7" -extent 1024x1024 PNG32:assets/icon-only.png
@@ -160,14 +153,6 @@ jobs:
           sed -i '0,/<head[^>]*>/s|<head[^>]*>|&\n<script src="app-bridge.js"></script>|' www/index.html
           grep -q 'app-bridge.js' www/index.html || { echo "::error::Nie udało się wstrzyknąć app-bridge.js do index.html"; exit 1; }
           npm install
-          cp node_modules/maplibre-gl/dist/maplibre-gl.js www/maplibre-gl.js
-          cp node_modules/maplibre-gl/dist/maplibre-gl.css www/maplibre-gl.css
-          test -s www/offline-map.js
-          test -s www/offline-map.geojson
-          test -s www/maplibre-gl.js
-          test -s www/maplibre-gl.css
-          echo "Zasoby mapy w APK:"
-          du -h www/offline-map.geojson www/maplibre-gl.js www/maplibre-gl.css
           npx cap add android
           npx capacitor-assets generate --android
           npx cap sync android
