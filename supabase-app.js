@@ -87,7 +87,7 @@ function readCachedCompanies(){try{var rows=JSON.parse(localStorage.getItem('nr-
 function writeCachedCompanies(rows){try{localStorage.setItem('nr-companies-cache-v1',JSON.stringify(rows||[]))}catch(e){}}
 function loadRemote(){return Promise.all([
  api('/rest/v1/companies?select=*&status=eq.approved&order=name.asc').then(function(rows){rows=Array.isArray(rows)?rows:[];writeCachedCompanies(rows);return rows}).catch(function(err){console.error('Nie udało się pobrać katalogu firm z Supabase:',err);return readCachedCompanies()}),
- api('/rest/v1/health_places?select=*&status=eq.approved&order=name.asc').then(function(rows){rows=Array.isArray(rows)?rows:[];rows=rows.filter(function(x){return !/^\\s*\\[TEST FOKS\\]/i.test(String(x.name||''))});writeCachedHealthPlaces(rows);return rows}).catch(function(err){console.error('Nie udało się pobrać katalogu zdrowia i bezpieczeństwa z Supabase:',err);return readCachedHealthPlaces().filter(function(x){return !/^\\s*\\[TEST FOKS\\]/i.test(String(x.name||''))})})
+ api('/rest/v1/health_places?select=*&status=eq.approved&order=name.asc').then(function(rows){rows=Array.isArray(rows)?rows:[];rows=rows.filter(function(x){return !/^\s*\[TEST FOKS\]/i.test(String(x.name||''))});writeCachedHealthPlaces(rows);return rows}).catch(function(err){console.error('Nie udało się pobrać katalogu zdrowia i bezpieczeństwa z Supabase:',err);return readCachedHealthPlaces().filter(function(x){return !/^\s*\[TEST FOKS\]/i.test(String(x.name||''))})})
 ]).then(function(a){
  var companies=a[0],health=a[1];
  if(window.nrNavSetData){window.nrNavSetData('firmy',companies);window.nrNavSetData('zdrowie',health)}
