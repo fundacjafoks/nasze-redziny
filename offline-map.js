@@ -79,6 +79,9 @@ function update(kind,list){
  var prefix=kind==="health"?"healthMap":kind==="business"?"businessMap":"ngoMap",el=document.getElementById(prefix),status=document.getElementById(prefix+"Status");
  if(!el||!status)return;
  var rows=Array.isArray(list)?list.slice():[];
+ var signature=JSON.stringify(rows.map(function(p){return [p.id||null,p.name||null,p.address||null,p.city||null,p.lat||null,p.lon||null,p.amenity||p.type||null,p.category_label||null,p.phone||null,p.email||null,p.website||null,p.facebook_url||null,p.logo_url||null,p.verified||false]}));
+ var current=maps[kind];
+ if(current&&current.signature===signature)return;
  try{if(rows.length)localStorage.setItem("nr-map-pins-v1-"+kind,JSON.stringify(rows))}catch(e){}
  var points=rows.map(function(p){return {p:p,ll:coords(p)}}).filter(function(x){return x.ll});
  status.textContent="Przygotowywanie mapy gminy…";
@@ -101,6 +104,8 @@ function update(kind,list){
    ensureControls(prefix,status,map);
    map.on("error",function(e){if(e&&e.error)console.warn("MapLibre:",e.error)});
   }
+  if(state.signature===signature)return;
+  state.signature=signature;
   state.markers.forEach(function(m){m.remove()});state.markers=[];
   points.forEach(function(x){
    var p=x.p,elMarker=document.createElement("div");elMarker.className="nr-maplibre-marker";elMarker.innerHTML=markerHtml(kind,p);
