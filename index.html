@@ -1158,13 +1158,12 @@ document.getElementById("copyDonationAccount")?.addEventListener("click",async f
 
 (function(){
  var root=document.getElementById("v-zglos"),menu=document.getElementById("reportMenu");if(!root||!menu)return;
- var municipal=document.getElementById("reportPanelMunicipal"),directory=document.getElementById("reportPanelDirectory"),parish=document.getElementById("reportPanelParish");
+ var municipal=document.getElementById("reportPanelMunicipal"),directory=document.getElementById("reportPanelDirectory");
  ["cat","where","desc","mail"].forEach(function(id){var n=document.getElementById(id);if(!n)return;var label=n.previousElementSibling;if(label&&label.tagName==="LABEL")municipal.appendChild(label);municipal.appendChild(n)});
  var note=document.querySelector('#v-zglos p[style*="margin-top:8px"]'),official=document.querySelector('#v-zglos a[href="https://redziny.pl/zglos-problem/"]');if(note)municipal.appendChild(note);if(official)municipal.appendChild(official);
  var oldTitle=Array.from(root.querySelectorAll("h2")).find(function(x){return x.textContent.trim()==="Zgłoś wpis do katalogu"}),oldDesc=oldTitle&&oldTitle.nextElementSibling,dirArea=document.getElementById("directory-submit-area");if(oldTitle)directory.appendChild(oldTitle);if(oldDesc)directory.appendChild(oldDesc);if(dirArea)directory.appendChild(dirArea);
- var parishForm=document.getElementById("nrParishScheduleForm"),parishCard=parishForm&&parishForm.closest(".card");if(parishCard)parish.appendChild(parishCard);
- function show(which){menu.hidden=true;[municipal,directory,parish].forEach(function(p){p.hidden=true});var target=which==="municipal"?municipal:which==="directory"?directory:parish;if(target)target.hidden=false;}
- function back(){[municipal,directory,parish].forEach(function(p){p.hidden=true});menu.hidden=false;}
+ function show(which){menu.hidden=true;[municipal,directory].forEach(function(p){p.hidden=true});var target=which==="municipal"?municipal:directory;if(target)target.hidden=false;}
+ function back(){[municipal,directory].forEach(function(p){p.hidden=true});menu.hidden=false;}
  root.addEventListener("click",function(e){var open=e.target.closest("[data-report-open]");if(open){show(open.dataset.reportOpen);return}if(e.target.closest("[data-report-back]"))back()});
 })();
 var h=(location.hash||"").slice(1);
