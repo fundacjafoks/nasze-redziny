@@ -86,9 +86,25 @@ function writeCachedHealthPlaces(rows){try{localStorage.setItem('nr-health-place
 function readCachedCompanies(){try{var rows=JSON.parse(localStorage.getItem('nr-companies-cache-v1')||'[]');return Array.isArray(rows)?rows:[]}catch(e){return []}}
 function writeCachedCompanies(rows){try{localStorage.setItem('nr-companies-cache-v1',JSON.stringify(rows||[]))}catch(e){}}
 function loadRemote(){return Promise.all([
- api('/rest/v1/companies?select=*,category:categories(name)&status=eq.approved&order=name.asc').then(function(rows){rows=Array.isArray(rows)?rows:[];return Promise.all(rows.map(function(x){if(x.latitude!=null&&x.longitude!=null||!x.address)return x;return geocodeNgoAddress(x.address).then(function(coords){if(coords){x.latitude=coords.latitude;x.longitude=coords.longitude}return x})}))}).then(function(rows){writeCachedCompanies(rows);return rows}).catch(function(err){console.warn('Używam ostatniego publicznego katalogu firm zapisanego offline:',err);return readCachedCompanies()}),
- api('/rest/v1/health_places?select=*&status=eq.approved&order=name.asc').then(function(rows){rows=Array.isArray(rows)?rows:[];return Promise.all(rows.map(function(x){if(x.latitude!=null&&x.longitude!=null||!x.address)return x;return geocodeHealthAddress(x.address).then(function(coords){if(coords){x.latitude=coords.latitude;x.longitude=coords.longitude}return x})})).then(function(rows){writeCachedHealthPlaces(rows);return rows})}).catch(function(err){console.warn('Używam ostatniego publicznego katalogu zdrowia zapisanego offline:',err);return readCachedHealthPlaces()})
-]).then(function(a){if(window.nrNavSetData){window.nrNavSetData('firmy',a[0]);window.nrNavSetData('zdrowie',a[1])}var cc=a[0].map(companyToPoi),hh=a[1].map(healthToPoi);window.BUSINESSES=cc;window.HEALTH=hh;if(window.renderHealth)window.renderHealth();if(window.renderBusinesses)window.renderBusinesses()})}
+ api('/rest/v1/companies?select=*,category:categories(name)&status=eq.approved&order=name.asc').then(function(rows){rows=Array.isArray(rows)?rows:[];writeCachedCompanies(rows);return rows}).catch(function(err){console.warn('Używam ostatniego publicznego katalogu firm zapisanego offline:',err);return readCachedCompanies()}),
+ api('/rest/v1/health_places?select=*&status=eq.approved&order=name.asc').then(function(rows){rows=Array.isArray(rows)?rows:[];writeCachedHealthPlaces(rows);return rows}).catch(function(err){console.warn('Używam ostatniego publicznego katalogu zdrowia zapisanego offline:',err);return readCachedHealthPlaces()})
+]).then(function(a){
+ var companies=a[0],health=a[1];
+ if(window.nrNavSetData){window.nrNavSetData('firmy',companies);window.nrNavSetData('zdrowie',health)}
+ window.BUSINESSES=companies.map(companyToPoi);window.HEALTH=health.map(healthToPoi);
+ if(window.renderHealth)window.renderHealth();if(window.renderBusinesses)window.renderBusinesses();
+ // Geokodowanie w tle — brak współrzędnych nie blokuje wyświetlenia listy.
+ function enrichCoordinates(rows,geocoder,cacheWriter,target,mapper,renderer){
+  var pending=rows.filter(function(x){return (x.latitude==null||x.longitude==null)&&x.address});
+  if(!pending.length)return;
+  Promise.all(pending.map(function(x){return geocoder(x.address).then(function(coords){if(coords){x.latitude=coords.latitude;x.longitude=coords.longitude}}).catch(function(err){console.warn('Nie udało się ustalić współrzędnych wpisu:',err)})})).then(function(){
+   cacheWriter(rows);window[target]=rows.map(mapper);if(renderer)renderer();
+  });
+ }
+ enrichCoordinates(companies,geocodeNgoAddress,writeCachedCompanies,'BUSINESSES',companyToPoi,window.renderBusinesses);
+ enrichCoordinates(health,geocodeHealthAddress,writeCachedHealthPlaces,'HEALTH',healthToPoi,window.renderHealth);
+ return a;
+})}
 window.nrLoadRemote=loadRemote;
 function isMinimalHealthType(type){return type==='hydrant'||type==='aed'}
 function geocodeHealthAddress(address){var query=nrGeocodeQueryForLocalAddress(address);return query?nrGeocodeQueued(query):Promise.resolve(null)}
