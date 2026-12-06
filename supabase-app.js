@@ -128,7 +128,32 @@ var NGO_SEEDS=[
 function readCachedNgoEntries(){try{var rows=JSON.parse(localStorage.getItem('nr-ngo-entries-cache-v1')||'[]');return Array.isArray(rows)?rows:[]}catch(e){return []}}
 function writeCachedNgoEntries(rows){try{localStorage.setItem('nr-ngo-entries-cache-v1',JSON.stringify(rows||[]))}catch(e){}}
 function publishNgoRows(rows){rows=Array.isArray(rows)?rows:[];writeCachedNgoEntries(rows);if(window.nrNavSetData)window.nrNavSetData('ngo',rows);if(window.renderNgo)window.renderNgo(rows.length?rows:null)}
-function loadNgo(){return api('/rest/v1/ngo_entries?select=*&status=eq.approved&order=category.asc,name.asc').then(function(rows){rows=Array.isArray(rows)?rows.filter(function(x){return x&&x.status==='approved'}):[];return Promise.all(rows.map(function(x){if(x.latitude!=null&&x.longitude!=null||!x.address)return x;return geocodeNgoAddress(x.address).then(function(coords){if(coords){x.latitude=coords.latitude;x.longitude=coords.longitude}return x})}))}).then(function(rows){publishNgoRows(rows)}).catch(function(err){var cached=readCachedNgoEntries().filter(function(x){return x&&x.status==='approved'});if(cached.length){if(window.nrNavSetData)window.nrNavSetData('ngo',cached);if(window.renderNgo)window.renderNgo(cached);console.warn('Używam ostatniego zatwierdzonego spisu NGO zapisanego offline:',err)}else status('nrNgoSubmitStatus','Nie udało się pobrać aktualnego spisu: '+err.message,true)})}
+function loadNgo(){
+ // Najpierw pokazujemy ostatni zatwierdzony spis z pamięci urządzenia,
+ // aby lista NGO nie czekała na sieć ani geokodowanie.
+ var cached=readCachedNgoEntries().filter(function(x){return x&&x.status==='approved'});
+ if(cached.length){if(window.nrNavSetData)window.nrNavSetData('ngo',cached);if(window.renderNgo)window.renderNgo(cached)}
+ return api('/rest/v1/ngo_entries?select=*&status=eq.approved&order=category.asc,name.asc').then(function(rows){
+  rows=Array.isArray(rows)?rows.filter(function(x){return x&&x.status==='approved'}):[];
+  // Publikacja następuje natychmiast po pobraniu z Supabase.
+  publishNgoRows(rows);
+  // Brakujące współrzędne uzupełniamy w tle; nie blokujemy listy ani pinezek,
+  // które już mają zapisane współrzędne.
+  var pending=rows.filter(function(x){return (x.latitude==null||x.longitude==null)&&x.address);
+  if(!pending.length)return rows;
+  return Promise.all(pending.map(function(x){
+   return geocodeNgoAddress(x.address).then(function(coords){
+    if(coords){x.latitude=coords.latitude;x.longitude=coords.longitude}
+   }).catch(function(err){console.warn('Nie udało się ustalić współrzędnych NGO:',err)})
+  })).then(function(){
+   publishNgoRows(rows);
+   return rows;
+  });
+ }).catch(function(err){
+  if(cached.length){console.warn('Nie udało się odświeżyć spisu NGO; wyświetlam ostatni zapisany spis:',err)}
+  else status('nrNgoSubmitStatus','Nie udało się pobrać aktualnego spisu: '+err.message,true);
+ });
+}
 function addNgoSubmission(e){
  e.preventDefault();
  var consent=el('nrNgoRodoConsent');if(!consent||!consent.checked){status('nrNgoSubmitStatus','Aby wysłać zgłoszenie, potwierdź zgodę i zapoznaj się z informacją o przetwarzaniu danych.',true);return}
