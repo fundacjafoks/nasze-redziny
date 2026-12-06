@@ -127,6 +127,11 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 .correction-mini{display:inline-flex!important;align-items:center;justify-content:center;width:25px;height:25px;min-height:25px;padding:0!important;margin-top:5px;border:1px solid var(--line)!important;border-radius:50%!important;background:transparent!important;color:var(--muted)!important;font-size:15px!important;line-height:1!important;opacity:.72}.correction-mini:hover,.correction-mini:focus-visible{opacity:1;color:var(--text)!important;background:var(--surface-2)!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.tile:active{transform:none}}
 
+/* Jednolity pasek nawigacji i zgłoszeń w katalogach */
+.directory-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.directory-actions .btn{min-width:112px;flex:1 1 auto;margin:0}
+.directory-actions .btn.call{background:var(--sun);color:var(--onsun)}
+.directory-list{min-width:0}
 </style>
 
 <style>
@@ -368,15 +373,15 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 
 
 <section class="view" id="v-zdrowie">
-  <button class="btn sm" data-go="start">← Wróć</button>
+  <div class="directory-actions"><button class="btn sm" data-go="start">← Wróć</button><a class="btn sm call" href="#healthSubmitCard">＋ Zgłoś punkt</a></div>
   <h1 class="pg">Zdrowie i bezpieczeństwo</h1><p class="src">Apteki, przychodnie, gabinety lekarskie, stomatologiczne i weterynaryjne. Dane zapisane w aplikacji, dostępne także offline.</p>
   <label for="healthSearch">Szukaj placówki</label>
   <input id="healthSearch" type="search" placeholder="Nazwa, miejscowość, ulica…" autocomplete="off">
   <label for="healthType">Rodzaj placówki</label>
   <select id="healthType"><option value="all">Wszystkie punkty</option><option value="pharmacy">Apteki</option><option value="clinic">Przychodnie</option><option value="doctor">Lekarze</option><option value="dentist">Dentyści</option><option value="veterinary">Weterynarze</option><option value="aed">AED – defibrylatory</option><option value="fire_station">OSP i remizy</option><option value="hydrant">Hydranty</option><option value="first_aid">Punkty pierwszej pomocy</option></select>
-  <h2 style="margin-top:18px">Mapa zdrowia i bezpieczeństwa</h2><div class="poi-map-controls" aria-label="Sterowanie mapą placówek zdrowia"><button class="btn sm" type="button" id="healthMapZoomOut" aria-label="Pomniejsz mapę">−</button><button class="btn sm" type="button" id="healthMapZoomIn" aria-label="Powiększ mapę">+</button><button class="btn sm" type="button" id="healthMapReset">Cała gmina</button><label for="healthMapZoom">Powiększenie</label><input id="healthMapZoom" type="range" min="8" max="19" step="1" value="13" aria-label="Powiększenie mapy placówek zdrowia"><output id="healthMapZoomValue" for="healthMapZoom">13×</output></div><div class="poi-map-controls" aria-label="Przesuwanie mapy placówek zdrowia"><button class="btn sm" type="button" id="healthMapPanUp" aria-label="Przesuń mapę w górę">↑</button><button class="btn sm" type="button" id="healthMapPanLeft" aria-label="Przesuń mapę w lewo">←</button><button class="btn sm" type="button" id="healthMapPanDown" aria-label="Przesuń mapę w dół">↓</button><button class="btn sm" type="button" id="healthMapPanRight" aria-label="Przesuń mapę w prawo">→</button></div><div id="healthMap" class="poi-map" role="application" aria-label="Interaktywna mapa zdrowia i bezpieczeństwa"></div><p id="healthMapStatus" class="poi-map-status" aria-live="polite">Mapa internetowa. Wybierz pinezkę lub wpis, aby otworzyć trasę w Mapach Google.</p>
   <div id="healthList" class="directory-list" aria-live="polite"><p class="meta">Wczytywanie katalogu…</p></div>
-  <div class="card" style="margin-top:16px">
+  <h2 style="margin-top:18px">Mapa zdrowia i bezpieczeństwa</h2><div class="poi-map-controls" aria-label="Sterowanie mapą placówek zdrowia"><button class="btn sm" type="button" id="healthMapZoomOut" aria-label="Pomniejsz mapę">−</button><button class="btn sm" type="button" id="healthMapZoomIn" aria-label="Powiększ mapę">+</button><button class="btn sm" type="button" id="healthMapReset">Cała gmina</button><label for="healthMapZoom">Powiększenie</label><input id="healthMapZoom" type="range" min="8" max="19" step="1" value="13" aria-label="Powiększenie mapy placówek zdrowia"><output id="healthMapZoomValue" for="healthMapZoom">13×</output></div><div class="poi-map-controls" aria-label="Przesuwanie mapy placówek zdrowia"><button class="btn sm" type="button" id="healthMapPanUp" aria-label="Przesuń mapę w górę">↑</button><button class="btn sm" type="button" id="healthMapPanLeft" aria-label="Przesuń mapę w lewo">←</button><button class="btn sm" type="button" id="healthMapPanDown" aria-label="Przesuń mapę w dół">↓</button><button class="btn sm" type="button" id="healthMapPanRight" aria-label="Przesuń mapę w prawo">→</button></div><div id="healthMap" class="poi-map" role="application" aria-label="Interaktywna mapa zdrowia i bezpieczeństwa"></div><p id="healthMapStatus" class="poi-map-status" aria-live="polite">Mapa internetowa. Wybierz pinezkę lub wpis, aby otworzyć trasę w Mapach Google.</p>
+  <div class="card" id="healthSubmitCard" style="margin-top:16px">
     <h2>Zgłoś punkt zdrowia lub bezpieczeństwa</h2>
     <p class="meta">Mieszkańcy mogą zgłaszać apteki i placówki medyczne, a także AED, jednostki OSP, hydranty i punkty pierwszej pomocy. Każde zgłoszenie zostanie sprawdzone przez administratora Fundacji FOKS przed publikacją. Telefon, e-mail, strona internetowa i pozostałe dane kontaktowe są całkowicie opcjonalne — możesz zostawić je puste.</p>
     <form id="nrHealthSubmissionForm">
@@ -406,14 +411,14 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <p class="note">Dane mapowe: OpenStreetMap oraz ręcznie zweryfikowane wpisy. Godziny otwarcia i numery telefonów mogą wymagać potwierdzenia telefonicznego.</p>
 </section>
 <section class="view" id="v-firmy">
-  <button class="btn sm" data-go="start">← Wróć</button>
+  <div class="directory-actions"><button class="btn sm" data-go="start">← Wróć</button><a class="btn sm call" href="#businessSubmitCard">＋ Zgłoś firmę</a></div>
   <h1 class="pg">Firmy i usługi</h1><p class="src">Lokalne sklepy, punkty usługowe, gastronomia, rzemiosło i inne przedsiębiorstwa z terenu gminy Rędziny.</p>
   <label for="businessSearch">Szukaj firmy lub usługi</label>
   <input id="businessSearch" type="search" placeholder="Nazwa, branża, miejscowość…" autocomplete="off">
-  <h2 style="margin-top:18px">Mapa firm i usług</h2><div class="poi-map-controls" aria-label="Sterowanie mapą firm i usług"><button class="btn sm" type="button" id="businessMapZoomOut" aria-label="Pomniejsz mapę">−</button><button class="btn sm" type="button" id="businessMapZoomIn" aria-label="Powiększ mapę">+</button><button class="btn sm" type="button" id="businessMapReset">Cała gmina</button><label for="businessMapZoom">Powiększenie</label><input id="businessMapZoom" type="range" min="8" max="19" step="1" value="13" aria-label="Powiększenie mapy firm i usług"><output id="businessMapZoomValue" for="businessMapZoom">13×</output></div><div class="poi-map-controls" aria-label="Przesuwanie mapy"><button class="btn sm" type="button" id="businessMapPanUp" aria-label="Przesuń mapę w górę">↑</button><button class="btn sm" type="button" id="businessMapPanLeft" aria-label="Przesuń mapę w lewo">←</button><button class="btn sm" type="button" id="businessMapPanDown" aria-label="Przesuń mapę w dół">↓</button><button class="btn sm" type="button" id="businessMapPanRight" aria-label="Przesuń mapę w prawo">→</button></div><div id="businessMap" class="poi-map" role="application" aria-label="Interaktywna mapa firm i usług"></div><p id="businessMapStatus" class="poi-map-status" aria-live="polite">Mapa internetowa. Wybierz pinezkę lub wpis, aby otworzyć trasę w Mapach Google.</p>
   <div id="businessList" class="directory-list" aria-live="polite"><p class="meta">Wczytywanie katalogu…</p></div>
+  <h2 style="margin-top:18px">Mapa firm i usług</h2><div class="poi-map-controls" aria-label="Sterowanie mapą firm i usług"><button class="btn sm" type="button" id="businessMapZoomOut" aria-label="Pomniejsz mapę">−</button><button class="btn sm" type="button" id="businessMapZoomIn" aria-label="Powiększ mapę">+</button><button class="btn sm" type="button" id="businessMapReset">Cała gmina</button><label for="businessMapZoom">Powiększenie</label><input id="businessMapZoom" type="range" min="8" max="19" step="1" value="13" aria-label="Powiększenie mapy firm i usług"><output id="businessMapZoomValue" for="businessMapZoom">13×</output></div><div class="poi-map-controls" aria-label="Przesuwanie mapy"><button class="btn sm" type="button" id="businessMapPanUp" aria-label="Przesuń mapę w górę">↑</button><button class="btn sm" type="button" id="businessMapPanLeft" aria-label="Przesuń mapę w lewo">←</button><button class="btn sm" type="button" id="businessMapPanDown" aria-label="Przesuń mapę w dół">↓</button><button class="btn sm" type="button" id="businessMapPanRight" aria-label="Przesuń mapę w prawo">→</button></div><div id="businessMap" class="poi-map" role="application" aria-label="Interaktywna mapa firm i usług"></div><p id="businessMapStatus" class="poi-map-status" aria-live="polite">Mapa internetowa. Wybierz pinezkę lub wpis, aby otworzyć trasę w Mapach Google.</p>
   <p class="note">Katalog łączy dane z lokalnych źródeł z wizytówkami zgłaszanymi Fundacji FOKS. Nowe wizytówki są publikowane po sprawdzeniu i zatwierdzeniu przez administratora. Na mapie wyświetlają się pozycje z przypisanymi współrzędnymi; pozostałe można otworzyć w Mapach Google, korzystając z przycisku przy danym wpisie. Do wyświetlania mapy potrzebne jest połączenie z internetem.</p>
-  <div class="card" style="margin-top:16px">
+  <div class="card" id="businessSubmitCard" style="margin-top:16px">
     <h2>Zgłoś swoją firmę</h2>
     <p class="meta">Zgłoszenie zostanie sprawdzone przez administratora przed publikacją. Telefon, e-mail, osoba do kontaktu, strona internetowa i opis są opcjonalne — możesz zostawić te pola puste.</p>
     <form id="nrSubmissionForm">
@@ -602,17 +607,17 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   </div>
 </section>
 <section class="view" id="v-ngo">
-  <button class="btn sm" data-go="start" aria-label="Wróć do ekranu głównego">← Wróć</button>
+  <div class="directory-actions"><button class="btn sm" data-go="start" aria-label="Wróć do ekranu głównego">← Wróć</button><a class="btn sm call" href="#ngoSubmitCard">＋ Zgłoś organizację</a></div>
   <h1 class="pg">Spis NGO Rędziny</h1><p class="meta" style="margin:0 0 6px">Organizacje, instytucje i profile związane z gminą. Linki otwierają ich strony na Facebooku lub w internecie.</p>
   <label for="ngoSearch">Szukaj organizacji lub instytucji</label>
   <input id="ngoSearch" type="search" placeholder="Nazwa, kategoria, adres…" autocomplete="off">
+  <div id="ngoList"><p class="meta">Wczytywanie spisu…</p></div>
   <h2 style="margin-top:18px">Mapa organizacji i instytucji</h2>
   <div class="poi-map-controls" aria-label="Sterowanie mapą NGO"><button class="btn sm" type="button" id="ngoMapZoomOut" aria-label="Pomniejsz mapę">−</button><button class="btn sm" type="button" id="ngoMapZoomIn" aria-label="Powiększ mapę">+</button><button class="btn sm" type="button" id="ngoMapReset">Cała gmina</button><label for="ngoMapZoom">Powiększenie</label><input id="ngoMapZoom" type="range" min="8" max="19" step="1" value="13" aria-label="Powiększenie mapy NGO"><output id="ngoMapZoomValue" for="ngoMapZoom">13×</output></div>
   <div class="poi-map-controls" aria-label="Przesuwanie mapy NGO"><button class="btn sm" type="button" id="ngoMapPanUp" aria-label="Przesuń mapę w górę">↑</button><button class="btn sm" type="button" id="ngoMapPanLeft" aria-label="Przesuń mapę w lewo">←</button><button class="btn sm" type="button" id="ngoMapPanDown" aria-label="Przesuń mapę w dół">↓</button><button class="btn sm" type="button" id="ngoMapPanRight" aria-label="Przesuń mapę w prawo">→</button></div>
   <div id="ngoMap" class="poi-map" role="application" aria-label="Interaktywna mapa organizacji i instytucji"></div>
   <p id="ngoMapStatus" class="poi-map-status" aria-live="polite">Mapa internetowa. Wybierz pinezkę lub wpis, aby otworzyć trasę w Mapach Google.</p>
-  <div id="ngoList"><p class="meta">Wczytywanie spisu…</p></div>
-  <div class="card" style="margin-top:16px">
+  <div class="card" id="ngoSubmitCard" style="margin-top:16px">
     <h2>Zgłoś organizację, instytucję lub profil</h2>
     <p class="meta">Zgłoszenie zostanie sprawdzone przez Fundację FOKS. Wpis pojawi się w spisie dopiero po zatwierdzeniu. Osoba do kontaktu i e-mail są opcjonalne — możesz zostawić te pola puste.</p>
     <form id="nrNgoSubmissionForm">
