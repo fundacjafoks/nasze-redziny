@@ -40,7 +40,7 @@ Deno.serve(async (req: Request) => {
       return reply({ success: true, krs, register, source: krsUrl, data: krsData });
     }
     if (action === "list") {
-      const { data, error } = await service.from("directory_candidates").select("id,name,candidate_type,locality,address,website,description,phone,email,contact_person,opening_hours,target_section,target_category_id,source_label,source_url,source_checked_at,verification_status,publication_status,requires_self_submission,notes,created_at").order("candidate_type", { ascending: true }).order("name", { ascending: true });
+      const { data, error } = await service.from("directory_candidates").select("id,name,candidate_type,locality,address,postal_code,latitude,longitude,osm_type,osm_id,website,description,phone,email,contact_person,opening_hours,target_section,target_category_id,source_label,source_url,source_checked_at,verification_status,publication_status,requires_self_submission,notes,created_at").order("candidate_type", { ascending: true }).order("name", { ascending: true });
       if (error) return reply({ error: "Nie udało się pobrać kandydatów: " + error.message }, 500);
       const { data: categories, error: categoriesError } = await service.from("categories").select("id,name").order("name", { ascending: true });
       if (categoriesError) return reply({ error: "Nie udało się pobrać kategorii: " + categoriesError.message }, 500);
@@ -49,7 +49,7 @@ Deno.serve(async (req: Request) => {
     if (action === "update") {
       const id = String(body.id || "");
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return reply({ error: "Nieprawidłowy identyfikator wpisu." }, 400);
-      const allowed = ["name","candidate_type","locality","address","website","description","phone","email","contact_person","opening_hours","target_section","target_category_id","source_label","source_url","notes","requires_self_submission"];
+      const allowed = ["name","candidate_type","locality","address","postal_code","latitude","longitude","website","description","phone","email","contact_person","opening_hours","target_section","target_category_id","source_label","source_url","notes","requires_self_submission"];
       const patch: Record<string, unknown> = {};
       for (const key of allowed) if (Object.prototype.hasOwnProperty.call(body, key)) patch[key] = body[key] === "" ? null : body[key];
       if (typeof patch.name !== "undefined" && (typeof patch.name !== "string" || !patch.name.trim())) return reply({ error: "Nazwa podmiotu jest wymagana." }, 400);
@@ -82,7 +82,8 @@ Deno.serve(async (req: Request) => {
         if (match) duplicateName = match.name;
         else {
           const { error } = await service.from("health_places").insert({
-            name: candidate.name, type: "fire_station", address: candidate.address || candidate.locality || null,
+            name: candidate.name, type: "fire_station", address: candidate.address || candidate.locality || null, postal_code: candidate.postal_code || null,
+            latitude: candidate.latitude ?? null, longitude: candidate.longitude ?? null,
             phone: candidate.phone || null, email: candidate.email || null, website: candidate.website || candidate.source_url || null,
             description: sourceDescription, status: "approved"
           });
@@ -98,7 +99,8 @@ Deno.serve(async (req: Request) => {
         else {
           const { error } = await service.from("ngo_entries").insert({
             category, name: candidate.name, url: candidate.website || candidate.source_url,
-            description: sourceDescription, address: candidate.address || candidate.locality || null,
+            description: sourceDescription, address: candidate.address || candidate.locality || null, postal_code: candidate.postal_code || null,
+            latitude: candidate.latitude ?? null, longitude: candidate.longitude ?? null,
             phone: candidate.phone || null, email: candidate.email || null, contact_person: candidate.contact_person || null,
             status: "approved"
           });
