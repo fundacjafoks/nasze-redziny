@@ -1064,7 +1064,7 @@ function renderHealth(){var q=poiText($("#healthSearch").value).toLocaleLowerCas
 function renderBusinesses(){var q=poiText($("#businessSearch").value).toLocaleLowerCase("pl"),list=BUSINESSES.filter(function(p){return !q||[p.name,p.address,p.city,p.phone,p.email,p.website,p.facebook_url,p.category_label,p.shop,p.craft,p.office,p.amenity,p.tourism].join(" ").toLocaleLowerCase("pl").indexOf(q)>-1});renderDirectoryList("businessList","business",list);updatePoiMap("business",list)}
 function loadPoi(){HEALTH=[];BUSINESSES=[];renderHealth();renderBusinesses();if(window.nrLoadRemote)window.nrLoadRemote()}window.nrReloadPoi=loadPoi;
 $("#healthSearch").addEventListener("input",renderHealth);$("#healthType").addEventListener("change",renderHealth);$("#businessSearch").addEventListener("input",renderBusinesses);window.addEventListener("online",function(){renderHealth();renderBusinesses()});
-loadPoi();if(typeof renderNgo==="function")renderNgo();
+setTimeout(function(){loadPoi();if(typeof renderNgo==="function")renderNgo()},0);
 
 var VIEWS=TABS.map(function(t){return t[0]}).concat(["dostepnosc","ngo","autobusy","msze","zdrowie","firmy","dodaj","autor","ogloszenia"]);
 var NR_PARISHES={redziny:"Rędziny – św. Otylia",rudniki:"Rudniki – Miłosierdzia Bożego",koscielec:"Kościelec – NMP Różańcowej",konin:"Konin – Podwyższenia Krzyża Świętego"};
