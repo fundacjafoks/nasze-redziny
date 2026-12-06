@@ -128,9 +128,12 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.tile:active{transform:none}}
 
 /* Jednolity pasek nawigacji i zgłoszeń w katalogach */
-.directory-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
-.directory-actions .btn{min-width:112px;flex:1 1 auto;margin:0}
+.directory-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.directory-actions .btn{min-width:112px;min-height:46px;flex:1 1 auto;margin:0;padding:10px 18px;border-radius:999px;font-size:.94rem;font-weight:650;letter-spacing:.005em;box-shadow:0 1px 3px #00000012;transition:filter .15s ease,transform .15s ease}
+.directory-actions .btn:active{transform:scale(.985)}
 .directory-actions .btn.call{background:var(--sun);color:var(--onsun)}
+.directory-actions .btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media(max-width:380px){.directory-actions{gap:8px}.directory-actions .btn{min-width:0;padding:10px 12px;font-size:.88rem}}
 .directory-list{min-width:0}
 </style>
 
