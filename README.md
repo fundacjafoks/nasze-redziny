@@ -1,8 +1,10 @@
 # Nasze Rędziny
 
+**[Otwórz aplikację w przeglądarce](https://fundacjafoks.github.io/nasze-redziny/)** · **[Pobierz aplikację na Androida (APK)](https://github.com/fundacjafoks/nasze-redziny/releases/download/apk-latest/app-release.apk)**
+
+
 **Nasze Rędziny** to aplikacja informacyjna dla mieszkańców gminy Rędziny, przygotowana przez Fundację Oświatowo-Kulturalno-Sportową „FOKS”. Jej celem jest ułatwienie dostępu do lokalnych informacji, usług publicznych, komunikatów i przydatnych kontaktów.
 
-**[Otwórz aplikację](https://fundacjafoks.github.io/nasze-redziny/)**
 
 ## Najważniejsze funkcje
 
