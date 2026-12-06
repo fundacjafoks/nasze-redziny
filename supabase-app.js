@@ -91,7 +91,7 @@ function loadRemote(){return Promise.all([
 ]).then(function(a){if(window.nrNavSetData){window.nrNavSetData('firmy',a[0]);window.nrNavSetData('zdrowie',a[1])}var cc=a[0].map(companyToPoi),hh=a[1].map(healthToPoi);window.BUSINESSES=cc;window.HEALTH=hh;if(window.renderHealth)window.renderHealth();if(window.renderBusinesses)window.renderBusinesses()})}
 window.nrLoadRemote=loadRemote;
 function isMinimalHealthType(type){return type==='hydrant'||type==='aed'}
-function geocodeHealthAddress(address){if(!address)return Promise.resolve(null);var q=String(address).trim()+', Rędziny, Polska';return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=pl&q='+encodeURIComponent(q),{headers:{'Accept-Language':'pl'}}).then(function(r){if(!r.ok)throw new Error('Geokodowanie niedostępne');return r.json()}).then(function(rows){if(!rows||!rows.length)return null;var latitude=Number(rows[0].lat),longitude=Number(rows[0].lon);return Number.isFinite(latitude)&&Number.isFinite(longitude)?{latitude:latitude,longitude:longitude}:null}).catch(function(){return null})}
+function geocodeHealthAddress(address){var query=nrGeocodeQueryForLocalAddress(address);return query?nrGeocodeQueued(query):Promise.resolve(null)}
 function toggleHealthExtra(form,type){if(!form)return;var minimal=isMinimalHealthType(type);form.querySelectorAll('[data-health-extra="contact"]').forEach(function(n){n.hidden=minimal});form.querySelectorAll('[data-health-extra="hours"]').forEach(function(n){n.hidden=type==='hydrant'})}
 function addHealthSubmission(e){
  e.preventDefault();
@@ -215,13 +215,22 @@ function saveAdminEdit(form){
 function loadAdminNgo(){return api('/rest/v1/ngo_entries?select=*&order=category.asc,name.asc').then(function(rows){return rows||[]}).then(function(rows){el('nrAdminNgo').innerHTML=rows.length?rows.map(function(x){var others=rows.filter(function(y){return y.id!==x.id});return '<article class="card"><b>'+esc(x.name)+'</b><p>'+esc(x.category)+' · '+esc(x.url||'')+'</p><p>'+esc(x.address||'Brak adresu')+(x.latitude!=null&&x.longitude!=null?' · lokalizacja na mapie':' · brak współrzędnych')+'</p>'+(x.latitude==null||x.longitude==null?'<button class="btn sm" type="button" data-ngo-geocode="'+esc(x.id)+'" data-ngo-address="'+esc(x.address||'')+'">Ustal współrzędne z adresu</button> ':'')+adminEditForm('ngo',x,[['category','Kategoria'],['name','Nazwa'],['url','Strona WWW'],['facebook_url','Facebook'],['description','Opis',true],['address','Adres'],['contact_person','Osoba kontaktowa'],['phone','Telefon'],['email','Publiczny e-mail'],['latitude','Szerokość geograficzna'],['longitude','Długość geograficzna']])+(others.length?'<div class="card"><label>Scal ten wpis z:</label><select data-ngo-merge-target="'+esc(x.id)+'"><option value="">Wybierz drugi wpis</option>'+others.map(function(y){return '<option value="'+esc(y.id)+'">'+esc(y.name)+' · '+esc(y.category)+'</option>'}).join('')+'</select><button class="btn sm" type="button" data-ngo-merge="'+esc(x.id)+'">Scal wybrany wpis z tym</button></div>':'')+'<button class="btn sm" type="button" data-ngo-delete="'+esc(x.id)+'">Usuń wpis</button></article>'}).join(''):'<p class="meta">Brak wpisów w spisie NGO.</p>';if(window.renderNgo)window.renderNgo(rows)}).catch(function(err){status('nrAdminStatus','Nie można pobrać spisu NGO: '+err.message,true)})}
 function mergeNgo(primaryId,duplicateId){if(!duplicateId||primaryId===duplicateId){status('nrAdminStatus','Wybierz inny wpis do scalenia.',true);return}if(!window.confirm('Scalić wybrany wpis z rekordem głównym? Brakujące dane zostaną uzupełnione, a drugi rekord usunięty.'))return;api('/rest/v1/ngo_entries?select=*&id=in.('+encodeURIComponent(primaryId)+','+encodeURIComponent(duplicateId)+')').then(function(rows){var main=rows.find(function(x){return String(x.id)===String(primaryId)}),dup=rows.find(function(x){return String(x.id)===String(duplicateId)});if(!main||!dup)throw new Error('Nie znaleziono obu wpisów. Odśwież listę.');var merged={};['category','name','url','facebook_url','description','address','contact_person','phone','email','latitude','longitude'].forEach(function(k){if((main[k]===null||main[k]===undefined||main[k]==='')&&dup[k]!==null&&dup[k]!==undefined&&dup[k]!=='')merged[k]=dup[k]});return api('/rest/v1/ngo_entries?id=eq.'+encodeURIComponent(primaryId),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(merged)}).then(function(){return api('/rest/v1/ngo_entries?id=eq.'+encodeURIComponent(duplicateId),{method:'DELETE'})})}).then(function(){status('nrAdminStatus','Wpisy NGO scalono.');loadAdminNgo();loadRemote()}).catch(function(err){status('nrAdminStatus','Nie udało się scalić wpisów: '+err.message,true)})}
 var nrNgoGeocodeQueue=Promise.resolve();
-function geocodeNgoAddress(address){
- if(!address)return Promise.resolve(null);
- var q=String(address).trim()+", gmina Rędziny, Polska";
- var run=function(){return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=pl&q="+encodeURIComponent(q),{headers:{"Accept-Language":"pl"}}).then(function(r){if(!r.ok)throw new Error("Geokodowanie niedostępne");return r.json()}).then(function(rows){if(!rows||!rows.length)return null;var lat=Number(rows[0].lat),lon=Number(rows[0].lon);return isFinite(lat)&&isFinite(lon)?{latitude:lat,longitude:lon}:null})};
+function nrGeocodeQueued(query){
+ var run=function(){return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=pl&q="+encodeURIComponent(query),{headers:{"Accept-Language":"pl"}}).then(function(r){if(!r.ok)throw new Error("Geokodowanie niedostępne");return r.json()}).then(function(rows){if(!rows||!rows.length)return null;var lat=Number(rows[0].lat),lon=Number(rows[0].lon);return Number.isFinite(lat)&&Number.isFinite(lon)?{latitude:lat,longitude:lon}:null})};
  var task=nrNgoGeocodeQueue.then(run,run);
  nrNgoGeocodeQueue=task.then(function(){return new Promise(function(resolve){setTimeout(resolve,1100)})},function(){return new Promise(function(resolve){setTimeout(resolve,1100)})});
  return task.catch(function(){return null});
+}
+function nrGeocodeQueryForLocalAddress(address){
+ var raw=String(address||"").trim();
+ if(!raw)return "";
+ var hasLocality=/\\b(?:Rędziny|Redziny|Konin|Kościelec|Koscielec|Rudniki|Karolina)\\b/i.test(raw);
+ if(/\\bPolska\\b/i.test(raw))return raw;
+ return raw+(hasLocality?", Polska":", gmina Rędziny, Polska");
+}
+function geocodeNgoAddress(address){
+ var query=nrGeocodeQueryForLocalAddress(address);
+ return query?nrGeocodeQueued(query):Promise.resolve(null);
 }
 function decideNgo(id,approved){decidePendingSubmission("ngo",id,approved)}
 
