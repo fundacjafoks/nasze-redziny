@@ -6,14 +6,14 @@ function loadMapLibre(){
  if(libPromise)return libPromise;
  libPromise=new Promise(function(resolve,reject){
   var css=document.querySelector('link[data-nr-maplibre-css]');
-  if(!css){css=document.createElement("link");css.rel="stylesheet";css.href="maplibre-gl.css";css.setAttribute("data-nr-maplibre-css","1");document.head.appendChild(css)}
-  var s=document.createElement("script");s.src="maplibre-gl.js";
+  if(!css){css=document.createElement("link");css.rel="stylesheet";css.href=new URL("maplibre-gl.css",document.baseURI).href;css.setAttribute("data-nr-maplibre-css","1");document.head.appendChild(css)}
+  var s=document.createElement("script");s.src=new URL("maplibre-gl.js",document.baseURI).href;
   s.onload=function(){if(window.maplibregl)resolve(window.maplibregl);else reject(new Error("Lokalna biblioteka MapLibre jest uszkodzona"))};
   s.onerror=function(){reject(new Error("Brak lokalnej biblioteki MapLibre — nie można uruchomić mapy offline"))};
   document.head.appendChild(s);
  });return libPromise;
 }
-function loadBase(){if(dataPromise)return dataPromise;dataPromise=fetch("offline-map.geojson",{cache:"force-cache"}).then(function(r){if(!r.ok)throw new Error("Brak lokalnych danych mapy");return r.json()}).then(function(data){if(!data||data.type!=="FeatureCollection"||!Array.isArray(data.features)||data.features.length<100)throw new Error("Lokalna mapa OSM jest niekompletna");return data});return dataPromise}
+function loadBase(){if(dataPromise)return dataPromise;var url=new URL("offline-map.geojson",document.baseURI).href;dataPromise=fetch(url,{method:"HEAD",cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("Dane OSM niedostępne ("+r.status+"): "+url);return url}).catch(function(e){dataPromise=null;throw new Error("Nie można pobrać offline-map.geojson: "+(e&&e.message||e))});return dataPromise}
 function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function text(v){return String(v==null?"":v).trim()}
 function coords(p){var a=Number(p.lat),b=Number(p.lon);return p.lat!=null&&p.lon!=null&&isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180?[b,a]:null}
@@ -120,7 +120,7 @@ function update(kind,list){
   if(points.length){if(points.length===1)state.map.flyTo({center:points[0].ll,zoom:16,duration:0});else{var bounds=new ml.LngLatBounds();points.forEach(function(x){bounds.extend(x.ll)});state.map.fitBounds(bounds,{padding:45,maxZoom:15,duration:0})}status.textContent="Na mapie: "+points.length+" z "+rows.length+" pozycji. Offline: Rędziny i okolica do 25 km; poza tym obszarem podkład OSM wymaga internetu."}
   else{state.map.fitBounds(BOUNDS,{padding:20,duration:0});status.textContent=rows.length===0?"Brak pozycji pasujących do wyszukiwania.":"Wybrane wpisy nie mają współrzędnych GPS i nie są widoczne jako pinezki."}
   state.map.resize();
- }).catch(function(err){console.error(err);status.textContent="Nie udało się uruchomić lokalnej mapy. Sprawdź, czy pliki MapLibre i dane OSM zostały pobrane do aplikacji."});
+ }).catch(function(err){console.error(err);status.textContent="Nie udało się uruchomić mapy lokalnej: "+(err&&err.message?err.message:"nieznany błąd")});
 }
 window.updatePoiMap=update;
 window.poiMaps=maps;
