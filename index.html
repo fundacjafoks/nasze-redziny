@@ -960,7 +960,7 @@ function openPoiListItem(kind,index,attempt){
   if(!coords){var external=poiMap(row);if(external)window.open(external,"_blank","noopener");return}
   var search=document.getElementById("unifiedMapSearch"),filter=document.getElementById("unifiedMapFilter"),details=document.getElementById("unifiedMapDetails");
   if(filter)filter.value=kind;if(search)search.value=poiText(row.name);go("mapa");renderUnifiedMapList();if(details)details.open=true;
-  setTimeout(function(){var marker=unifiedMapState.markers&&unifiedMapState.markers.getLayers().find(function(m){return m._unifiedIndex===0});if(marker&&unifiedMapState.map){unifiedMapState.map.setView(marker.getLatLng(),16);marker.openPopup()}},300);
+  var target=unifiedMapState.visible[0];openUnifiedMap().then(function(ready){if(ready)focusUnifiedMapRow(target)});
   return;
  }
  if(!coords){if(status)status.textContent="Ten wpis nie ma przypisanych współrzędnych GPS. Nie można wskazać pinezki na mapie; adres wymaga uzupełnienia.";return}
@@ -1041,11 +1041,11 @@ function renderUnifiedMapMarkers(fit){
 }
 function openUnifiedMap(){
  var details=document.getElementById("unifiedMapDetails"),status=document.getElementById("unifiedMapStatus");
- if(!details||!details.open)return;
- if(!navigator.onLine){if(status)status.textContent="Brak internetu — lista miejsc działa, ale mapa wymaga połączenia z internetem.";return}
- loadLeaflet().then(function(L){
-  if(!details.open)return;
-  var el=document.getElementById("unifiedMap");if(!el)return;
+ if(!details||!details.open)return Promise.resolve(false);
+ if(!navigator.onLine){if(status)status.textContent="Brak internetu — lista miejsc działa, ale mapa wymaga połączenia z internetem.";return Promise.resolve(false)}
+ return loadLeaflet().then(function(L){
+  if(!details.open)return false;
+  var el=document.getElementById("unifiedMap");if(!el)return false;
   if(!unifiedMapState.map){
    unifiedMapState.map=L.map(el,{zoomControl:true,scrollWheelZoom:false,preferCanvas:true}).setView([50.86,19.22],13);
    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,updateWhenIdle:true,keepBuffer:2,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(unifiedMapState.map);
@@ -1054,8 +1054,12 @@ function openUnifiedMap(){
    document.getElementById("unifiedMapZoomOut").addEventListener("click",function(){unifiedMapState.map&&unifiedMapState.map.zoomOut()});
    document.getElementById("unifiedMapReset").addEventListener("click",function(){renderUnifiedMapMarkers(true)});
   }
-  setTimeout(function(){if(unifiedMapState.map){unifiedMapState.map.invalidateSize({animate:false});renderUnifiedMapMarkers(true)}},80);
- }).catch(function(err){if(status)status.textContent="Nie udało się załadować mapy. Lista miejsc nadal działa. "+err.message});
+  return new Promise(function(resolve){setTimeout(function(){if(!details.open||!unifiedMapState.map){resolve(false);return}unifiedMapState.map.invalidateSize({animate:false});renderUnifiedMapMarkers(true);resolve(true)},80)});
+ }).catch(function(err){if(status)status.textContent="Nie udało się załadować mapy. Lista miejsc nadal działa. "+err.message;return false});
+}
+function focusUnifiedMapRow(row){
+ var index=unifiedMapState.visible.indexOf(row),marker=index>=0&&unifiedMapState.markers&&unifiedMapState.markers.getLayers().find(function(m){return m._unifiedIndex===index});
+ if(marker&&unifiedMapState.map){unifiedMapState.map.setView(marker.getLatLng(),16);marker.openPopup()}
 }
 function closeUnifiedMap(){if(unifiedMapState.map){unifiedMapState.map.remove();unifiedMapState.map=null;unifiedMapState.markers=null}}
 document.getElementById("unifiedMapDetails").addEventListener("toggle",function(){if(this.open)openUnifiedMap();else closeUnifiedMap()});
@@ -1068,9 +1072,7 @@ document.addEventListener("click",function(e){
  if(!row)return;
  if(!poiCoords(row)){var url=poiMap(row);if(url)window.open(url,"_blank","noopener");return}
  if(details&&!details.open)details.open=true;
- openUnifiedMap();
- var focus=function(){var marker=unifiedMapState.markers&&unifiedMapState.markers.getLayers().find(function(m){return m._unifiedIndex===index});if(marker&&unifiedMapState.map){unifiedMapState.map.setView(marker.getLatLng(),16);marker.openPopup()}};
- setTimeout(focus,250);
+ openUnifiedMap().then(function(ready){if(ready)focusUnifiedMapRow(row)});
 });
 
 var NR_PARISHES={redziny:"Rędziny – św. Otylia",rudniki:"Rudniki – Miłosierdzia Bożego",koscielec:"Kościelec – NMP Różańcowej",konin:"Konin – Podwyższenia Krzyża Świętego"};
