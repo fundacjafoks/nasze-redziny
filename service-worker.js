@@ -5,6 +5,7 @@ var OPTIONAL_ASSETS=[
  "./supabase-config.js",
  "./supabase-app.js",
  "./news.json",
+ "./bip-news.json",
  "./schedule.json",
  "./gzk-data.json",
  "./informator_gminny.json",

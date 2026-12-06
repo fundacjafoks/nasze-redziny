@@ -115,11 +115,21 @@ jobs:
           EOF
           mkdir www assets
           for f in index.html supabase-config.js supabase-app.js splash.jpg news.json schedule.json gzk-data.json \
-                   informator_gminny.json \
+                   informator_gminny.json bip-news.json \
                    senior.html senior.css senior.js \
                    standardy.html standardy.css standardy.js standardy-tresc.js \
                    standardy-ochrony-maloletnich.pdf app-version.json service-worker.js; do
             if [ -f "../$f" ]; then cp "../$f" "www/$f"; else echo "::warning::Brak pliku $f w repo, pomijam"; fi
+          done
+          for data_file in news.json bip-news.json; do
+            if [ ! -s "www/$data_file" ]; then
+              echo "::error::Brakuje lokalnej kopii $data_file — przerywam budowanie APK."
+              exit 1
+            fi
+            python3 -m json.tool "www/$data_file" >/dev/null || {
+              echo "::error::Plik $data_file nie zawiera poprawnego JSON."
+              exit 1
+            }
           done
           convert ../icon.jpg -resize 1024x1024 -gravity center -background "#F7F3E7" -extent 1024x1024 PNG32:assets/icon-only.png
           convert ../icon.jpg -resize 720x720 -gravity center -background "#F7F3E7" -extent 1024x1024 PNG32:assets/icon-foreground.png
@@ -129,13 +139,20 @@ jobs:
           (function(){
             var f = window.fetch.bind(window);
             var B = "https://fundacjafoks.github.io/nasze-redziny/";
-            var TIMEOUT = 25000;
+            var DATA = {"news.json":1,"bip-news.json":1,"schedule.json":1,"informator_gminny.json":1};
+            var TIMEOUT = 12000;
             window.fetch = function(u, o) {
-              var m = typeof u === "string" && u.match(/(news|schedule|informator_gminny)\.json/);
-              if (!m) return f(u, o);
-              var name = m[0];
-              var q = u.indexOf("?") > -1 ? u.slice(u.indexOf("?")) : "";
-              var online = u.indexOf("http") === 0 ? u : B + name + q;
+              var raw = typeof u === "string" ? u : (u && u.url) || "";
+              var parsed, name;
+              try {
+                parsed = new URL(raw, location.href);
+                name = parsed.pathname.split("/").pop();
+              } catch(e) {
+                return f(u, o);
+              }
+              if (!DATA[name]) return f(u, o);
+              var online = parsed.origin === "https://fundacjafoks.github.io"
+                ? parsed.href : B + name + parsed.search;
               var ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
               var t = ctl ? setTimeout(function(){ ctl.abort(); }, TIMEOUT) : null;
               var opts = ctl ? Object.assign({}, o || {}, { signal: ctl.signal }) : o;
@@ -145,13 +162,17 @@ jobs:
                 return r;
               }).catch(function(){
                 if (t) clearTimeout(t);
-                return f(name, o);
+                var fallbackOpts = Object.assign({}, o || {});
+                delete fallbackOpts.signal;
+                return f(name, fallbackOpts);
               });
             };
           })();
           EOF
           sed -i '0,/<head[^>]*>/s|<head[^>]*>|&\n<script src="app-bridge.js"></script>|' www/index.html
           grep -q 'app-bridge.js' www/index.html || { echo "::error::Nie udało się wstrzyknąć app-bridge.js do index.html"; exit 1; }
+          grep -q '"bip-news.json":1' www/app-bridge.js || { echo "::error::Fallback BIP nie został skonfigurowany"; exit 1; }
+          node --check www/app-bridge.js
           npm install
           npx cap add android
           npx capacitor-assets generate --android
@@ -201,26 +222,59 @@ jobs:
           fi
           cd apk/android
           chmod +x gradlew
-          for attempt in 1 2 3; do
-            echo "Budowanie APK — próba $attempt/3"
-            if ./gradlew assembleRelease --no-daemon --stacktrace; then
+          for attempt in 1 2 3 4 5; do
+            echo "Budowanie APK — próba $attempt/5"
+            if ./gradlew assembleRelease --no-daemon --stacktrace --max-workers=2; then
               exit 0
             fi
-            if [ "$attempt" -lt 3 ]; then
-              wait=$((attempt * 30))
-              echo "Budowanie nie powiodło się. Ponawiam za $wait sekund..."
+            if [ "$attempt" -lt 5 ]; then
+              wait=$((attempt * 60))
+              echo "Budowanie nie powiodło się (możliwy limit repozytorium Maven). Ponawiam za $wait sekund..."
               sleep "$wait"
             fi
           done
-          echo "::error::Budowanie APK nie powiodło się po 3 próbach."
+          echo "::error::Budowanie APK nie powiodło się po 5 próbach."
           exit 1
-      - name: Wydanie
+      - name: Wydanie wersjonowane i aktualizacja linku najnowszego APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -e
+          APK="apk/android/app/build/outputs/apk/release/app-release.apk"
+          NOTES="Wersja aplikacji: $APP_VERSION. Numer Android versionCode: $APP_VERSION_CODE. APK podpisany stałym kluczem aplikacji."
+          # Zachowaj również dotychczasowe wydanie apk-latest (np. 1.0.140),
+          # zanim ruchomy alias zostanie zastąpiony nowym APK.
+          OLD_TITLE="$(gh release view apk-latest --json name --jq .name 2>/dev/null || true)"
+          OLD_VERSION="${OLD_TITLE##* }"
+          if [[ "$OLD_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]{3}$ ]] && ! gh release view "v$OLD_VERSION" >/dev/null 2>&1; then
+            mkdir -p /tmp/previous-apk
+            gh release download apk-latest --pattern app-release.apk --dir /tmp/previous-apk
+            OLD_SHA="$(gh api "repos/$GITHUB_REPOSITORY/commits/apk-latest" --jq .sha)"
+            gh release create "v$OLD_VERSION" /tmp/previous-apk/app-release.apk \
+              --target "$OLD_SHA" --title "Nasze Rędziny $OLD_VERSION" \
+              --notes "Archiwalne APK zachowane automatycznie przed publikacją kolejnej wersji."
+          fi
+          CURRENT_SHA="$(git rev-parse HEAD)"
+          for i in 1 2 3; do
+            if gh release create "v$APP_VERSION" "$APK" --target "$CURRENT_SHA" --title "Nasze Rędziny $APP_VERSION" --notes "$NOTES"; then
+              break
+            fi
+            if [ "$i" -eq 3 ]; then
+              echo "::error::Nie udało się utworzyć trwałego wydania v$APP_VERSION."
+              exit 1
+            fi
+            echo "Tworzenie wydania wersjonowanego nieudane (próba $i), ponawiam"; sleep 15
+          done
+          # Trwałe wydanie vX.Y.ZZZ powstaje jako pierwsze. Alias apk-latest
+          # można odtworzyć bez utraty poprzednich, wersjonowanych APK.
           gh release delete apk-latest -y --cleanup-tag || true
           for i in 1 2 3; do
-            gh release create apk-latest apk/android/app/build/outputs/apk/release/app-release.apk \
-              --title "Nasze Rędziny $APP_VERSION" --notes "Wersja aplikacji: $APP_VERSION. Numer Android versionCode: $APP_VERSION_CODE. APK podpisany stałym kluczem aplikacji." && break
-            echo "Próba $i nieudana, ponawiam"; sleep 15
+            if gh release create apk-latest "$APK" --title "Najnowsze APK — Nasze Rędziny $APP_VERSION" --notes "$NOTES"; then
+              exit 0
+            fi
+            if [ "$i" -eq 3 ]; then
+              echo "::error::Wydanie v$APP_VERSION istnieje, ale nie udało się odświeżyć linku apk-latest."
+              exit 1
+            fi
+            echo "Aktualizacja aliasu apk-latest nieudana (próba $i), ponawiam"; sleep 15
           done
