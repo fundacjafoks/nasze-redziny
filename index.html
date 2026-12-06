@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1d4d3b">
-<script>try{var _t=localStorage.getItem("theme"),_f=localStorage.getItem("fz"),_cb=localStorage.getItem("cardBg");if(_t&&_t!=="auto")document.documentElement.setAttribute("data-theme",_t);if(_f)document.documentElement.style.setProperty("--fz",_f+"%");if(["white","silver","red","blue","gold"].indexOf(_cb)>=0)document.documentElement.setAttribute("data-card-bg",_cb)}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("theme"),_f=localStorage.getItem("fz"),_cb=localStorage.getItem("cardBg");if(_t&&_t!=="auto")document.documentElement.setAttribute("data-theme",_t);if(_f)document.documentElement.style.setProperty("--fz",_f+"%");if(["white","silver","red","blue","gold","navy","crimson"].indexOf(_cb)>=0)document.documentElement.setAttribute("data-card-bg",_cb)}catch(e){}</script>
 <style>
 :root{--bg:#eef3f0;--surf:#fff;--ink:#14261f;--mute:#566a61;--line:#d5e0da;--pine:#1d4d3b;--onpine:#fff;--sun:#f2b705;--onsun:#2a2000;--bar:#fff;--ok:#1d7a4d;--no:#a33a2a;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -135,7 +135,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 .directory-list{min-width:0}
 .nr-picker-trigger{border-radius:14px;font-size:1rem}.nr-picker-trigger:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.directory-map-note{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surf);color:var(--mute);font-size:.9rem}.directory-entry{cursor:pointer;margin:10px 0}.directory-entry:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.directory-entry-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.directory-entry-actions .btn{min-height:44px;border-radius:999px}.directory-entry-actions .btn.call{background:var(--sun);color:var(--onsun)}
 .nr-picker-trigger{border-radius:14px;font-size:1rem}.nr-picker-trigger:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.directory-map-note{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surf);color:var(--mute);font-size:.9rem}.directory-entry{cursor:pointer;margin:10px 0}.directory-entry:focus-visible{outline:3px solid var(--focus);outline-offset:3px}.directory-entry-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.directory-entry-actions .btn{min-height:44px;border-radius:999px}.directory-entry-actions .btn.call{background:var(--sun);color:var(--onsun)}
-:root[data-card-bg="white"]{--nr-card-bg:var(--surf)}:root[data-card-bg="silver"]{--nr-card-bg:color-mix(in srgb,var(--surf) 88%,#aeb8c2)}:root[data-card-bg="red"]{--nr-card-bg:color-mix(in srgb,var(--surf) 88%,#d62828)}:root[data-card-bg="blue"]{--nr-card-bg:color-mix(in srgb,var(--surf) 88%,#3a9ed8)}:root[data-card-bg="gold"]{--nr-card-bg:color-mix(in srgb,var(--surf) 88%,#e0ad18)}.card,.tile,.report-choice{background:var(--nr-card-bg,var(--surf))!important}
+:root[data-card-bg="white"]{--nr-card-bg:var(--surf)}:root[data-card-bg="silver"]{--nr-card-bg:color-mix(in srgb,var(--surf) 88%,#aeb8c2)}:root[data-card-bg="red"]{--nr-card-bg:color-mix(in srgb,var(--surf) 88%,#d62828)}:root[data-card-bg="blue"]{--nr-card-bg:color-mix(in srgb,var(--surf) 88%,#3a9ed8)}:root[data-card-bg="gold"]{--nr-card-bg:color-mix(in srgb,var(--surf) 88%,#e0ad18)}:root[data-card-bg="navy"]{--nr-card-bg:color-mix(in srgb,var(--surf) 76%,#102a56)}:root[data-card-bg="crimson"]{--nr-card-bg:color-mix(in srgb,var(--surf) 76%,#c1122f)}.card,.tile,.report-choice{background:var(--nr-card-bg,var(--surf))!important}
 </style>
 
 <style>
@@ -650,7 +650,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <button class="btn sm" data-go="start" aria-label="Wróć do ekranu głównego">← Wróć</button>
   <h1 class="pg">Dostępność</h1>
   <fieldset><legend>Motyw wyglądu</legend><div id="thOpts"></div></fieldset>
-  <fieldset><legend>Kolor tła kart</legend><p class="meta">Wybierz delikatny odcień inspirowany oficjalnymi barwami Gminy Rędziny. Zmienia się wyłącznie tło kart i kafelków — menu rozwijane oraz ikony pozostają bez zmian.</p><div id="cardBgOpts"></div></fieldset>
+  <fieldset><legend>Kolor tła kart</legend><p class="meta">Wybierz kolor tła kart inspirowany barwami Gminy Rędziny lub mocniejszy wariant granatowy albo czerwony. Zmienia się wyłącznie tło kart i kafelków — menu rozwijane oraz ikony pozostają bez zmian.</p><div id="cardBgOpts"></div></fieldset>
   <fieldset><legend>Rozmiar tekstu</legend><div id="fzOpts"></div></fieldset>
   <h2>Uwagi dotyczące dostępności</h2>
   <div class="card">
@@ -1021,12 +1021,12 @@ NR_NAV_SECTIONS.forEach(nrNavRenderCount);
 window.nrNavSetData=nrNavSetData;
 document.addEventListener("click",function(e){var g=e.target.closest("[data-go]");if(g){if(g.dataset.category&&document.getElementById("nrUnifiedCategory")){document.getElementById("nrUnifiedCategory").value=g.dataset.category;document.getElementById("nrUnifiedCategory").dispatchEvent(new Event("change"))}go(g.dataset.go)}});
 var TH=[["auto","Automatyczny (jak w telefonie)"],["light","Jasny"],["dark","Ciemny"],["hc","Wysoki kontrast (żółty na czarnym)"]];
-var CARD_BG=[["white","Białe – standardowe"],["silver","Srebrne"],["red","Czerwone"],["blue","Błękitne"],["gold","Złote"]];
+var CARD_BG=[["white","Białe – standardowe"],["silver","Srebrne"],["red","Czerwone – jasne"],["blue","Błękitne"],["gold","Złote"],["navy","Granatowe"],["crimson","Czerwone – intensywne"]];
 var FZ=[["100","Standardowy (100%)"],["125","Większy (125%)"],["150","Duży (150%)"],["200","Bardzo duży (200%)"]];
 function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function ld(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
 function setTheme(v){var r=document.documentElement;if(v==="auto")r.removeAttribute("data-theme");else r.setAttribute("data-theme",v);var m=document.querySelector("meta[name=theme-color]");if(m)m.content=v==="hc"?"#000000":"#1d4d3b";sv("theme",v)}
-function setCardBg(v){var allowed=["white","silver","red","blue","gold"];if(allowed.indexOf(v)<0)return;document.documentElement.setAttribute("data-card-bg",v);sv("cardBg",v)}
+function setCardBg(v){var allowed=["white","silver","red","blue","gold","navy","crimson"];if(allowed.indexOf(v)<0)return;document.documentElement.setAttribute("data-card-bg",v);sv("cardBg",v)}
 function setFz(v){document.documentElement.style.setProperty("--fz",v+"%");sv("fz",v)}
 function opts(el,arr,name,cur,fn){el.innerHTML=arr.map(function(a){return'<label class="opt"><input type="radio" name="'+name+'" value="'+a[0]+'"'+(a[0]===cur?" checked":"")+'><span>'+a[1]+'</span></label>'}).join("");el.addEventListener("change",function(e){fn(e.target.value)})}
 opts($("#thOpts"),TH,"theme",ld("theme","auto"),setTheme);
