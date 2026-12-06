@@ -139,7 +139,7 @@ function loadNgo(){
   publishNgoRows(rows);
   // Brakujące współrzędne uzupełniamy w tle; nie blokujemy listy ani pinezek,
   // które już mają zapisane współrzędne.
-  var pending=rows.filter(function(x){return (x.latitude==null||x.longitude==null)&&x.address);
+  var pending=rows.filter(function(x){return (x.latitude==null||x.longitude==null)&&x.address});
   if(!pending.length)return rows;
   return Promise.all(pending.map(function(x){
    return geocodeNgoAddress(x.address).then(function(coords){
