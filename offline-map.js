@@ -23,7 +23,7 @@ function markerHtml(kind,p){
  if(isAster)return '<span style="display:flex;width:40px;height:40px;align-items:center;justify-content:center;border:3px solid #7c3aed;border-radius:50%;background:#fff;box-shadow:0 2px 7px #0008"><span style="font-size:27px;color:#7c3aed">✿</span></span>';
  var symbol="🏪",color="#2563eb";
  if(kind==="ngo"){symbol="👥";color="#16834a";if(isOrchestra){symbol="🎺";color="#0f766e"}if(isNursery){symbol="👶";color="#7c3aed"}}
- if(kind==="health"){var ht=String(p.amenity||p.type||"").toLowerCase(),icons={pharmacy:["💊","#167a52"],clinic:["🏥","#1769aa"],doctors:["🩺","#1769aa"],dentist:["🦷","#1769aa"],veterinary:["🐾","#8b5a2b"],aed:["❤️","#c62828"],fire_station:["🚒","#c62828"],hydrant:["🚰","#d97706"],first_aid:["🩹","#c62828"]};var it=icons[ht]||["＋","#475569"];symbol=it[0];color=it[1]}
+ if(kind==="health"){var ht=String(p.amenity||p.type||"").toLowerCase(),icons={pharmacy:["💊","#167a52"],clinic:["🏥","#1769aa"],doctor:["🩺","#1769aa"],doctors:["🩺","#1769aa"],dentist:["🦷","#1769aa"],veterinary:["🐾","#8b5a2b"],aed:["❤️","#c62828"],fire_station:["🚒","#c62828"],hydrant:["🚰","#d97706"],first_aid:["🩹","#c62828"]};var it=icons[ht]||["＋","#475569"];symbol=it[0];color=it[1]}
  if(p.logo_url&&/^https?:\/\//i.test(String(p.logo_url))&&kind!=="health"&&!isOrchestra&&!isNursery)return '<span style="display:flex;width:38px;height:38px;border:2px solid #fff;border-radius:50%;background:#fff;box-shadow:0 2px 7px #0008;overflow:hidden"><img src="'+esc(p.logo_url)+'" alt="" style="width:100%;height:100%;object-fit:contain"></span>';
  return '<span style="position:relative;display:block;width:40px;height:50px;filter:drop-shadow(0 2px 3px #0005)"><svg viewBox="0 0 48 60" width="40" height="50" aria-hidden="true"><path d="M24 2C11.85 2 2 11.85 2 24c0 14.5 22 34 22 34s22-19.5 22-34C46 11.85 36.15 2 24 2Z" fill="'+color+'" stroke="#fff" stroke-width="3"/><circle cx="24" cy="23" r="14" fill="#fff" fill-opacity=".18"/></svg><span style="position:absolute;left:0;right:0;top:8px;text-align:center;font-size:18px;line-height:28px">'+symbol+'</span></span>';
 }
@@ -51,7 +51,7 @@ function ensureControls(prefix,status,map){
  var id=prefix+"OfflineDownload";if(document.getElementById(id))return;
  var wrap=document.createElement("div");wrap.className="poi-map-controls";wrap.style.marginTop="6px";
  var b=document.createElement("button");b.type="button";b.className="btn sm";b.id=id;b.textContent="Zapisz mapę do offline";
- var info=document.createElement("span");info.className="meta";info.style.fontSize=".82rem";info.textContent="Mapa gminy i ostatnie pinezki";
+ var info=document.createElement("span");info.className="meta";info.style.fontSize=".82rem";info.textContent="Lokalne dane mapy i publiczne punkty";
  b.addEventListener("click",function(){
   if(!navigator.serviceWorker){status.textContent="Ta przeglądarka nie obsługuje zapisu mapy offline.";return}
   b.disabled=true;b.textContent="Zapisywanie…";
@@ -59,7 +59,7 @@ function ensureControls(prefix,status,map){
    if(!event.data||event.data.type!=="OFFLINE_MAP_READY")return;
    navigator.serviceWorker.removeEventListener("message",handler);
    b.disabled=false;
-   if(event.data.ok){b.textContent="Mapa zapisana offline";status.textContent="Biblioteka MapLibre, mapa OpenStreetMap i ostatnio zapisane pinezki są gotowe do pracy bez internetu."}
+   if(event.data.ok){b.textContent="Mapa zapisana offline";status.textContent="Lokalne dane wektorowe gminy, MapLibre i pliki aplikacji zapisano offline. Kafelki rastrowe poza pobranym obszarem wymagają internetu."}
    else{b.textContent="Spróbuj ponownie";status.textContent="Nie udało się zapisać wszystkich plików mapy offline: "+(event.data.error||"błąd pamięci podręcznej")}
   };
   navigator.serviceWorker.addEventListener("message",handler);
@@ -78,7 +78,7 @@ function update(kind,list){
  var prefix=kind==="health"?"healthMap":kind==="business"?"businessMap":"ngoMap",el=document.getElementById(prefix),status=document.getElementById(prefix+"Status");
  if(!el||!status)return;
  var rows=Array.isArray(list)?list.slice():[];
- try{if(rows.length)localStorage.setItem("nr-map-pins-v1-"+kind,JSON.stringify(rows));else{var old=localStorage.getItem("nr-map-pins-v1-"+kind);if(old)rows=JSON.parse(old)}}catch(e){}
+ try{if(rows.length)localStorage.setItem("nr-map-pins-v1-"+kind,JSON.stringify(rows))}catch(e){}
  var points=rows.map(function(p){return {p:p,ll:coords(p)}}).filter(function(x){return x.ll});
  status.textContent="Przygotowywanie mapy gminy…";
  Promise.all([loadMapLibre(),loadBase()]).then(function(res){
