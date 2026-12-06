@@ -1006,7 +1006,7 @@ function unifiedMapRows(){
  return rows;
 }
 function unifiedMapEscape(value){return String(value==null?"":value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
-function refreshUnifiedMapData(){if(!document.getElementById("unifiedMapList"))return;renderUnifiedMapList()}
+function refreshUnifiedMapData(){var view=document.getElementById("v-mapa");if(!view||!view.classList.contains("on"))return;renderUnifiedMapList()}
 function renderUnifiedMapList(){
  var search=document.getElementById("unifiedMapSearch"),filter=document.getElementById("unifiedMapFilter"),box=document.getElementById("unifiedMapList");
  if(!box)return;
@@ -1042,6 +1042,7 @@ function renderUnifiedMapMarkers(fit){
 function openUnifiedMap(){
  var details=document.getElementById("unifiedMapDetails"),status=document.getElementById("unifiedMapStatus");
  if(!details||!details.open)return;
+ if(!navigator.onLine){if(status)status.textContent="Brak internetu — lista miejsc działa, ale mapa wymaga połączenia z internetem.";return}
  loadLeaflet().then(function(L){
   if(!details.open)return;
   var el=document.getElementById("unifiedMap");if(!el)return;
@@ -1060,6 +1061,7 @@ function closeUnifiedMap(){if(unifiedMapState.map){unifiedMapState.map.remove();
 document.getElementById("unifiedMapDetails").addEventListener("toggle",function(){if(this.open)openUnifiedMap();else closeUnifiedMap()});
 document.getElementById("unifiedMapSearch").addEventListener("input",renderUnifiedMapList);
 document.getElementById("unifiedMapFilter").addEventListener("change",renderUnifiedMapList);
+window.addEventListener("online",function(){var details=document.getElementById("unifiedMapDetails");if(details&&details.open&&!unifiedMapState.map)openUnifiedMap()});
 document.addEventListener("click",function(e){
  var button=e.target.closest("[data-unified-map-index]");if(!button)return;
  var index=Number(button.getAttribute("data-unified-map-index")),row=unifiedMapState.visible[index],details=document.getElementById("unifiedMapDetails");
