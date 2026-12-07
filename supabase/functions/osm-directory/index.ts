@@ -66,7 +66,8 @@ Deno.serve(async (req: Request) => {
       await sleep(1100);
       for (const query of queries) {
         try {
-          const params = new URLSearchParams({ format: "jsonv2", limit: "8", countrycodes: "pl", addressdetails: "1" });
+          const params = new URLSearchParams({ format: "jsonv2", limit: "8", addressdetails: "1" });
+          if (/^(polska|poland)$/i.test(country)) params.set("countrycodes", "pl");
           if (address) params.set("street", address);
           if (city) params.set("city", city);
           if (postalCode) params.set("postalcode", postalCode);
