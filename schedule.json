@@ -1,6 +1,23 @@
 {
- "updated": "2026-11-28",
+ "updated": "2026-12-07",
  "folder": "2026/09",
+ "pdfs": [
+  "https://redziny.pl/wp-content/uploads/2026/09/Konin.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Koscielec-Karolina.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Koscielec-Madalin.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Marianka-Redzinska-Rudniki-ul.-Willowa.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Redziny-ul.-Baczynskiego-Zeromskiego.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Redziny-ul.-Bankowa-Zabia.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Redziny-ul.-Cicha-Nowa-Pogodna-Spokojna.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Redziny-ul.-Dzialkowiczow-Wiznera.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Redziny-ul.-Kosciuszki.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Czestochowska-Witosa.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Dolna-Grzybowska-Polna-Stawowa.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Dworcowa-Ogrodowa-Pocztowa-Szkolna.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Lawendowa-Mila-Podklolejowa-Stalowa-Wesola.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Lesna-Sloneczna-Warszawska.pdf"
+ ],
  "groups": [
   {
    "name": "Konin",
@@ -35,7 +52,7 @@
    }
   },
   {
-   "name": "Kościelec, Karolina",
+   "name": "Kościelec ul. Krótka, Miodowa, Ogrodowa, Wiatra…",
    "streets": "Kościelec ul. Krótka, Miodowa, Ogrodowa, Wiatrakowa, Wolności, Żabia; Karolina",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Koscielec-Karolina.pdf",
    "dates": {
@@ -67,39 +84,7 @@
    }
   },
   {
-   "name": "Rudniki: Glinianki, Wojska Polskiego, Wodnica",
-   "streets": "Rudniki ul. Glinianki, Wojska Polskiego, Wodnica",
-   "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
-   "dates": {
-    "z": [
-     "2026-10-07",
-     "2026-10-27",
-     "2026-11-23",
-     "2026-12-21"
-    ],
-    "w": [
-     "2026-10-08",
-     "2026-11-10",
-     "2026-12-07"
-    ],
-    "s": [
-     "2026-11-02"
-    ],
-    "b": [
-     "2026-10-01",
-     "2026-10-16",
-     "2026-11-06",
-     "2026-12-01"
-    ],
-    "p": [
-     "2026-10-15",
-     "2026-11-12",
-     "2026-12-10"
-    ]
-   }
-  },
-  {
-   "name": "Kościelec, Madalin",
+   "name": "Kościelec ul. Jana Pawła II, Madalińska, Młyńsk…",
    "streets": "Kościelec ul. Jana Pawła II, Madalińska, Młyńska, Mykanowska, Nowa, Radostkowska, Warszawska; Madalin",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Koscielec-Madalin.pdf",
    "dates": {
@@ -131,7 +116,7 @@
    }
   },
   {
-   "name": "Marianka Rędzińska; Rudniki: Willowa",
+   "name": "Marianka Rędzińska ul. Kwiatowa, Prosta, Sosnow…",
    "streets": "Marianka Rędzińska ul. Kwiatowa, Prosta, Sosnowa, Srebrna, Wiśniowa; Rudniki ul. Willowa",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Marianka-Redzinska-Rudniki-ul.-Willowa.pdf",
    "dates": {
@@ -163,103 +148,7 @@
    }
   },
   {
-   "name": "Rędziny: Bankowa … Żabia",
-   "streets": "Rędziny ul. Bankowa, Cmentarna, Łąkowa, Okupnicka, Piaskowa, Stawowa, Wolności, Wrzosowa, Żabia",
-   "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Redziny-ul.-Bankowa-Zabia.pdf",
-   "dates": {
-    "z": [
-     "2026-10-13",
-     "2026-10-29",
-     "2026-11-30",
-     "2026-12-30"
-    ],
-    "w": [
-     "2026-10-19",
-     "2026-11-19",
-     "2026-12-17"
-    ],
-    "s": [
-     "2026-11-26"
-    ],
-    "b": [
-     "2026-10-05",
-     "2026-10-23",
-     "2026-11-09",
-     "2026-12-07"
-    ],
-    "p": [
-     "2026-10-19",
-     "2026-11-25",
-     "2026-12-21"
-    ]
-   }
-  },
-  {
-   "name": "Rędziny: Cicha, Nowa, Pogodna, Spokojna",
-   "streets": "Rędziny ul. Cicha, Nowa, Pogodna, Spokojna",
-   "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Redziny-ul.-Cicha-Nowa-Pogodna-Spokojna.pdf",
-   "dates": {
-    "z": [
-     "2026-10-14",
-     "2026-10-30",
-     "2026-11-30",
-     "2026-12-30"
-    ],
-    "w": [
-     "2026-10-21",
-     "2026-11-20",
-     "2026-12-18"
-    ],
-    "s": [
-     "2026-11-27"
-    ],
-    "b": [
-     "2026-10-02",
-     "2026-10-22",
-     "2026-11-09",
-     "2026-12-08"
-    ],
-    "p": [
-     "2026-10-20",
-     "2026-11-26",
-     "2026-12-23"
-    ]
-   }
-  },
-  {
-   "name": "Rędziny: Działkowiczów … Wiznera",
-   "streets": "Rędziny ul. Działkowiczów, Fabryczna, Konwaliowa, Morelowa, Radosna, Wesoła, Witosa, Wiznera",
-   "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Redziny-ul.-Dzialkowiczow-Wiznera.pdf",
-   "dates": {
-    "z": [
-     "2026-10-14",
-     "2026-10-30",
-     "2026-11-30",
-     "2026-12-30"
-    ],
-    "w": [
-     "2026-10-21",
-     "2026-11-20",
-     "2026-12-18"
-    ],
-    "s": [
-     "2026-11-27"
-    ],
-    "b": [
-     "2026-10-05",
-     "2026-10-26",
-     "2026-11-09",
-     "2026-12-08"
-    ],
-    "p": [
-     "2026-10-20",
-     "2026-11-26",
-     "2026-12-23"
-    ]
-   }
-  },
-  {
-   "name": "Rędziny: Baczyńskiego … Żeromskiego",
+   "name": "Rędziny ul. Baczyńskiego, Brzozowa, Dębowa, Her…",
    "streets": "Rędziny ul. Baczyńskiego, Brzozowa, Dębowa, Herberta, Jabłoniowa, Jaskrowska, Kocha, Lipowa, Miłosza, Mstowska, Nałkowskiej, Ołowianka, Orzeszkowej, Polna, Prusa, Reymonta, Sienkiewicza, Słowackiego, Szkolna, Wyspiańskiego, Zapolskiej, Żeromskiego",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Redziny-ul.-Baczynskiego-Zeromskiego.pdf",
    "dates": {
@@ -291,7 +180,103 @@
    }
   },
   {
-   "name": "Rędziny: Kościuszki",
+   "name": "Rędziny ul. Bankowa, Cmentarna, Łąkowa, Okupnic…",
+   "streets": "Rędziny ul. Bankowa, Cmentarna, Łąkowa, Okupnicka, Piaskowa, Stawowa, Wolności, Wrzosowa, Żabia",
+   "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Redziny-ul.-Bankowa-Zabia.pdf",
+   "dates": {
+    "z": [
+     "2026-10-13",
+     "2026-10-29",
+     "2026-11-30",
+     "2026-12-30"
+    ],
+    "w": [
+     "2026-10-19",
+     "2026-11-19",
+     "2026-12-17"
+    ],
+    "s": [
+     "2026-11-26"
+    ],
+    "b": [
+     "2026-10-05",
+     "2026-10-23",
+     "2026-11-09",
+     "2026-12-07"
+    ],
+    "p": [
+     "2026-10-19",
+     "2026-11-25",
+     "2026-12-21"
+    ]
+   }
+  },
+  {
+   "name": "Rędziny ul. Cicha, Nowa, Pogodna, Spokojna",
+   "streets": "Rędziny ul. Cicha, Nowa, Pogodna, Spokojna",
+   "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Redziny-ul.-Cicha-Nowa-Pogodna-Spokojna.pdf",
+   "dates": {
+    "z": [
+     "2026-10-14",
+     "2026-10-30",
+     "2026-11-30",
+     "2026-12-30"
+    ],
+    "w": [
+     "2026-10-21",
+     "2026-11-20",
+     "2026-12-18"
+    ],
+    "s": [
+     "2026-11-27"
+    ],
+    "b": [
+     "2026-10-02",
+     "2026-10-22",
+     "2026-11-09",
+     "2026-12-08"
+    ],
+    "p": [
+     "2026-10-20",
+     "2026-11-26",
+     "2026-12-23"
+    ]
+   }
+  },
+  {
+   "name": "Rędziny ul. Działkowiczów, Fabryczna, Konwaliow…",
+   "streets": "Rędziny ul. Działkowiczów, Fabryczna, Konwaliowa Morelowa, Radosna, Wesoła, Witosa, Wiznera",
+   "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Redziny-ul.-Dzialkowiczow-Wiznera.pdf",
+   "dates": {
+    "z": [
+     "2026-10-14",
+     "2026-10-30",
+     "2026-11-30",
+     "2026-12-30"
+    ],
+    "w": [
+     "2026-10-21",
+     "2026-11-20",
+     "2026-12-18"
+    ],
+    "s": [
+     "2026-11-27"
+    ],
+    "b": [
+     "2026-10-05",
+     "2026-10-26",
+     "2026-11-09",
+     "2026-12-08"
+    ],
+    "p": [
+     "2026-10-20",
+     "2026-11-26",
+     "2026-12-23"
+    ]
+   }
+  },
+  {
+   "name": "Rędziny ul. Kościuszki",
    "streets": "Rędziny ul. Kościuszki",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Redziny-ul.-Kosciuszki.pdf",
    "dates": {
@@ -323,7 +308,7 @@
    }
   },
   {
-   "name": "Rudniki: Częstochowska, Witosa",
+   "name": "Rudniki ul. Częstochowska, Lipówka, Mstowska, R…",
    "streets": "Rudniki ul. Częstochowska, Lipówka, Mstowska, Rolnicza, Strażacka, Witosa",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Czestochowska-Witosa.pdf",
    "dates": {
@@ -355,71 +340,7 @@
    }
   },
   {
-   "name": "Rudniki: Dworcowa, Ogrodowa, Pocztowa, Szkolna",
-   "streets": "Rudniki ul. Dworcowa, Ogrodowa, Pocztowa, Szkolna",
-   "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Dworcowa-Ogrodowa-Pocztowa-Szkolna.pdf",
-   "dates": {
-    "z": [
-     "2026-10-14",
-     "2026-10-30",
-     "2026-11-27",
-     "2026-12-29"
-    ],
-    "w": [
-     "2026-10-15",
-     "2026-11-18",
-     "2026-12-16"
-    ],
-    "s": [
-     "2026-11-27"
-    ],
-    "b": [
-     "2026-10-06",
-     "2026-10-26",
-     "2026-11-09",
-     "2026-12-08"
-    ],
-    "p": [
-     "2026-10-16",
-     "2026-11-23",
-     "2026-12-17"
-    ]
-   }
-  },
-  {
-   "name": "Rudniki: Leśna, Słoneczna, Warszawska",
-   "streets": "Rudniki ul. Leśna, Słoneczna, Warszawska",
-   "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Lesna-Sloneczna-Warszawska.pdf",
-   "dates": {
-    "z": [
-     "2026-10-13",
-     "2026-10-29",
-     "2026-11-27",
-     "2026-12-29"
-    ],
-    "w": [
-     "2026-10-15",
-     "2026-11-18",
-     "2026-12-16"
-    ],
-    "s": [
-     "2026-11-26"
-    ],
-    "b": [
-     "2026-10-06",
-     "2026-10-26",
-     "2026-11-09",
-     "2026-12-07"
-    ],
-    "p": [
-     "2026-10-16",
-     "2026-11-23",
-     "2026-12-17"
-    ]
-   }
-  },
-  {
-   "name": "Rudniki: Dolna, Grzybowska, Polna, Stawowa",
+   "name": "Rudniki ul. Dolna, Grzybowska, Polna, Stawowa",
    "streets": "Rudniki ul. Dolna, Grzybowska, Polna, Stawowa",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Dolna-Grzybowska-Polna-Stawowa.pdf",
    "dates": {
@@ -451,7 +372,71 @@
    }
   },
   {
-   "name": "Rudniki: Lawendowa, Miła, Podkolejowa, Stalowa, Wesoła",
+   "name": "Rudniki ul. Dworcowa, Ogrodowa, Pocztowa, Szkol…",
+   "streets": "Rudniki ul. Dworcowa, Ogrodowa, Pocztowa, Szkolna",
+   "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Dworcowa-Ogrodowa-Pocztowa-Szkolna.pdf",
+   "dates": {
+    "z": [
+     "2026-10-14",
+     "2026-10-30",
+     "2026-11-27",
+     "2026-12-29"
+    ],
+    "w": [
+     "2026-10-15",
+     "2026-11-18",
+     "2026-12-16"
+    ],
+    "s": [
+     "2026-11-27"
+    ],
+    "b": [
+     "2026-10-06",
+     "2026-10-26",
+     "2026-11-09",
+     "2026-12-08"
+    ],
+    "p": [
+     "2026-10-16",
+     "2026-11-23",
+     "2026-12-17"
+    ]
+   }
+  },
+  {
+   "name": "Rudniki ul. Glinianki, Wojska Polskiego, Wodnica",
+   "streets": "Rudniki ul. Glinianki, Wojska Polskiego, Wodnica",
+   "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
+   "dates": {
+    "z": [
+     "2026-10-07",
+     "2026-10-27",
+     "2026-11-23",
+     "2026-12-21"
+    ],
+    "w": [
+     "2026-10-08",
+     "2026-11-10",
+     "2026-12-07"
+    ],
+    "s": [
+     "2026-11-02"
+    ],
+    "b": [
+     "2026-10-01",
+     "2026-10-16",
+     "2026-11-06",
+     "2026-12-01"
+    ],
+    "p": [
+     "2026-10-15",
+     "2026-11-12",
+     "2026-12-10"
+    ]
+   }
+  },
+  {
+   "name": "Rudniki ul. Lawendowa, Miła, Podkolejowa, Stalo…",
    "streets": "Rudniki ul. Lawendowa, Miła, Podkolejowa, Stalowa, Wesoła",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Lawendowa-Mila-Podklolejowa-Stalowa-Wesola.pdf",
    "dates": {
@@ -474,6 +459,38 @@
      "2026-10-26",
      "2026-11-10",
      "2026-12-02"
+    ],
+    "p": [
+     "2026-10-16",
+     "2026-11-23",
+     "2026-12-17"
+    ]
+   }
+  },
+  {
+   "name": "Rudniki ul. Leśna, Słoneczna, Warszawska",
+   "streets": "Rudniki ul. Leśna, Słoneczna, Warszawska",
+   "pdf": "https://redziny.pl/wp-content/uploads/2026/09/Rudniki-ul.-Lesna-Sloneczna-Warszawska.pdf",
+   "dates": {
+    "z": [
+     "2026-10-13",
+     "2026-10-29",
+     "2026-11-27",
+     "2026-12-29"
+    ],
+    "w": [
+     "2026-10-15",
+     "2026-11-18",
+     "2026-12-16"
+    ],
+    "s": [
+     "2026-11-26"
+    ],
+    "b": [
+     "2026-10-06",
+     "2026-10-26",
+     "2026-11-09",
+     "2026-12-07"
     ],
     "p": [
      "2026-10-16",
