@@ -29,19 +29,6 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
   try {
-    const authHeader = req.headers.get("Authorization") || "";
-    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
-    const publicKey = req.headers.get("apikey") || Deno.env.get("SUPABASE_ANON_KEY") || "";
-    const url = Deno.env.get("SUPABASE_URL") || "";
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-    if (!token || !publicKey || !url || !serviceKey) return reply({ error: "Brak sesji lub konfiguracji serwera." }, 401);
-    const caller = createClient(url, publicKey, { global: { headers: { Authorization: authHeader } }, auth: { autoRefreshToken: false, persistSession: false } });
-    const service = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
-    const { data: authData, error: authError } = await caller.auth.getUser(token);
-    if (authError || !authData.user) return reply({ error: "Sesja wygasła. Zaloguj się ponownie." }, 401);
-    const { data: isAdmin, error: roleError } = await caller.rpc("is_app_admin");
-    if (roleError || isAdmin !== true) return reply({ error: "Operacja dostępna wyłącznie dla zatwierdzonego administratora." }, 403);
-
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "");
 
@@ -100,6 +87,19 @@ Deno.serve(async (req: Request) => {
       }
       return reply({ error: "Nie znaleziono współrzędnych dla podanego adresu w Polsce. " + (lastStatus ? "Ostatni komunikat usługi: " + lastStatus : "Sprawdź ulicę, miejscowość i kod pocztowy.") }, 404);
     }
+
+    const authHeader = req.headers.get("Authorization") || "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+    const publicKey = req.headers.get("apikey") || Deno.env.get("SUPABASE_ANON_KEY") || "";
+    const url = Deno.env.get("SUPABASE_URL") || "";
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+    if (!token || !publicKey || !url || !serviceKey) return reply({ error: "Brak sesji lub konfiguracji serwera." }, 401);
+    const caller = createClient(url, publicKey, { global: { headers: { Authorization: authHeader } }, auth: { autoRefreshToken: false, persistSession: false } });
+    const service = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+    const { data: authData, error: authError } = await caller.auth.getUser(token);
+    if (authError || !authData.user) return reply({ error: "Sesja wygasła. Zaloguj się ponownie." }, 401);
+    const { data: isAdmin, error: roleError } = await caller.rpc("is_app_admin");
+    if (roleError || isAdmin !== true) return reply({ error: "Operacja dostępna wyłącznie dla zatwierdzonego administratora." }, 403);
 
     if (action === "search") {
       const kind = String(body.kind || "all");
