@@ -235,7 +235,7 @@ function decidePendingSubmission(kind,id,approved){
   }
   if(kind==='health'){
    var typ=normalizeHealthType(x.type);if(!typ)throw new Error('Nieprawidłowy rodzaj punktu zdrowia lub bezpieczeństwa.');
-   var locationPromise=x.latitude!=null&&x.longitude!=null?Promise.resolve({latitude:x.latitude,longitude:x.longitude}):geocodeHealthAddress(x.address);
+   var locationPromise=x.latitude!=null&&x.longitude!=null?Promise.resolve({latitude:x.latitude,longitude:x.longitude}):geocodeHealthAddress(x.address,x.postal_code,x.city,x.country);
    return locationPromise.then(function(coords){
     insert={name:x.place_name,type:typ,address:x.address||null,city:x.city||null,country:x.country||'Polska',postal_code:x.postal_code||null,phone:x.phone||null,email:x.email||null,website:x.website||null,facebook_url:x.facebook_url||null,opening_hours:x.opening_hours||null,description:x.description||null,latitude:coords?coords.latitude:x.latitude,longitude:coords?coords.longitude:x.longitude,status:'approved',source_submission_id:id};
     return api('/rest/v1/health_places?on_conflict=source_submission_id',{method:'POST',headers:{'Prefer':'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(insert)});
@@ -299,7 +299,6 @@ function nrGeocodeQueued(address,postalCode,city,country){
   return null;
  }).catch(function(e){console.warn("Geokodowanie adresu nie powiodło się:",e);return null});
 }
-function nrGeocodeQueryForLocalAddress(address){return nrGeocodeQueryVariants(address)[0]||""}
 function geocodeNgoAddress(address,postalCode,city,country){return nrGeocodeQueued(address,postalCode,city,country)}
 
 function decideNgo(id,approved){decidePendingSubmission("ngo",id,approved)}
