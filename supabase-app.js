@@ -96,10 +96,10 @@ function loadRemote(){
  if(window.renderBusinesses)window.renderBusinesses();
 
  function enrichCoordinates(rows,geocoder,cacheWriter,target,mapper,renderer){
-  var pending=rows.filter(function(x){return (x.latitude==null||x.longitude==null)&&x.address});
+  var pending=rows.filter(function(x){return (x.latitude==null||x.longitude==null)&&(x.address||x.city||x.postal_code)});
   if(!pending.length)return Promise.resolve(rows);
   return Promise.all(pending.map(function(x){
-   return geocoder(x.address).then(function(coords){
+   return geocoder(x.address,x.postal_code,x.city,x.country).then(function(coords){
     if(coords){x.latitude=coords.latitude;x.longitude=coords.longitude}
    }).catch(function(err){console.warn('Nie udało się ustalić współrzędnych wpisu:',err)})
   })).then(function(){
