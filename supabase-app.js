@@ -78,7 +78,7 @@ function submitCorrection(e){
  .catch(function(err){status('nrCorrectionStatus','Nie udało się wysłać poprawki: '+err.message,true)})
  .finally(function(){if(button){button.disabled=false;button.textContent='Wyślij poprawkę'}});
 }
-function companyToPoi(x){return {name:x.name,address:x.address,city:x.city||'Rędziny',phone:x.phone,email:x.email,website:x.website,facebook_url:x.facebook_url,lat:x.latitude,lon:x.longitude,category_label:(x.category&&x.category.name)||x.category_name||'Firma / usługa',source:'Katalog Fundacji FOKS',verified:true,logo_url:x.logo_url}}
+function companyToPoi(x){return {name:x.name,address:x.address,city:x.city||null,phone:x.phone,email:x.email,website:x.website,facebook_url:x.facebook_url,lat:x.latitude,lon:x.longitude,category_label:(x.category&&x.category.name)||x.category_name||'Firma / usługa',source:'Katalog Fundacji FOKS',verified:true,logo_url:x.logo_url}}
 function normalizeHealthType(value){var raw=String(value||'').trim().toLowerCase();if(raw==='doctors')raw='doctor';return ['pharmacy','clinic','doctor','dentist','veterinary','aed','fire_station','hydrant','first_aid','other'].indexOf(raw)>=0?raw:null}
 function healthToPoi(x){var type=normalizeHealthType(x.type)||'other';return {name:x.name,address:x.address,city:'',phone:x.phone,website:x.website,email:x.email,facebook_url:x.facebook_url,opening_hours:x.opening_hours,lat:x.latitude,lon:x.longitude,type:type,amenity:type,source:'Katalog Fundacji FOKS',verified:true}}
 function readCachedHealthPlaces(){try{var rows=JSON.parse(localStorage.getItem('nr-health-places-cache-v1')||'[]');return Array.isArray(rows)?rows:[]}catch(e){return []}}
