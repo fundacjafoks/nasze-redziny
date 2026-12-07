@@ -392,7 +392,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     <form id="nrHealthSubmissionForm">
       <label for="nrHealthName">Nazwa placówki *</label><input id="nrHealthName" required maxlength="150">
       <label for="nrHealthType">Rodzaj placówki *</label><select id="nrHealthType" required><option value="pharmacy">Apteka</option><option value="clinic">Przychodnia</option><option value="doctor">Gabinet lekarski</option><option value="dentist">Gabinet stomatologiczny</option><option value="veterinary">Gabinet weterynaryjny</option><option value="aed">AED – defibrylator</option><option value="fire_station">OSP / remiza</option><option value="hydrant">Hydrant</option><option value="first_aid">Punkt pierwszej pomocy</option></select>
-      <label for="nrHealthAddress">Adres lub dokładna lokalizacja *</label><input id="nrHealthAddress" required maxlength="250" placeholder="Ulica, numer, miejscowość lub opis lokalizacji">
+      <label for="nrHealthAddress">Ulica i numer / dokładna lokalizacja *</label><input id="nrHealthAddress" required maxlength="250"><label for="nrHealthCity">Miejscowość</label><input id="nrHealthCity" maxlength="120"><label for="nrHealthPostalCode">Kod pocztowy</label><input id="nrHealthPostalCode" maxlength="12"><label for="nrHealthCountry">Kraj</label><input id="nrHealthCountry" maxlength="100" value="Polska">
       <label for="nrHealthLatitude">Szerokość geograficzna (opcjonalnie)</label><input id="nrHealthLatitude" type="number" step="any" min="-90" max="90" placeholder="np. 50.8621"><label for="nrHealthLongitude">Długość geograficzna (opcjonalnie)</label><input id="nrHealthLongitude" type="number" step="any" min="-180" max="180" placeholder="np. 19.2201"><p class="meta">Współrzędne pomagają umieścić punkt dokładnie na mapie. Nie wpisuj ich, jeśli nie masz pewności.</p><div data-health-extra="contact">
         <label for="nrHealthPhone">Telefon (opcjonalnie)</label><input id="nrHealthPhone" type="tel" maxlength="40">
         <label for="nrHealthEmail">E-mail (opcjonalnie)</label><input id="nrHealthEmail" type="email" maxlength="254">
@@ -432,7 +432,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <label for="nrContact">Osoba do kontaktu (opcjonalnie)</label><input id="nrContact" maxlength="120">
       <label for="nrPhone">Telefon (opcjonalnie)</label><input id="nrPhone" type="tel" maxlength="40">
       <label for="nrEmail">E-mail (opcjonalnie)</label><input id="nrEmail" type="email" maxlength="254">
-      <label for="nrAddress">Adres (opcjonalnie)</label><input id="nrAddress" maxlength="250">
+      <label for="nrAddress">Ulica i numer</label><input id="nrAddress" maxlength="250"><label for="nrCity">Miejscowość</label><input id="nrCity" maxlength="120"><label for="nrPostalCode">Kod pocztowy</label><input id="nrPostalCode" maxlength="12"><label for="nrCountry">Kraj</label><input id="nrCountry" maxlength="100" value="Polska">
       <label for="nrCategory">Branża</label><select id="nrCategory"><option>Inne</option><option>Gastronomia</option><option>Sklepy</option><option>Usługi</option><option>Budownictwo i remonty</option><option>Transport</option><option>Zdrowie i uroda</option><option>Edukacja</option><option>Sport i rekreacja</option></select>
       <label for="nrWebsite">Strona internetowa (opcjonalnie)</label><input id="nrWebsite" type="url" maxlength="500">
       <label for="nrDescription">Opis działalności (opcjonalnie)</label><textarea id="nrDescription" rows="3" maxlength="2000"></textarea>
@@ -514,7 +514,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <label for="nrUCompanyContact">Osoba do kontaktu (opcjonalnie)</label><input id="nrUCompanyContact" maxlength="120">
       <label for="nrUCompanyPhone">Telefon firmy (opcjonalnie)</label><input id="nrUCompanyPhone" type="tel" maxlength="40">
       <label for="nrUCompanyEmail">E-mail firmy (opcjonalnie)</label><input id="nrUCompanyEmail" type="email" maxlength="254">
-      <label for="nrUCompanyAddress">Adres (opcjonalnie)</label><input id="nrUCompanyAddress" maxlength="250">
+      <label for="nrUCompanyAddress">Ulica i numer</label><input id="nrUCompanyAddress" maxlength="250"><label for="nrUCompanyCity">Miejscowość</label><input id="nrUCompanyCity" maxlength="120"><label for="nrUCompanyPostalCode">Kod pocztowy</label><input id="nrUCompanyPostalCode" maxlength="12"><label for="nrUCompanyCountry">Kraj</label><input id="nrUCompanyCountry" maxlength="100" value="Polska">
       <label for="nrUCompanyType">Branża</label><select id="nrUCompanyType"><option>Inne</option><option>Gastronomia</option><option>Sklepy</option><option>Usługi</option><option>Budownictwo i remonty</option><option>Transport</option><option>Zdrowie i uroda</option><option>Edukacja</option><option>Sport i rekreacja</option></select>
       <label for="nrUCompanyWebsite">Strona internetowa (opcjonalnie)</label><input id="nrUCompanyWebsite" type="url" maxlength="500">
       <label for="nrUCompanyFacebook">Facebook firmy (opcjonalnie)</label><input id="nrUCompanyFacebook" type="url" maxlength="500" placeholder="https://www.facebook.com/…">
@@ -525,7 +525,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <h2>Dane punktu zdrowia lub bezpieczeństwa</h2>
       <label for="nrUHealthName">Nazwa punktu *</label><input id="nrUHealthName" maxlength="150">
       <label for="nrUHealthType">Rodzaj punktu *</label><select id="nrUHealthType"><option value="pharmacy">Apteka</option><option value="clinic">Przychodnia</option><option value="doctor">Gabinet lekarski</option><option value="dentist">Gabinet stomatologiczny</option><option value="veterinary">Gabinet weterynaryjny</option><option value="aed">AED – defibrylator</option><option value="fire_station">OSP / remiza</option><option value="hydrant">Hydrant</option><option value="first_aid">Punkt pierwszej pomocy</option></select>
-      <label for="nrUHealthAddress">Adres lub dokładna lokalizacja *</label><input id="nrUHealthAddress" maxlength="250" placeholder="Ulica, numer, miejscowość lub opis lokalizacji">
+      <label for="nrUHealthAddress">Ulica i numer / dokładna lokalizacja *</label><input id="nrUHealthAddress" maxlength="250"><label for="nrUHealthCity">Miejscowość</label><input id="nrUHealthCity" maxlength="120"><label for="nrUHealthPostalCode">Kod pocztowy</label><input id="nrUHealthPostalCode" maxlength="12"><label for="nrUHealthCountry">Kraj</label><input id="nrUHealthCountry" maxlength="100" value="Polska">
       <label for="nrUHealthLat">Szerokość geograficzna (opcjonalnie)</label><input id="nrUHealthLat" type="number" step="any" min="-90" max="90">
       <label for="nrUHealthLon">Długość geograficzna (opcjonalnie)</label><input id="nrUHealthLon" type="number" step="any" min="-180" max="180">
       <div data-health-extra="contact">
@@ -541,7 +541,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
       <h2>Dane organizacji lub instytucji</h2>
       <label for="nrUNgoCategory">Rodzaj wpisu *</label><select id="nrUNgoCategory"><option value="NGO">NGO – fundacje i stowarzyszenia</option><option value="Instytucje">Instytucje – szkoły, biblioteki i jednostki publiczne</option><option value="Pozostałe profile">Pozostałe profile – inicjatywy lokalne</option><option value="Miejsca kultu">Miejsca kultu – kościoły i kaplice</option><option value="Miejsca kultu">Miejsca kultu – kościoły i kaplice</option></select>
       <label for="nrUNgoName">Nazwa organizacji lub profilu *</label><input id="nrUNgoName" maxlength="180">
-      <label for="nrUNgoAddress">Adres siedziby lub lokalizacji (opcjonalnie)</label><input id="nrUNgoAddress" maxlength="250">
+      <label for="nrUNgoAddress">Ulica i numer</label><input id="nrUNgoAddress" maxlength="250"><label for="nrUNgoCity">Miejscowość</label><input id="nrUNgoCity" maxlength="120"><label for="nrUNgoPostalCode">Kod pocztowy</label><input id="nrUNgoPostalCode" maxlength="12"><label for="nrUNgoCountry">Kraj</label><input id="nrUNgoCountry" maxlength="100" value="Polska">
       <label for="nrUNgoUrl">Strona internetowa (opcjonalnie)</label><input id="nrUNgoUrl" type="url" maxlength="600" placeholder="https://…">
       <label for="nrUNgoFacebook">Facebook organizacji lub instytucji (opcjonalnie)</label><input id="nrUNgoFacebook" type="url" maxlength="600" placeholder="https://www.facebook.com/…">
       <label for="nrUNgoDescription">Krótki opis (opcjonalnie)</label><textarea id="nrUNgoDescription" rows="3" maxlength="1500"></textarea>
@@ -626,7 +626,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
     <form id="nrNgoSubmissionForm">
       <label for="nrNgoCategory">Rodzaj wpisu *</label><select id="nrNgoCategory" required><option value="NGO">NGO – fundacje i stowarzyszenia</option><option value="Instytucje">Instytucje – szkoły, biblioteki i jednostki publiczne</option><option value="Pozostałe profile">Pozostałe profile – inicjatywy lokalne</option></select>
       <label for="nrNgoName">Nazwa organizacji lub profilu *</label><input id="nrNgoName" required maxlength="180">
-      <label for="nrNgoAddress">Adres siedziby lub lokalizacji (opcjonalnie)</label><input id="nrNgoAddress" maxlength="250" placeholder="Ulica, numer, miejscowość"><p class="meta">Podaj adres na terenie gminy Rędziny, jeśli organizacja lub instytucja ma tu swoją siedzibę albo placówkę.</p>
+      <label for="nrNgoAddress">Ulica i numer</label><input id="nrNgoAddress" maxlength="250"><label for="nrNgoCity">Miejscowość</label><input id="nrNgoCity" maxlength="120"><label for="nrNgoPostalCode">Kod pocztowy</label><input id="nrNgoPostalCode" maxlength="12"><label for="nrNgoCountry">Kraj</label><input id="nrNgoCountry" maxlength="100" value="Polska"><p class="meta">Podaj adres na terenie gminy Rędziny, jeśli organizacja lub instytucja ma tu swoją siedzibę albo placówkę.</p>
       <label for="nrNgoUrl">Link do strony internetowej lub Facebooka *</label><input id="nrNgoUrl" type="url" required maxlength="600" placeholder="https://…">
       <label for="nrNgoDescription">Krótki opis (opcjonalnie)</label><textarea id="nrNgoDescription" rows="3" maxlength="1500"></textarea>
       <label for="nrNgoContact">Osoba do kontaktu (opcjonalnie)</label><input id="nrNgoContact" maxlength="120">
