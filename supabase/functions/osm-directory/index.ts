@@ -48,45 +48,57 @@ Deno.serve(async (req: Request) => {
     if (action === "geocode") {
       const address = clean(body.address, 300);
       const postalCode = clean(body.postal_code, 12);
-      if (!address) return reply({ error: "Wpisz adres placówki." }, 400);
-      const postal = postalFrom(address, postalCode);
-      const variants = new Set<string>();
-      const add = (s: string) => { const q = clean(s, 400); if (q) variants.add(q); };
-      add(address);
-      if (postal && !address.includes(postal)) add(address + ", " + postal);
-      add(address + ", gmina Rędziny, Polska");
-      add(address + ", Rędziny, Polska");
-      if (postal) add(address + ", " + postal + ", Polska");
+      const city = clean(body.city || body.locality, 120);
+      const county = clean(body.county, 120);
+      const state = clean(body.state || body.region, 120);
+      const country = clean(body.country, 100) || "Polska";
+      if (!address && !city && !postalCode) return reply({ error: "Podaj adres, miejscowość lub kod pocztowy." }, 400);
+
+      const fullAddress = [address, postalCode, city, county, state, country].filter(Boolean).join(", ");
+      const queries = Array.from(new Set([fullAddress, [address, city, postalCode, country].filter(Boolean).join(", "), [city, postalCode, country].filter(Boolean).join(", ")].filter(Boolean)));
+      const validCoords = (lat: unknown, lon: unknown) => {
+        const latitude = Number(lat), longitude = Number(lon);
+        return Number.isFinite(latitude) && Number.isFinite(longitude) && latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180
+          ? { latitude, longitude } : null;
+      };
       let lastStatus = "";
-      for (const query of variants) {
+      for (const query of queries) {
         try {
-          const photonUrl = "https://photon.komoot.io/api/?limit=8&lang=pl&lat=50.86&lon=19.22&q=" + encodeURIComponent(query);
+          const photonUrl = "https://photon.komoot.io/api/?limit=8&lang=pl&q=" + encodeURIComponent(query);
           const response = await fetch(photonUrl, { headers: { "Accept": "application/json", "User-Agent": "NaszeRedziny-FOKS/1.0" } });
           if (!response.ok) { lastStatus = "Photon HTTP " + response.status; continue; }
           const data = await response.json();
           const features = Array.isArray(data?.features) ? data.features : [];
           for (const feature of features) {
             const c = feature?.geometry?.coordinates;
-            const coords = Array.isArray(c) ? localCoords(c[1], c[0]) : null;
+            const coords = Array.isArray(c) ? validCoords(c[1], c[0]) : null;
             if (coords) return reply({ success: true, ...coords, source: "OpenStreetMap / Photon", matched: feature?.properties?.name || query });
           }
         } catch (error) { lastStatus = error instanceof Error ? error.message : "Błąd Photon"; }
       }
       await sleep(1100);
-      for (const query of variants) {
+      for (const query of queries) {
         try {
-          const nomUrl = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=pl&bounded=1&viewbox=18.65,51.15,19.75,50.55&q=" + encodeURIComponent(query);
+          const params = new URLSearchParams({ format: "jsonv2", limit: "8", countrycodes: "pl", addressdetails: "1" });
+          if (address) params.set("street", address);
+          if (city) params.set("city", city);
+          if (postalCode) params.set("postalcode", postalCode);
+          if (county) params.set("county", county);
+          if (state) params.set("state", state);
+          if (country) params.set("country", country);
+          if (!address && !city && !postalCode) params.set("q", query);
+          const nomUrl = "https://nominatim.openstreetmap.org/search?" + params.toString();
           const response = await fetch(nomUrl, { headers: { "Accept": "application/json", "Accept-Language": "pl", "User-Agent": "NaszeRedziny-FOKS/1.0" } });
           if (!response.ok) { lastStatus = "Nominatim HTTP " + response.status; continue; }
           const rows = await response.json();
           if (!Array.isArray(rows)) continue;
           for (const row of rows) {
-            const coords = localCoords(row.lat, row.lon);
+            const coords = validCoords(row.lat, row.lon);
             if (coords) return reply({ success: true, ...coords, source: "OpenStreetMap / Nominatim", matched: row.display_name || query });
           }
         } catch (error) { lastStatus = error instanceof Error ? error.message : "Błąd Nominatim"; }
       }
-      return reply({ error: "Nie znaleziono wiarygodnego punktu w okolicy gminy Rędziny. " + (lastStatus ? "Ostatni komunikat usługi: " + lastStatus : "Spróbuj dopisać ulicę, numer i kod pocztowy.") }, 404);
+      return reply({ error: "Nie znaleziono współrzędnych dla podanego adresu w Polsce. " + (lastStatus ? "Ostatni komunikat usługi: " + lastStatus : "Sprawdź ulicę, miejscowość i kod pocztowy.") }, 404);
     }
 
     if (action === "search") {
