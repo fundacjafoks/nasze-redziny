@@ -140,12 +140,12 @@ function loadRemote(){
 }
 window.nrLoadRemote=loadRemote;
 function isMinimalHealthType(type){return type==='hydrant'||type==='aed'}
-function geocodeHealthAddress(address){var query=nrGeocodeQueryForLocalAddress(address);return query?nrGeocodeQueued(query):Promise.resolve(null)}
+function geocodeHealthAddress(address,postalCode,city,country){return nrGeocodeQueued(address,postalCode,city,country)}
 function toggleHealthExtra(form,type){if(!form)return;var minimal=isMinimalHealthType(type);form.querySelectorAll('[data-health-extra="contact"]').forEach(function(n){n.hidden=minimal});form.querySelectorAll('[data-health-extra="hours"]').forEach(function(n){n.hidden=type==='hydrant'})}
 function addHealthSubmission(e){
  e.preventDefault();
  var consent=el('nrHealthRodoConsent');if(!consent||!consent.checked){status('nrHealthSubmitStatus','Aby wysłać zgłoszenie, potwierdź zgodę i zapoznaj się z informacją o przetwarzaniu danych.',true);return}
- var latRaw=el('nrHealthLatitude').value.trim(),lonRaw=el('nrHealthLongitude').value.trim();if((latRaw&&!lonRaw)||(!latRaw&&lonRaw)){status('nrHealthSubmitStatus','Jeśli podajesz współrzędne, uzupełnij zarówno szerokość, jak i długość geograficzną.',true);return}var latitude=latRaw?Number(latRaw):null,longitude=lonRaw?Number(lonRaw):null;if((latitude!==null&&(!Number.isFinite(latitude)||Math.abs(latitude)>90))||(longitude!==null&&(!Number.isFinite(longitude)||Math.abs(longitude)>180))){status('nrHealthSubmitStatus','Podane współrzędne są nieprawidłowe.',true);return}var data={place_name:el('nrHealthName').value.trim(),type:normalizeHealthType(el('nrHealthType').value),address:el('nrHealthAddress').value.trim(),latitude:latitude,longitude:longitude,phone:el('nrHealthPhone').value.trim(),email:el('nrHealthEmail').value.trim(),website:el('nrHealthWebsite').value.trim(),opening_hours:el('nrHealthHours').value.trim(),description:el('nrHealthDescription').value.trim(),status:'pending',consent_given:true,consent_form:'health',consent_version:'health-v2',consent_text:'Potwierdzam, że podane informacje są prawdziwe i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia punktu zdrowia lub bezpieczeństwa, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanych informacji o punkcie w aplikacji „Nasze Rędziny”.'};
+ var latRaw=el('nrHealthLatitude').value.trim(),lonRaw=el('nrHealthLongitude').value.trim();if((latRaw&&!lonRaw)||(!latRaw&&lonRaw)){status('nrHealthSubmitStatus','Jeśli podajesz współrzędne, uzupełnij zarówno szerokość, jak i długość geograficzną.',true);return}var latitude=latRaw?Number(latRaw):null,longitude=lonRaw?Number(lonRaw):null;if((latitude!==null&&(!Number.isFinite(latitude)||Math.abs(latitude)>90))||(longitude!==null&&(!Number.isFinite(longitude)||Math.abs(longitude)>180))){status('nrHealthSubmitStatus','Podane współrzędne są nieprawidłowe.',true);return}var data={place_name:el('nrHealthName').value.trim(),type:normalizeHealthType(el('nrHealthType').value),address:el('nrHealthAddress').value.trim(),city:el('nrHealthCity').value.trim(),postal_code:el('nrHealthPostalCode').value.trim(),country:el('nrHealthCountry').value.trim()||'Polska',latitude:latitude,longitude:longitude,phone:el('nrHealthPhone').value.trim(),email:el('nrHealthEmail').value.trim(),website:el('nrHealthWebsite').value.trim(),opening_hours:el('nrHealthHours').value.trim(),description:el('nrHealthDescription').value.trim(),status:'pending',consent_given:true,consent_form:'health',consent_version:'health-v2',consent_text:'Potwierdzam, że podane informacje są prawdziwe i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia punktu zdrowia lub bezpieczeństwa, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanych informacji o punkcie w aplikacji „Nasze Rędziny”.'};
  if(!data.type){status('nrHealthSubmitStatus','Nieprawidłowy rodzaj punktu zdrowia lub bezpieczeństwa.',true);return}
  if(isMinimalHealthType(data.type)){data.phone=null;data.email=null;data.website=null;data.description=null;if(data.type==='hydrant')data.opening_hours=null}
  if(data.place_name.length<2||data.address.length<3){status('nrHealthSubmitStatus','Podaj nazwę punktu i dokładną lokalizację.',true);return}
@@ -192,7 +192,7 @@ function addNgoSubmission(e){
  var consent=el('nrNgoRodoConsent');if(!consent||!consent.checked){status('nrNgoSubmitStatus','Aby wysłać zgłoszenie, potwierdź zgodę i zapoznaj się z informacją o przetwarzaniu danych.',true);return}
  var url=el('nrNgoUrl').value.trim();
  if(!/^https?:\/\//i.test(url)){status('nrNgoSubmitStatus','Podaj prawidłowy link zaczynający się od https:// lub http://.',true);return}
- var data={category:el('nrNgoCategory').value,name:el('nrNgoName').value.trim(),url:url,description:el('nrNgoDescription').value.trim(),address:el('nrNgoAddress').value.trim(),contact_person:el('nrNgoContact').value.trim(),phone:el('nrNgoPhone').value.trim(),email:el('nrNgoEmail').value.trim(),status:'pending',consent_given:true,consent_form:'ngo',consent_version:'ngo-v1',consent_text:'Potwierdzam, że mam prawo przekazać podane informacje i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia organizacji, instytucji lub inicjatywy, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanego wpisu w aplikacji „Nasze Rędziny”.'};
+ var data={category:el('nrNgoCategory').value,name:el('nrNgoName').value.trim(),url:url,description:el('nrNgoDescription').value.trim(),address:el('nrNgoAddress').value.trim(),city:el('nrNgoCity').value.trim(),postal_code:el('nrNgoPostalCode').value.trim(),country:el('nrNgoCountry').value.trim()||'Polska',contact_person:el('nrNgoContact').value.trim(),phone:el('nrNgoPhone').value.trim(),email:el('nrNgoEmail').value.trim(),status:'pending',consent_given:true,consent_form:'ngo',consent_version:'ngo-v1',consent_text:'Potwierdzam, że mam prawo przekazać podane informacje i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia organizacji, instytucji lub inicjatywy, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanego wpisu w aplikacji „Nasze Rędziny”.'};
  if(data.name.length<2){status('nrNgoSubmitStatus','Podaj nazwę organizacji lub profilu.',true);return}
  api('/rest/v1/ngo_submissions',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(data)}).then(function(){el('nrNgoSubmissionForm').reset();status('nrNgoSubmitStatus','Dziękujemy! Zgłoszenie zostało wysłane do weryfikacji.')}).catch(function(err){status('nrNgoSubmitStatus','Nie udało się wysłać zgłoszenia: '+err.message,true)})
 }
@@ -227,9 +227,9 @@ function decidePendingSubmission(kind,id,approved){
   if(kind==='company'){
    return Promise.all([
     api('/rest/v1/categories?select=id,name&name=eq.'+encodeURIComponent(x.category_name||'Inne')),
-    geocodeNgoAddress(x.address||'')
+    geocodeNgoAddress(x.address||'',x.postal_code,x.city,x.country)
    ]).then(function(result){var cats=result[0],coords=result[1];
-    insert={name:x.company_name,category_id:cats&&cats[0]?cats[0].id:null,description:x.description||null,address:x.address||null,city:'Rędziny',phone:x.phone||null,email:x.email||null,website:x.website||null,facebook:x.facebook_url||x.facebook||null,facebook_url:x.facebook_url||x.facebook||null,logo_url:x.logo_approved_url||x.logo_url||null,status:'approved',latitude:coords?coords.latitude:null,longitude:coords?coords.longitude:null,source_submission_id:id};
+    insert={name:x.company_name,category_id:cats&&cats[0]?cats[0].id:null,description:x.description||null,address:x.address||null,city:x.city||'Rędziny',country:x.country||'Polska',phone:x.phone||null,email:x.email||null,website:x.website||null,facebook:x.facebook_url||x.facebook||null,facebook_url:x.facebook_url||x.facebook||null,logo_url:x.logo_approved_url||x.logo_url||null,status:'approved',latitude:coords?coords.latitude:null,longitude:coords?coords.longitude:null,source_submission_id:id};
     return api('/rest/v1/companies?on_conflict=source_submission_id',{method:'POST',headers:{'Prefer':'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(insert)});
    }).then(function(){return api('/rest/v1/company_submissions?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:'approved'})})});
   }
@@ -237,12 +237,12 @@ function decidePendingSubmission(kind,id,approved){
    var typ=normalizeHealthType(x.type);if(!typ)throw new Error('Nieprawidłowy rodzaj punktu zdrowia lub bezpieczeństwa.');
    var locationPromise=x.latitude!=null&&x.longitude!=null?Promise.resolve({latitude:x.latitude,longitude:x.longitude}):geocodeHealthAddress(x.address);
    return locationPromise.then(function(coords){
-    insert={name:x.place_name,type:typ,address:x.address||null,phone:x.phone||null,email:x.email||null,website:x.website||null,facebook_url:x.facebook_url||null,opening_hours:x.opening_hours||null,description:x.description||null,latitude:coords?coords.latitude:x.latitude,longitude:coords?coords.longitude:x.longitude,status:'approved',source_submission_id:id};
+    insert={name:x.place_name,type:typ,address:x.address||null,city:x.city||null,country:x.country||'Polska',postal_code:x.postal_code||null,phone:x.phone||null,email:x.email||null,website:x.website||null,facebook_url:x.facebook_url||null,opening_hours:x.opening_hours||null,description:x.description||null,latitude:coords?coords.latitude:x.latitude,longitude:coords?coords.longitude:x.longitude,status:'approved',source_submission_id:id};
     return api('/rest/v1/health_places?on_conflict=source_submission_id',{method:'POST',headers:{'Prefer':'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(insert)});
    }).then(function(){return api('/rest/v1/health_submissions?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:'approved'})})});
   }
-  return geocodeNgoAddress(x.address||'').then(function(coords){
-   insert={category:x.category,name:x.name,url:x.url||null,facebook_url:x.facebook_url||null,description:x.description||null,address:x.address||null,contact_person:x.contact_person||null,phone:x.phone||null,email:x.email||null,latitude:coords?coords.latitude:x.latitude,longitude:coords?coords.longitude:x.longitude,logo_url:x.logo_approved_url||null,status:'approved',source_submission_id:id};
+  return geocodeNgoAddress(x.address||'',x.postal_code,x.city,x.country).then(function(coords){
+   insert={category:x.category,name:x.name,url:x.url||null,facebook_url:x.facebook_url||null,description:x.description||null,address:x.address||null,city:x.city||null,country:x.country||'Polska',postal_code:x.postal_code||null,contact_person:x.contact_person||null,phone:x.phone||null,email:x.email||null,latitude:coords?coords.latitude:x.latitude,longitude:coords?coords.longitude:x.longitude,logo_url:x.logo_approved_url||null,status:'approved',source_submission_id:id};
    return api('/rest/v1/ngo_entries?on_conflict=source_submission_id',{method:'POST',headers:{'Prefer':'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(insert)});
   }).then(function(){return api('/rest/v1/ngo_submissions?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:'approved'})})});
  }).then(function(){status('nrAdminStatus',approved?'Zgłoszenie zatwierdzone i dodane do katalogu.':'Zgłoszenie odrzucone.');refreshAdmin();refreshAdminDashboard();if(kind==='company')loadAdminCompanies();if(kind==='health')loadAdminHealth();if(kind==='ngo')loadAdminNgo();loadRemote()}).catch(function(err){status('nrAdminStatus','Nie udało się rozpatrzyć zgłoszenia: '+err.message,true);refreshAdmin();refreshAdminDashboard()});
@@ -289,80 +289,23 @@ function saveAdminEdit(form){
 function loadAdminNgo(){return api('/rest/v1/ngo_entries?select=*&order=category.asc,name.asc').then(function(rows){return rows||[]}).then(function(rows){el('nrAdminNgo').innerHTML=rows.length?rows.map(function(x){var others=rows.filter(function(y){return y.id!==x.id});return '<article class="card"><b>'+esc(x.name)+'</b><p>'+esc(x.category)+' · '+esc(x.url||'')+'</p><p>'+esc(x.address||'Brak adresu')+(x.latitude!=null&&x.longitude!=null?' · lokalizacja na mapie':' · brak współrzędnych')+'</p>'+(x.latitude==null||x.longitude==null?'<button class="btn sm" type="button" data-ngo-geocode="'+esc(x.id)+'" data-ngo-address="'+esc(x.address||'')+'">Ustal współrzędne z adresu</button> ':'')+adminEditForm('ngo',x,[['category','Kategoria'],['name','Nazwa'],['url','Strona WWW'],['facebook_url','Facebook'],['description','Opis',true],['address','Adres'],['contact_person','Osoba kontaktowa'],['phone','Telefon'],['email','Publiczny e-mail'],['latitude','Szerokość geograficzna'],['longitude','Długość geograficzna']])+(others.length?'<div class="card"><label>Scal ten wpis z:</label><select data-ngo-merge-target="'+esc(x.id)+'"><option value="">Wybierz drugi wpis</option>'+others.map(function(y){return '<option value="'+esc(y.id)+'">'+esc(y.name)+' · '+esc(y.category)+'</option>'}).join('')+'</select><button class="btn sm" type="button" data-ngo-merge="'+esc(x.id)+'">Scal wybrany wpis z tym</button></div>':'')+'<button class="btn sm" type="button" data-ngo-delete="'+esc(x.id)+'">Usuń wpis</button></article>'}).join(''):'<p class="meta">Brak wpisów w spisie NGO.</p>';if(window.renderNgo)window.renderNgo(rows)}).catch(function(err){status('nrAdminStatus','Nie można pobrać spisu NGO: '+err.message,true)})}
 function mergeNgo(primaryId,duplicateId){if(!duplicateId||primaryId===duplicateId){status('nrAdminStatus','Wybierz inny wpis do scalenia.',true);return}if(!window.confirm('Scalić wybrany wpis z rekordem głównym? Brakujące dane zostaną uzupełnione, a drugi rekord usunięty.'))return;api('/rest/v1/ngo_entries?select=*&id=in.('+encodeURIComponent(primaryId)+','+encodeURIComponent(duplicateId)+')').then(function(rows){var main=rows.find(function(x){return String(x.id)===String(primaryId)}),dup=rows.find(function(x){return String(x.id)===String(duplicateId)});if(!main||!dup)throw new Error('Nie znaleziono obu wpisów. Odśwież listę.');var merged={};['category','name','url','facebook_url','description','address','contact_person','phone','email','latitude','longitude'].forEach(function(k){if((main[k]===null||main[k]===undefined||main[k]==='')&&dup[k]!==null&&dup[k]!==undefined&&dup[k]!=='')merged[k]=dup[k]});return api('/rest/v1/ngo_entries?id=eq.'+encodeURIComponent(primaryId),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify(merged)}).then(function(){return api('/rest/v1/ngo_entries?id=eq.'+encodeURIComponent(duplicateId),{method:'DELETE'})})}).then(function(){status('nrAdminStatus','Wpisy NGO scalono.');loadAdminNgo();loadRemote()}).catch(function(err){status('nrAdminStatus','Nie udało się scalić wpisów: '+err.message,true)})}
 var nrNgoGeocodeQueue=Promise.resolve();
-function nrGeocodePostalCode(address){
- var s=String(address||"");
- if(/\b42[- ]?242\b/.test(s)||/\b42[- ]?240\b/.test(s))return "";
- if(/\b(?:Marianka\s+Rędzińska|Rędziny|Redziny)\b/i.test(s))return "42-242";
- if(/\b(?:Rudniki|Kościelec|Koscielec|Konin)\b/i.test(s))return "42-240";
- return "";
-}
-function nrGeocodeQueryVariants(address){
- var raw=String(address||"").trim().replace(/\s+/g," ");
- if(!raw)return [];
- var code=nrGeocodePostalCode(raw);
- var variants=[];
- function add(q){q=String(q||"").trim().replace(/\s+/g," ");if(q&&variants.indexOf(q)<0)variants.push(q)}
- if(/\bPolska\b/i.test(raw)){
-  add(raw);
-  if(code)add(raw.replace(/\bPolska\b/i,code+", Polska"));
- }else{
-  add(raw+(code?", "+code:"")+", gmina Rędziny, Polska");
-  add(raw+(code?", "+code:"")+", Rędziny, Polska");
-  add(raw+(code?", "+code:"")+", Polska");
- }
- return variants;
-}
-function nrGeocodeDelay(){return new Promise(function(resolve){setTimeout(resolve,1100)})}
-function nrGeocodeLookup(url,headers){
- return nrGeocodeDelay().then(function(){return fetch(url,{headers:headers||{"Accept":"application/json"}})})
-  .then(function(r){if(!r.ok)throw new Error("Geokoder HTTP "+r.status);return r.json()});
-}
-function nrGeocodeCoordinates(lat,lon){
- lat=Number(lat);lon=Number(lon);
- return Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=50.55&&lat<=51.15&&lon>=18.65&&lon<=19.75?{latitude:lat,longitude:lon}:null;
-}
-function nrGeocodeOneQuery(query){
- var photon="https://photon.komoot.io/api/?limit=5&lang=pl&lat=50.86&lon=19.22&q="+encodeURIComponent(query);
- return nrGeocodeLookup(photon,{"Accept":"application/json"})
-  .then(function(data){
-   var features=data&&Array.isArray(data.features)?data.features:[];
-   for(var i=0;i<features.length;i++){
-    var c=features[i]&&features[i].geometry&&features[i].geometry.coordinates;
-    if(Array.isArray(c)&&c.length>=2){var found=nrGeocodeCoordinates(c[1],c[0]);if(found)return found}
-   }
-   return null;
-  }).catch(function(){return null})
-  .then(function(coords){
-   if(coords)return coords;
-   var viewbox="18.65,51.15,19.75,50.55";
-   var nom="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=pl&bounded=1&viewbox="+viewbox+"&q="+encodeURIComponent(query);
-   return nrGeocodeLookup(nom,{"Accept":"application/json","Accept-Language":"pl"})
-    .then(function(rows){
-     if(!Array.isArray(rows))return null;
-     for(var i=0;i<rows.length;i++){var found=nrGeocodeCoordinates(rows[i].lat,rows[i].lon);if(found)return found}
-     return null;
-    }).catch(function(){return null});
-  });
-}
-function nrGeocodeQueued(address){
- var variants=nrGeocodeQueryVariants(address);
- if(!variants.length)return Promise.resolve(null);
- var run=function(){
-  var chain=Promise.resolve(null);
-  variants.forEach(function(query){chain=chain.then(function(coords){return coords?coords:nrGeocodeOneQuery(query)})});
-  return chain;
- };
- var task=nrNgoGeocodeQueue.then(run,run);
- nrNgoGeocodeQueue=task.then(nrGeocodeDelay,nrGeocodeDelay);
- return task.catch(function(err){console.warn("Geokodowanie adresu nie powiodło się:",err);return null});
+function nrGeocodePostalCode(address){var m=String(address||"").match(/\\b\\d{2}-\\d{3}\\b/);return m?m[0]:""}
+function nrGeocodeQueued(address,postalCode,city,country){
+ var payload={action:"geocode",address:String(address||"").trim(),postal_code:String(postalCode||"").trim(),city:String(city||"").trim(),country:String(country||"Polska").trim()};
+ if(!payload.address&&!payload.city&&!payload.postal_code)return Promise.resolve(null);
+ return api("/functions/v1/osm-directory",{method:"POST",body:JSON.stringify(payload)}).then(function(r){
+  if(r&&r.success===true&&Number.isFinite(Number(r.latitude))&&Number.isFinite(Number(r.longitude)))return {latitude:Number(r.latitude),longitude:Number(r.longitude)};
+  if(r&&Array.isArray(r.candidates)&&r.candidates.length){var c=r.candidates[0];if(c&&Number.isFinite(Number(c.latitude))&&Number.isFinite(Number(c.longitude)))return {latitude:Number(c.latitude),longitude:Number(c.longitude)}}
+  return null;
+ }).catch(function(e){console.warn("Geokodowanie adresu nie powiodło się:",e);return null});
 }
 function nrGeocodeQueryForLocalAddress(address){return nrGeocodeQueryVariants(address)[0]||""}
-function geocodeNgoAddress(address){return nrGeocodeQueued(address)}
+function geocodeNgoAddress(address,postalCode,city,country){return nrGeocodeQueued(address,postalCode,city,country)}
 
 function decideNgo(id,approved){decidePendingSubmission("ngo",id,approved)}
 
 function deleteNgo(id){if(!window.confirm('Czy na pewno chcesz usunąć ten wpis ze spisu NGO?'))return;api('/rest/v1/ngo_entries?id=eq.'+encodeURIComponent(id),{method:'DELETE'}).then(function(){status('nrAdminStatus','Wpis został usunięty ze spisu NGO.');loadAdminNgo()}).catch(function(err){status('nrAdminStatus','Nie udało się usunąć wpisu NGO: '+err.message,true)})}
-function addSubmission(e){e.preventDefault();var consent=el('nrRodoConsent');if(!consent||!consent.checked){status('nrSubmitStatus','Aby wysłać zgłoszenie, zaakceptuj zasady katalogu i informację o przetwarzaniu danych.',true);return}var data={company_name:el('nrCompanyName').value.trim(),contact_person:el('nrContact').value.trim(),phone:el('nrPhone').value.trim(),email:el('nrEmail').value.trim(),address:el('nrAddress').value.trim(),category_name:el('nrCategory').value,description:el('nrDescription').value.trim(),website:el('nrWebsite').value.trim(),status:'pending',consent_given:true,consent_form:'company',consent_version:'company-v1',consent_text:'Akceptuję zasady katalogu, potwierdzam powiązanie podmiotu z gminą Rędziny i wyrażam zgodę na przetwarzanie podanych danych osobowych przez Fundację „FOKS” w celu weryfikacji i publikacji wpisu w aplikacji.'};if(data.company_name.length<2){status('nrSubmitStatus','Podaj nazwę firmy.',true);return}api('/rest/v1/company_submissions',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(data)}).then(function(){el('nrSubmissionForm').reset();status('nrSubmitStatus','Dziękujemy! Zgłoszenie zostało wysłane do weryfikacji.')}).catch(function(err){status('nrSubmitStatus','Nie udało się wysłać zgłoszenia: '+err.message,true)})}
+function addSubmission(e){e.preventDefault();var consent=el('nrRodoConsent');if(!consent||!consent.checked){status('nrSubmitStatus','Aby wysłać zgłoszenie, zaakceptuj zasady katalogu i informację o przetwarzaniu danych.',true);return}var data={company_name:el('nrCompanyName').value.trim(),contact_person:el('nrContact').value.trim(),phone:el('nrPhone').value.trim(),email:el('nrEmail').value.trim(),address:el('nrAddress').value.trim(),city:el('nrCity').value.trim(),postal_code:el('nrPostalCode').value.trim(),country:el('nrCountry').value.trim()||'Polska',category_name:el('nrCategory').value,description:el('nrDescription').value.trim(),website:el('nrWebsite').value.trim(),status:'pending',consent_given:true,consent_form:'company',consent_version:'company-v1',consent_text:'Akceptuję zasady katalogu, potwierdzam powiązanie podmiotu z gminą Rędziny i wyrażam zgodę na przetwarzanie podanych danych osobowych przez Fundację „FOKS” w celu weryfikacji i publikacji wpisu w aplikacji.'};if(data.company_name.length<2){status('nrSubmitStatus','Podaj nazwę firmy.',true);return}api('/rest/v1/company_submissions',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(data)}).then(function(){el('nrSubmissionForm').reset();status('nrSubmitStatus','Dziękujemy! Zgłoszenie zostało wysłane do weryfikacji.')}).catch(function(err){status('nrSubmitStatus','Nie udało się wysłać zgłoszenia: '+err.message,true)})}
 function uploadOptionalLogo(file,kind){
  if(!file)return Promise.resolve(null);
  var types={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"};
@@ -385,7 +328,7 @@ function addUnifiedSubmission(e){
  var consent=el('nrUnifiedConsent');if(!consent||!consent.checked){status('nrUnifiedSubmitStatus','Aby wysłać zgłoszenie, zaznacz wymaganą zgodę.',true);return}
  var data={},endpoint='',message='',form='',version='',consentText='';
  if(category==='company'){
-  data={company_name:el('nrUCompanyName').value.trim(),contact_person:el('nrUCompanyContact').value.trim(),phone:el('nrUCompanyPhone').value.trim(),email:el('nrUCompanyEmail').value.trim(),address:el('nrUCompanyAddress').value.trim(),category_name:el('nrUCompanyType').value,description:el('nrUCompanyDescription').value.trim(),website:el('nrUCompanyWebsite').value.trim(),facebook_url:el('nrUCompanyFacebook').value.trim(),status:'pending'};
+  data={company_name:el('nrUCompanyName').value.trim(),contact_person:el('nrUCompanyContact').value.trim(),phone:el('nrUCompanyPhone').value.trim(),email:el('nrUCompanyEmail').value.trim(),address:el('nrUCompanyAddress').value.trim(),city:el('nrUCompanyCity').value.trim(),postal_code:el('nrUCompanyPostalCode').value.trim(),country:el('nrUCompanyCountry').value.trim()||'Polska',category_name:el('nrUCompanyType').value,description:el('nrUCompanyDescription').value.trim(),website:el('nrUCompanyWebsite').value.trim(),facebook_url:el('nrUCompanyFacebook').value.trim(),status:'pending'};
   if(data.company_name.length<2){status('nrUnifiedSubmitStatus','Podaj nazwę firmy.',true);return}
   endpoint='/rest/v1/company_submissions';form='company';version='company-v1';consentText='Akceptuję zasady katalogu, potwierdzam powiązanie podmiotu z gminą Rędziny i wyrażam zgodę na przetwarzanie podanych danych osobowych przez Fundację „FOKS” w celu weryfikacji i publikacji wpisu w aplikacji.';
   message='Zgłoszenie firmy wysłano do weryfikacji.';
@@ -394,7 +337,7 @@ function addUnifiedSubmission(e){
   if((latRaw&&!lonRaw)||(!latRaw&&lonRaw)){status('nrUnifiedSubmitStatus','Jeśli podajesz współrzędne, uzupełnij zarówno szerokość, jak i długość geograficzną.',true);return}
   var latitude=latRaw?Number(latRaw):null,longitude=lonRaw?Number(lonRaw):null;
   if((latitude!==null&&(!Number.isFinite(latitude)||Math.abs(latitude)>90))||(longitude!==null&&(!Number.isFinite(longitude)||Math.abs(longitude)>180))){status('nrUnifiedSubmitStatus','Podane współrzędne są nieprawidłowe.',true);return}
-  data={place_name:el('nrUHealthName').value.trim(),type:normalizeHealthType(el('nrUHealthType').value),address:el('nrUHealthAddress').value.trim(),latitude:latitude,longitude:longitude,phone:el('nrUHealthPhone').value.trim(),email:el('nrUHealthEmail').value.trim(),website:el('nrUHealthWebsite').value.trim(),facebook_url:el('nrUHealthFacebook').value.trim(),opening_hours:el('nrUHealthHours').value.trim(),description:el('nrUHealthDescription').value.trim(),status:'pending'};
+  data={place_name:el('nrUHealthName').value.trim(),type:normalizeHealthType(el('nrUHealthType').value),address:el('nrUHealthAddress').value.trim(),city:el('nrUHealthCity').value.trim(),postal_code:el('nrUHealthPostalCode').value.trim(),country:el('nrUHealthCountry').value.trim()||'Polska',latitude:latitude,longitude:longitude,phone:el('nrUHealthPhone').value.trim(),email:el('nrUHealthEmail').value.trim(),website:el('nrUHealthWebsite').value.trim(),facebook_url:el('nrUHealthFacebook').value.trim(),opening_hours:el('nrUHealthHours').value.trim(),description:el('nrUHealthDescription').value.trim(),status:'pending'};
   if(!data.type){status('nrUnifiedSubmitStatus','Nieprawidłowy rodzaj punktu zdrowia lub bezpieczeństwa.',true);return}
   if(isMinimalHealthType(data.type)){data.phone=null;data.email=null;data.website=null;data.facebook_url=null;data.description=null;if(data.type==='hydrant')data.opening_hours=null}
   if(data.place_name.length<2||data.address.length<3){status('nrUnifiedSubmitStatus','Podaj nazwę punktu i dokładną lokalizację.',true);return}
@@ -404,7 +347,7 @@ function addUnifiedSubmission(e){
   var url=el('nrUNgoUrl').value.trim(),facebook=el('nrUNgoFacebook').value.trim();
   if((url&&!/^https?:\/\//i.test(url))||(facebook&&!/^https?:\/\//i.test(facebook))){status('nrUnifiedSubmitStatus','Link do strony i Facebooka musi zaczynać się od https:// lub http://.',true);return}
   if(!url&&!facebook){status('nrUnifiedSubmitStatus','Podaj przynajmniej stronę internetową lub link do Facebooka.',true);return}
-  data={category:el('nrUNgoCategory').value,name:el('nrUNgoName').value.trim(),url:url||facebook,facebook_url:facebook||null,description:el('nrUNgoDescription').value.trim(),address:el('nrUNgoAddress').value.trim(),contact_person:el('nrUNgoContact').value.trim(),phone:el('nrUNgoPhone').value.trim(),email:el('nrUNgoEmail').value.trim(),status:'pending'};
+  data={category:el('nrUNgoCategory').value,name:el('nrUNgoName').value.trim(),url:url||facebook,facebook_url:facebook||null,description:el('nrUNgoDescription').value.trim(),address:el('nrUNgoAddress').value.trim(),city:el('nrUNgoCity').value.trim(),postal_code:el('nrUNgoPostalCode').value.trim(),country:el('nrUNgoCountry').value.trim()||'Polska',contact_person:el('nrUNgoContact').value.trim(),phone:el('nrUNgoPhone').value.trim(),email:el('nrUNgoEmail').value.trim(),status:'pending'};
   if(data.name.length<2){status('nrUnifiedSubmitStatus','Podaj nazwę organizacji lub profilu.',true);return}
   endpoint='/rest/v1/ngo_submissions';form='ngo';version='ngo-v1';consentText='Potwierdzam, że mam prawo przekazać podane informacje i wyrażam zgodę na przetwarzanie moich danych kontaktowych przez Fundację „FOKS” w celu weryfikacji zgłoszenia organizacji, instytucji lub inicjatywy, kontaktu w sprawie zgłoszenia oraz przygotowania i publikacji zweryfikowanego wpisu w aplikacji „Nasze Rędziny”.';
   message='Zgłoszenie organizacji lub instytucji wysłano do weryfikacji.';
@@ -413,7 +356,7 @@ function addUnifiedSubmission(e){
  var logoInput=category==='company'?el('nrULogoFile'):category==='ngo'?el('nrUNgoLogoFile'):null;
  var logoFile=logoInput&&logoInput.files&&logoInput.files[0],healthGeocodeMissing=false;
  status('nrUnifiedSubmitStatus','Wysyłanie zgłoszenia…');
- var geocodeStep=category==='health'&&data.latitude==null?geocodeHealthAddress(data.address).then(function(coords){if(coords){data.latitude=coords.latitude;data.longitude=coords.longitude}else healthGeocodeMissing=true}):Promise.resolve();
+ var geocodeStep=category==='health'&&data.latitude==null?geocodeHealthAddress(data.address,data.postal_code,data.city,data.country).then(function(coords){if(coords){data.latitude=coords.latitude;data.longitude=coords.longitude}else healthGeocodeMissing=true}):Promise.resolve();
  geocodeStep.then(function(){return uploadOptionalLogo(logoFile,category)}).then(function(url){if(url)data.logo_url=url;return api(endpoint,{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify(data)})}).then(function(){el('nrUnifiedSubmissionForm').reset();el('nrUnifiedCategory').value=category;updateUnifiedFields();status('nrUnifiedSubmitStatus','Dziękujemy! '+message+(healthGeocodeMissing?' Adresu nie udało się automatycznie umieścić na mapie; administrator może uzupełnić współrzędne.':''))}).catch(function(err){status('nrUnifiedSubmitStatus','Nie udało się wysłać zgłoszenia: '+err.message,true)});
 }
 function directoryCandidatesRequest(data){return api('/functions/v1/directory-candidates',{method:'POST',body:JSON.stringify(data)})}
