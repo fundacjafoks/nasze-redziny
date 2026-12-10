@@ -111,7 +111,7 @@ function loadRemote(){
  }
 
  // Każdy katalog publikuje świeże dane niezależnie od pozostałych.
- var companiesJob=api('/rest/v1/companies?select=*&status=eq.approved&order=name.asc').then(function(rows){
+ var companiesJob=api('/rest/v1/companies?select=*,category:categories(name)&status=eq.approved&order=name.asc').then(function(rows){
   rows=Array.isArray(rows)?rows:[];
   writeCachedCompanies(rows);
   if(window.nrNavSetData)window.nrNavSetData('firmy',rows);
