@@ -225,13 +225,17 @@ function decidePendingSubmission(kind,id,approved){
   if(!approved)return api('/rest/v1/'+table+'?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:'rejected'})});
   var insert;
   if(kind==='company'){
+   // Geokodowanie jest opcjonalne: brak odpowiedzi geokodera nie może blokować publikacji firmy.
    return Promise.all([
     api('/rest/v1/categories?select=id,name&name=eq.'+encodeURIComponent(x.category_name||'Inne')),
-    geocodeNgoAddress(x.address||'',x.postal_code,x.city,x.country)
+    geocodeNgoAddress(x.address||'',x.postal_code,x.city,x.country).catch(function(err){console.warn('Geokodowanie firmy pominięte:',err);return null})
    ]).then(function(result){var cats=result[0],coords=result[1];
     insert={name:x.company_name,category_id:cats&&cats[0]?cats[0].id:null,description:x.description||null,address:x.address||null,city:x.city||'Rędziny',country:x.country||'Polska',phone:x.phone||null,email:x.email||null,website:x.website||null,facebook:x.facebook_url||x.facebook||null,facebook_url:x.facebook_url||x.facebook||null,logo_url:x.logo_approved_url||x.logo_url||null,status:'approved',latitude:coords?coords.latitude:null,longitude:coords?coords.longitude:null,source_submission_id:id};
-    return api('/rest/v1/companies?on_conflict=source_submission_id',{method:'POST',headers:{'Prefer':'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(insert)});
-   }).then(function(){return api('/rest/v1/company_submissions?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:'approved'})})});
+    return api('/rest/v1/companies?on_conflict=source_submission_id',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=representation'},body:JSON.stringify(insert)});
+   }).then(function(saved){
+    if(!Array.isArray(saved)||!saved.length)throw new Error('Nie potwierdzono zapisu firmy w katalogu. Zgłoszenie pozostało do ponownego rozpatrzenia.');
+    return api('/rest/v1/company_submissions?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Prefer':'return=minimal'},body:JSON.stringify({status:'approved'})});
+   });
   }
   if(kind==='health'){
    var typ=normalizeHealthType(x.type);if(!typ)throw new Error('Nieprawidłowy rodzaj punktu zdrowia lub bezpieczeństwa.');
