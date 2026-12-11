@@ -9,6 +9,7 @@ on:
       - index.html
       - supabase-config.js
       - supabase-app.js
+      - directory-modules.js
       - icon.jpg
       - splash.jpg
       - senior.html
@@ -73,6 +74,7 @@ jobs:
       - name: Sprawdź składnię JavaScript
         run: |
           node --check supabase-app.js
+          node --check directory-modules.js
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
       - name: Przygotuj i sprawdź stały klucz podpisu
@@ -114,7 +116,7 @@ jobs:
            "server":{"androidScheme":"https"}}
           EOF
           mkdir www assets
-          for f in index.html supabase-config.js supabase-app.js splash.jpg news.json schedule.json gzk-data.json \
+          for f in index.html supabase-config.js supabase-app.js directory-modules.js splash.jpg news.json schedule.json gzk-data.json \
                    informator_gminny.json bip-news.json \
                    senior.html senior.css senior.js \
                    standardy.html standardy.css standardy.js standardy-tresc.js \
