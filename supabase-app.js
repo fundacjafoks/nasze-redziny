@@ -85,10 +85,15 @@ function readCachedHealthPlaces(){try{var rows=JSON.parse(localStorage.getItem('
 function writeCachedHealthPlaces(rows){try{localStorage.setItem('nr-health-places-cache-v2',JSON.stringify(rows||[]))}catch(e){}}
 function readCachedCompanies(){try{var rows=JSON.parse(localStorage.getItem('nr-companies-cache-v1')||'[]');return Array.isArray(rows)?rows:[]}catch(e){return []}}
 function writeCachedCompanies(rows){try{localStorage.setItem('nr-companies-cache-v1',JSON.stringify(rows||[]))}catch(e){}}
+window.NR_DIRECTORY_STATUS=window.NR_DIRECTORY_STATUS||{};
+function setDirectoryStatus(key,message){window.NR_DIRECTORY_STATUS[key]=message||'';if(key==='companies'&&window.renderBusinesses)window.renderBusinesses();if(key==='health'&&window.renderHealth)window.renderHealth();if(key==='ngo'&&window.renderNgo)window.renderNgo()}
+function mergeCachedCoordinates(rows,cached){var byId={};(cached||[]).forEach(function(x){if(x&&x.id!=null)byId[String(x.id)]=x});return (rows||[]).map(function(x){var old=x&&x.id!=null?byId[String(x.id)]:null;if(old){if(x.latitude==null&&old.latitude!=null)x.latitude=old.latitude;if(x.longitude==null&&old.longitude!=null)x.longitude=old.longitude}return x})}
 function loadRemote(){
  // Pokaż zapisane dane od razu, zanim zakończą się żądania sieciowe.
  var cachedCompanies=readCachedCompanies();
  var cachedHealth=readCachedHealthPlaces().filter(function(x){return !/^\s*\[TEST FOKS\]/i.test(String(x.name||''))});
+ setDirectoryStatus('companies','Pobieranie aktualnych danych firm…');
+ setDirectoryStatus('health','Pobieranie aktualnych danych placówek…');
  if(window.nrNavSetData){window.nrNavSetData('firmy',cachedCompanies);window.nrNavSetData('zdrowie',cachedHealth)}
  window.BUSINESSES=cachedCompanies.map(companyToPoi);
  window.HEALTH=cachedHealth.map(healthToPoi);
@@ -113,26 +118,32 @@ function loadRemote(){
  // Każdy katalog publikuje świeże dane niezależnie od pozostałych.
  var companiesJob=api('/rest/v1/companies?select=*,category:categories(name)&status=eq.approved&order=name.asc').then(function(rows){
   rows=Array.isArray(rows)?rows:[];
+  rows=mergeCachedCoordinates(rows,cachedCompanies);
   writeCachedCompanies(rows);
   if(window.nrNavSetData)window.nrNavSetData('firmy',rows);
   window.BUSINESSES=rows.map(companyToPoi);
+  setDirectoryStatus('companies','');
   if(window.renderBusinesses)window.renderBusinesses();
   return enrichCoordinates(rows,geocodeNgoAddress,writeCachedCompanies,'BUSINESSES',companyToPoi,window.renderBusinesses);
  }).catch(function(err){
   console.error('Nie udało się pobrać katalogu firm z Supabase:',err);
+  setDirectoryStatus('companies',cachedCompanies.length?'Nie udało się odświeżyć katalogu. Wyświetlam ostatnio zapisane dane.':'Nie udało się pobrać katalogu firm: '+err.message);
   return cachedCompanies;
  });
 
  var healthJob=api('/rest/v1/health_places?select=*&status=eq.approved&order=name.asc').then(function(rows){
   rows=Array.isArray(rows)?rows:[];
   rows=rows.filter(function(x){return !/^\s*\[TEST FOKS\]/i.test(String(x.name||''))});
+  rows=mergeCachedCoordinates(rows,cachedHealth);
   writeCachedHealthPlaces(rows);
   if(window.nrNavSetData)window.nrNavSetData('zdrowie',rows);
   window.HEALTH=rows.map(healthToPoi);
+  setDirectoryStatus('health','');
   if(window.renderHealth)window.renderHealth();
   return enrichCoordinates(rows,geocodeHealthAddress,writeCachedHealthPlaces,'HEALTH',healthToPoi,window.renderHealth);
  }).catch(function(err){
   console.error('Nie udało się pobrać katalogu zdrowia i bezpieczeństwa z Supabase:',err);
+  setDirectoryStatus('health',cachedHealth.length?'Nie udało się odświeżyć katalogu. Wyświetlam ostatnio zapisane dane.':'Nie udało się pobrać katalogu zdrowia i bezpieczeństwa: '+err.message);
   return cachedHealth;
  });
 
@@ -165,11 +176,14 @@ function loadNgo(){
  // Najpierw pokazujemy ostatni zatwierdzony spis z pamięci urządzenia,
  // aby lista NGO nie czekała na sieć ani geokodowanie.
  var cached=readCachedNgoEntries().filter(function(x){return x&&x.status==='approved'});
+ setDirectoryStatus('ngo','Pobieranie aktualnego spisu NGO i instytucji…');
  if(cached.length){if(window.nrNavSetData)window.nrNavSetData('ngo',cached);if(window.renderNgo)window.renderNgo(cached)}
  return api('/rest/v1/ngo_entries?select=*&status=eq.approved&order=category.asc,name.asc').then(function(rows){
   rows=Array.isArray(rows)?rows.filter(function(x){return x&&x.status==='approved'}):[];
+  rows=mergeCachedCoordinates(rows,cached);
   // Publikacja następuje natychmiast po pobraniu z Supabase.
   publishNgoRows(rows);
+  setDirectoryStatus('ngo','');
   // Brakujące współrzędne uzupełniamy w tle; nie blokujemy listy ani pinezek,
   // które już mają zapisane współrzędne.
   var pending=rows.filter(function(x){return (x.latitude==null||x.longitude==null)&&(x.address||x.city||x.postal_code)});
@@ -183,8 +197,8 @@ function loadNgo(){
    return rows;
   });
  }).catch(function(err){
-  if(cached.length){console.warn('Nie udało się odświeżyć spisu NGO; wyświetlam ostatni zapisany spis:',err)}
-  else status('nrNgoSubmitStatus','Nie udało się pobrać aktualnego spisu: '+err.message,true);
+  if(cached.length){console.warn('Nie udało się odświeżyć spisu NGO; wyświetlam ostatni zapisany spis:',err);setDirectoryStatus('ngo','Nie udało się odświeżyć spisu. Wyświetlam ostatnio zapisane dane.')}
+  else setDirectoryStatus('ngo','Nie udało się pobrać spisu NGO i instytucji: '+err.message);
  });
 }
 function addNgoSubmission(e){
@@ -297,7 +311,11 @@ function nrGeocodePostalCode(address){var m=String(address||"").match(/\\b\\d{2}
 function nrGeocodeQueued(address,postalCode,city,country){
  var payload={action:"geocode",address:String(address||"").trim(),postal_code:String(postalCode||"").trim(),city:String(city||"").trim(),country:String(country||"Polska").trim()};
  if(!payload.address&&!payload.city&&!payload.postal_code)return Promise.resolve(null);
- return api("/functions/v1/osm-directory",{method:"POST",body:JSON.stringify(payload)}).then(function(r){
+ // Jedna kolejka ogranicza równoczesne zapytania do usług geokodowania OSM.
+ var request=function(){return new Promise(function(resolve){setTimeout(resolve,1100)}).then(function(){return api("/functions/v1/osm-directory",{method:"POST",body:JSON.stringify(payload)})})};
+ var queued=nrNgoGeocodeQueue.then(request,request);
+ nrNgoGeocodeQueue=queued.then(function(){},function(){});
+ return queued.then(function(r){
   if(r&&r.success===true&&Number.isFinite(Number(r.latitude))&&Number.isFinite(Number(r.longitude)))return {latitude:Number(r.latitude),longitude:Number(r.longitude)};
   if(r&&Array.isArray(r.candidates)&&r.candidates.length){var c=r.candidates[0];if(c&&Number.isFinite(Number(c.latitude))&&Number.isFinite(Number(c.longitude)))return {latitude:Number(c.latitude),longitude:Number(c.longitude)}}
   return null;
