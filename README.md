@@ -3,7 +3,7 @@
 **[Otwórz aplikację w przeglądarce](https://fundacjafoks.github.io/nasze-redziny/)** · **[Pobierz aplikację na Androida (APK)](https://github.com/fundacjafoks/nasze-redziny/releases/download/apk-latest/app-release.apk)**
 
 
-**Nasze Rędziny** to aplikacja informacyjna dla mieszkańców gminy Rędziny, przygotowana przez Fundację Oświatowo-Kulturalno-Sportową „FOKS”. Jej celem jest ułatwienie dostępu do lokalnych informacji, usług publicznych, komunikatów i przydatnych kontaktów.
+**Nasze Rędziny** to aplikacja informacyjna dla mieszkańców gminy Rędziny, przygotowana przez Fundację „FOKS”. Jej celem jest ułatwienie dostępu do lokalnych informacji, usług publicznych, komunikatów i przydatnych kontaktów.
 
 
 ## Najważniejsze funkcje
@@ -52,7 +52,7 @@ Zakres wykorzystania poszczególnych źródeł zależy od ich dostępności, akt
 
 Informacje pochodzące ze źródeł zewnętrznych mogą być aktualizowane, korygowane lub uzupełniane. W przypadku rozbieżności lub wątpliwości należy zweryfikować dane u właściwego podmiotu lub w źródle pierwotnym. Umieszczenie informacji w aplikacji nie oznacza rekomendacji ani potwierdzenia przez Fundację FOKS wszystkich danych pochodzących ze źródeł zewnętrznych.
 
-**Nasze Rędziny nie jest oficjalną aplikacją Urzędu Gminy Rędziny** ani nie stanowi jego serwisu internetowego. Projekt jest realizowany przez Fundację Oświatowo-Kulturalno-Sportową „FOKS”.
+**Nasze Rędziny nie jest oficjalną aplikacją Urzędu Gminy Rędziny** ani nie stanowi jego serwisu internetowego. Projekt jest realizowany przez Fundację „FOKS”.
 
 ## Prywatność i wymagania Google Play
 
