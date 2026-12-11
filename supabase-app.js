@@ -553,32 +553,85 @@ function deleteParishSchedule(id){
 }
 
 var ANN_FILTER='all';
+function signedAnnouncementPhoto(path){
+ var safePath=String(path||'').split('/').map(encodeURIComponent).join('/');
+ return fetch(BASE+'/storage/v1/object/sign/announcement-photos/'+safePath,{method:'POST',headers:headers(),body:JSON.stringify({expiresIn:3600})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.message||'Nie udało się otworzyć zdjęcia.');var u=d.signedURL||'';if(/^https?:\\/\\//i.test(u))return u;if(u.indexOf('/storage/v1/')===0)return BASE+u;if(u.charAt(0)==='/')return BASE+'/storage/v1'+u;return BASE+'/storage/v1/'+u;})});
+}
 function renderAnnouncements(){
  var box=el('nrAnnouncementsList');if(!box)return;
- var query='/rest/v1/announcements?select=id,type,category,title,body,contact_name,public_phone,status,created_at,published_at,expires_at,event_date,event_place&status=eq.approved&or=(expires_at.is.null,expires_at.gt.'+encodeURIComponent(new Date().toISOString())+')&order=created_at.desc';
+ var query='/rest/v1/announcements?select=id,type,category,title,body,contact_name,public_phone,status,created_at,published_at,expires_at,event_date,event_place,announcement_photos(storage_path,slot)&status=eq.approved&or=(expires_at.is.null,expires_at.gt.'+encodeURIComponent(new Date().toISOString())+')&order=created_at.desc';
  api(query).then(function(rows){
   rows=Array.isArray(rows)?rows:[];
   if(window.nrNavSetData)window.nrNavSetData('ogloszenia',rows);
   if(ANN_FILTER!=='all')rows=rows.filter(function(x){return x.type===ANN_FILTER});
-  box.innerHTML=rows.length?rows.map(function(x){
-   var date=x.event_date?'<p class="meta">Data wydarzenia: '+esc(new Date(x.event_date+'T12:00:00').toLocaleDateString('pl-PL'))+'</p>':'';
-   var place=x.event_place?'<p class="meta">Miejsce: '+esc(x.event_place)+'</p>':'';
-   var phone=x.public_phone?'<p>Kontakt: <a href="tel:'+esc(x.public_phone.replace(/[^+\\d]/g,''))+'">'+esc(x.public_phone)+'</a></p>':'';
-   return '<article class="card"><p class="meta">'+esc(x.category||'Ogłoszenie')+'</p><h3>'+esc(x.title)+'</h3><p>'+esc(x.body).replace(/\\n/g,'<br>')+'</p>'+date+place+phone+'</article>';
-  }).join(''):'<p class="meta">Brak opublikowanych wpisów w tej kategorii.</p>';
+  var paths=[];rows.forEach(function(x){(x.announcement_photos||[]).forEach(function(p){paths.push(p.storage_path)})});
+  return Promise.all(paths.map(function(p){return signedAnnouncementPhoto(p).then(function(url){return {path:p,url:url}}).catch(function(){return {path:p,url:''}})})).then(function(signed){
+   var urls={};signed.forEach(function(x){urls[x.path]=x.url});
+   box.innerHTML=rows.length?rows.map(function(x){
+    var date=x.event_date?'<p class="meta">Data wydarzenia: '+esc(new Date(x.event_date+'T12:00:00').toLocaleDateString('pl-PL'))+'</p>':'';
+    var place=x.event_place?'<p class="meta">Miejsce: '+esc(x.event_place)+'</p>':'';
+    var phone=x.public_phone?'<p>Kontakt: <a href="tel:'+esc(x.public_phone.replace(/[^+\\d]/g,''))+'">'+esc(x.public_phone)+'</a></p>':'';
+    var photos=(x.announcement_photos||[]).map(function(p){return urls[p.storage_path]?'<img src="'+esc(urls[p.storage_path])+'" alt="Zdjęcie do ogłoszenia: '+esc(x.title)+'" loading="lazy" style="display:block;width:100%;max-width:560px;max-height:360px;object-fit:contain;border-radius:12px;margin:10px 0">':''}).join('');
+    return '<article class="card"><p class="meta">'+esc(x.category||'Ogłoszenie')+'</p><h3>'+esc(x.title)+'</h3>'+photos+'<p>'+esc(x.body).replace(/\\n/g,'<br>')+'</p>'+date+place+phone+'</article>';
+   }).join(''):'<p class="meta">Brak opublikowanych wpisów w tej kategorii.</p>';
+  });
  }).catch(function(err){box.innerHTML='<p class="meta">Nie udało się wczytać ogłoszeń: '+esc(err.message)+'</p>'});
 }
 function loadAnnouncements(){renderAnnouncements()}
+function compressAnnouncementPhoto(file){
+ return new Promise(function(resolve,reject){
+  if(!file||!/^image\\/(jpeg|png|webp)$/.test(file.type)){reject(new Error('Dozwolone są zdjęcia JPG, PNG i WebP.'));return}
+  if(file.size>12*1024*1024){reject(new Error('Plik źródłowy jest za duży (maks. 12 MB).'));return}
+  var reader=new FileReader();
+  reader.onerror=function(){reject(new Error('Nie udało się odczytać zdjęcia.'))};
+  reader.onload=function(){
+   var img=new Image();
+   img.onerror=function(){reject(new Error('Nie udało się otworzyć zdjęcia.'))};
+   img.onload=function(){
+    var scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
+    var canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    var ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    canvas.toBlob(function(blob){
+     if(!blob){reject(new Error('Przeglądarka nie może skompresować zdjęcia.'));return}
+     if(blob.size>2*1024*1024){reject(new Error('Po kompresji zdjęcie nadal przekracza 2 MB. Wybierz mniejsze zdjęcie.'));return}
+     resolve(blob);
+    },'image/jpeg',0.82);
+   };
+   img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+ });
+}
+function uploadAnnouncementPhotos(announcementId,files){
+ var tasks=Array.prototype.slice.call(files||[]).slice(0,3);
+ return tasks.reduce(function(chain,file,index){
+  return chain.then(function(){
+   return compressAnnouncementPhoto(file).then(function(blob){
+    var slot=index+1,path='pending/'+announcementId+'/'+slot+'.jpg';
+    return fetch(BASE+'/storage/v1/object/announcement-photos/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:headers({'Content-Type':'image/jpeg','x-upsert':'false'}),body:blob}).then(function(r){return r.text().then(function(t){var d={};try{d=t?JSON.parse(t):{}}catch(e){}if(!r.ok)throw new Error(d.message||'Nie udało się przesłać zdjęcia (HTTP '+r.status+').')})})
+    .then(function(){return api('/rest/v1/announcement_photos',{method:'POST',headers:{'Prefer':'return=minimal'},body:JSON.stringify({announcement_id:announcementId,slot:slot,storage_path:path})})});
+   });
+  });
+ },Promise.resolve());
+}
 function submitAnnouncement(e){
  e.preventDefault();
- var form=el('nrAnnouncementForm'),phoneInput=el('nrAnnPhone'),phone=phoneInput.value.trim(),show=el('nrAnnShowPhone').checked;
- // Telefon jest opcjonalny. Brak numeru nie może blokować wysłania ogłoszenia.
+ var form=el('nrAnnouncementForm'),phoneInput=el('nrAnnPhone'),phone=phoneInput.value.trim(),show=el('nrAnnShowPhone').checked,photoInput=el('nrAnnPhotos'),files=photoInput?photoInput.files:[];
  phoneInput.required=false;phoneInput.removeAttribute('required');
+ if(files.length>3){status('nrAnnSubmitStatus','Możesz dodać maksymalnie 3 zdjęcia.',true);return}
  var publicPhone=(show&&phone)?phone:null;
  var data={p_type:el('nrAnnType').value,p_category:el('nrAnnCategory').value,p_title:el('nrAnnTitle').value.trim(),p_body:el('nrAnnBody').value.trim(),p_contact_name:el('nrAnnContactName').value.trim(),p_contact_email:el('nrAnnEmail').value.trim(),p_contact_phone:phone||null,p_public_phone:publicPhone,p_consent:el('nrAnnConsent').checked,p_event_date:el('nrAnnEventDate').value||null,p_event_place:el('nrAnnEventPlace').value.trim()||null};
  status('nrAnnSubmitStatus','Wysyłanie zgłoszenia do weryfikacji…');
- api('/rest/v1/rpc/submit_announcement',{method:'POST',body:JSON.stringify(data)}).then(function(){
-  form.reset();status('nrAnnSubmitStatus','Dziękujemy! Zgłoszenie trafiło do weryfikacji Fundacji FOKS. Nie jest jeszcze publiczne.');
+ api('/rest/v1/rpc/submit_announcement',{method:'POST',body:JSON.stringify(data)}).then(function(result){
+  var announcementId=typeof result==='string'?result:(Array.isArray(result)?result[0]:result&&result.id);
+  if(!files.length){form.reset();status('nrAnnSubmitStatus','Dziękujemy! Zgłoszenie trafiło do weryfikacji Fundacji FOKS. Nie jest jeszcze publiczne.');return}
+  if(!announcementId){form.reset();status('nrAnnSubmitStatus','Ogłoszenie zapisano, ale nie udało się powiązać zdjęć. Skontaktuj się z Fundacją FOKS.',true);return}
+  status('nrAnnSubmitStatus','Ogłoszenie zapisano. Trwa przesyłanie zdjęć…');
+  return uploadAnnouncementPhotos(announcementId,files).then(function(){
+   form.reset();status('nrAnnSubmitStatus','Dziękujemy! Ogłoszenie wraz ze zdjęciami trafiło do weryfikacji Fundacji FOKS. Nie jest jeszcze publiczne.');
+  }).catch(function(err){
+   form.reset();status('nrAnnSubmitStatus','Ogłoszenie zapisano do weryfikacji, ale nie wszystkie zdjęcia udało się dodać: '+err.message,true);
+  });
  }).catch(function(err){status('nrAnnSubmitStatus','Nie udało się wysłać zgłoszenia: '+err.message,true)});
 }
 function loadAdminAnnouncements(){
