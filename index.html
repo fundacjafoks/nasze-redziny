@@ -1114,7 +1114,7 @@ fetch("app-version.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Erro
 <section id="nrCorrectionForm" class="card" hidden style="margin:18px 0"><h2>Zgłoś poprawkę</h2><p class="meta">Wskaż, co należy poprawić. Administrator sprawdzi zgłoszenie; dane nie zmienią się automatycznie.</p><p id="nrCorrectionTarget" class="meta"></p><form id="nrCorrectionSubmitForm"><input id="nrCorrectionCategory" type="hidden"><input id="nrCorrectionRecordId" type="hidden"><input id="nrCorrectionRecordName" type="hidden"><input id="nrCorrectionRecordAddress" type="hidden"><label for="nrCorrectionDetails">Co należy poprawić? *</label><textarea id="nrCorrectionDetails" required minlength="5" maxlength="3000" rows="4" placeholder="Opisz błąd i podaj prawidłowe informacje."></textarea><label for="nrCorrectionEmail">Adres e-mail do kontaktu *</label><input id="nrCorrectionEmail" type="email" required maxlength="254" placeholder="adres@email.pl"><button class="btn" type="submit">Wyślij poprawkę</button> <button class="btn sm" type="button" id="nrCorrectionCancel">Anuluj</button><p id="nrCorrectionStatus" class="meta" aria-live="polite"></p></form></section>
 <script src="supabase-config.js"></script>
 <script src="supabase-app.js?v=directory-bridge-fix-20261211-1"></script>
-<script src="directory-modules.js?v=sql-directories-20261211-1" defer></script>
+<script src="directory-modules.js?v=sql-directories-20261211-2" defer></script>
 <script id="nrMoveParishSubmissionToNews">
 (function(){
   var form=document.getElementById("nrParishScheduleForm");
