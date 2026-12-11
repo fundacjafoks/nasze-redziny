@@ -86,7 +86,7 @@ function writeCachedHealthPlaces(rows){try{localStorage.setItem('nr-health-place
 function readCachedCompanies(){try{var rows=JSON.parse(localStorage.getItem('nr-companies-cache-v1')||'[]');return Array.isArray(rows)?rows:[]}catch(e){return []}}
 function writeCachedCompanies(rows){try{localStorage.setItem('nr-companies-cache-v1',JSON.stringify(rows||[]))}catch(e){}}
 window.NR_DIRECTORY_STATUS=window.NR_DIRECTORY_STATUS||{};
-function setDirectoryStatus(key,message){window.NR_DIRECTORY_STATUS[key]=message||'';if(key==='companies'&&window.renderBusinesses)window.renderBusinesses();if(key==='health'&&window.renderHealth)window.renderHealth();if(key==='ngo'&&window.renderNgo)window.renderNgo()}
+function setDirectoryStatus(key,message){window.NR_DIRECTORY_STATUS[key]=message||'';if(window.NR_DIRECTORY_BRIDGE)window.NR_DIRECTORY_BRIDGE(key,null,message)}
 function mergeCachedCoordinates(rows,cached){var byId={};(cached||[]).forEach(function(x){if(x&&x.id!=null)byId[String(x.id)]=x});return (rows||[]).map(function(x){var old=x&&x.id!=null?byId[String(x.id)]:null;if(old){if(x.latitude==null&&old.latitude!=null)x.latitude=old.latitude;if(x.longitude==null&&old.longitude!=null)x.longitude=old.longitude}return x})}
 function loadRemote(){
  // Pokaż zapisane dane od razu, zanim zakończą się żądania sieciowe.
@@ -95,10 +95,10 @@ function loadRemote(){
  setDirectoryStatus('companies','Pobieranie aktualnych danych firm…');
  setDirectoryStatus('health','Pobieranie aktualnych danych placówek…');
  if(window.nrNavSetData){window.nrNavSetData('firmy',cachedCompanies);window.nrNavSetData('zdrowie',cachedHealth)}
- window.BUSINESSES=cachedCompanies.map(companyToPoi);
- window.HEALTH=cachedHealth.map(healthToPoi);
- if(window.renderHealth)window.renderHealth();
- if(window.renderBusinesses)window.renderBusinesses();
+ window.BUSINESSES=cachedCompanies.map(companyToPoi);if(window.NR_DIRECTORY_BRIDGE)window.NR_DIRECTORY_BRIDGE('companies',window.BUSINESSES);
+ window.HEALTH=cachedHealth.map(healthToPoi);if(window.NR_DIRECTORY_BRIDGE)window.NR_DIRECTORY_BRIDGE('health',window.HEALTH);
+ if(window.NR_DIRECTORY_BRIDGE)window.NR_DIRECTORY_BRIDGE('health',window.HEALTH);
+ if(window.NR_DIRECTORY_BRIDGE)window.NR_DIRECTORY_BRIDGE('companies',window.BUSINESSES);
 
  function enrichCoordinates(rows,geocoder,cacheWriter,target,mapper,renderer){
   var pending=rows.filter(function(x){return (x.latitude==null||x.longitude==null)&&(x.address||x.city||x.postal_code)});
@@ -110,7 +110,7 @@ function loadRemote(){
   })).then(function(){
    cacheWriter(rows);
    window[target]=rows.map(mapper);
-   if(renderer)renderer();
+   if(window.NR_DIRECTORY_BRIDGE)window.NR_DIRECTORY_BRIDGE(target==='BUSINESSES'?'companies':'health',window[target]);
    return rows;
   });
  }
@@ -121,7 +121,7 @@ function loadRemote(){
   rows=mergeCachedCoordinates(rows,cachedCompanies);
   writeCachedCompanies(rows);
   if(window.nrNavSetData)window.nrNavSetData('firmy',rows);
-  window.BUSINESSES=rows.map(companyToPoi);
+  window.BUSINESSES=rows.map(companyToPoi);if(window.NR_DIRECTORY_BRIDGE)window.NR_DIRECTORY_BRIDGE('companies',window.BUSINESSES);
   setDirectoryStatus('companies','');
   if(window.renderBusinesses)window.renderBusinesses();
   return enrichCoordinates(rows,geocodeNgoAddress,writeCachedCompanies,'BUSINESSES',companyToPoi,window.renderBusinesses);
@@ -137,7 +137,7 @@ function loadRemote(){
   rows=mergeCachedCoordinates(rows,cachedHealth);
   writeCachedHealthPlaces(rows);
   if(window.nrNavSetData)window.nrNavSetData('zdrowie',rows);
-  window.HEALTH=rows.map(healthToPoi);
+  window.HEALTH=rows.map(healthToPoi);if(window.NR_DIRECTORY_BRIDGE)window.NR_DIRECTORY_BRIDGE('health',window.HEALTH);
   setDirectoryStatus('health','');
   if(window.renderHealth)window.renderHealth();
   return enrichCoordinates(rows,geocodeHealthAddress,writeCachedHealthPlaces,'HEALTH',healthToPoi,window.renderHealth);
@@ -171,13 +171,13 @@ var NGO_SEEDS=[
 ];
 function readCachedNgoEntries(){try{var rows=JSON.parse(localStorage.getItem('nr-ngo-entries-cache-v1')||'[]');return Array.isArray(rows)?rows:[]}catch(e){return []}}
 function writeCachedNgoEntries(rows){try{localStorage.setItem('nr-ngo-entries-cache-v1',JSON.stringify(rows||[]))}catch(e){}}
-function publishNgoRows(rows){rows=Array.isArray(rows)?rows:[];writeCachedNgoEntries(rows);if(window.nrNavSetData)window.nrNavSetData('ngo',rows);if(window.renderNgo)window.renderNgo(rows.length?rows:null)}
+function publishNgoRows(rows){rows=Array.isArray(rows)?rows:[];writeCachedNgoEntries(rows);if(window.nrNavSetData)window.nrNavSetData('ngo',rows);if(window.NR_DIRECTORY_BRIDGE)window.NR_DIRECTORY_BRIDGE('ngo',rows)}
 function loadNgo(){
  // Najpierw pokazujemy ostatni zatwierdzony spis z pamięci urządzenia,
  // aby lista NGO nie czekała na sieć ani geokodowanie.
  var cached=readCachedNgoEntries().filter(function(x){return x&&x.status==='approved'});
  setDirectoryStatus('ngo','Pobieranie aktualnego spisu NGO i instytucji…');
- if(cached.length){if(window.nrNavSetData)window.nrNavSetData('ngo',cached);if(window.renderNgo)window.renderNgo(cached)}
+ if(cached.length){if(window.nrNavSetData)window.nrNavSetData('ngo',cached);if(window.NR_DIRECTORY_BRIDGE)window.NR_DIRECTORY_BRIDGE('ngo',cached)}
  return api('/rest/v1/ngo_entries?select=*&status=eq.approved&order=category.asc,name.asc').then(function(rows){
   rows=Array.isArray(rows)?rows.filter(function(x){return x&&x.status==='approved'}):[];
   rows=mergeCachedCoordinates(rows,cached);
