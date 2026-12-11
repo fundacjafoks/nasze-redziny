@@ -571,9 +571,11 @@ function renderAnnouncements(){
 function loadAnnouncements(){renderAnnouncements()}
 function submitAnnouncement(e){
  e.preventDefault();
- var form=el('nrAnnouncementForm'),phone=el('nrAnnPhone').value.trim(),show=el('nrAnnShowPhone').checked;
- var data={p_type:el('nrAnnType').value,p_category:el('nrAnnCategory').value,p_title:el('nrAnnTitle').value.trim(),p_body:el('nrAnnBody').value.trim(),p_contact_name:el('nrAnnContactName').value.trim(),p_contact_email:el('nrAnnEmail').value.trim(),p_contact_phone:phone||null,p_public_phone:show?phone:null,p_consent:el('nrAnnConsent').checked,p_event_date:el('nrAnnEventDate').value||null,p_event_place:el('nrAnnEventPlace').value.trim()||null};
- if(show&&!phone){status('nrAnnSubmitStatus','Aby opublikować telefon, najpierw wpisz jego numer.',true);return}
+ var form=el('nrAnnouncementForm'),phoneInput=el('nrAnnPhone'),phone=phoneInput.value.trim(),show=el('nrAnnShowPhone').checked;
+ // Telefon jest opcjonalny. Brak numeru nie może blokować wysłania ogłoszenia.
+ phoneInput.required=false;phoneInput.removeAttribute('required');
+ var publicPhone=(show&&phone)?phone:null;
+ var data={p_type:el('nrAnnType').value,p_category:el('nrAnnCategory').value,p_title:el('nrAnnTitle').value.trim(),p_body:el('nrAnnBody').value.trim(),p_contact_name:el('nrAnnContactName').value.trim(),p_contact_email:el('nrAnnEmail').value.trim(),p_contact_phone:phone||null,p_public_phone:publicPhone,p_consent:el('nrAnnConsent').checked,p_event_date:el('nrAnnEventDate').value||null,p_event_place:el('nrAnnEventPlace').value.trim()||null};
  status('nrAnnSubmitStatus','Wysyłanie zgłoszenia do weryfikacji…');
  api('/rest/v1/rpc/submit_announcement',{method:'POST',body:JSON.stringify(data)}).then(function(){
   form.reset();status('nrAnnSubmitStatus','Dziękujemy! Zgłoszenie trafiło do weryfikacji Fundacji FOKS. Nie jest jeszcze publiczne.');
