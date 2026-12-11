@@ -580,7 +580,7 @@ function renderAnnouncements(){
 function loadAnnouncements(){renderAnnouncements()}
 function compressAnnouncementPhoto(file){
  return new Promise(function(resolve,reject){
-  if(!file||['image/jpeg','image/png','image/webp'].indexOf(file.type)===-1){reject(new Error('Dozwolone są zdjęcia JPG, PNG i WebP.'));return}
+  if(['image/jpeg','image/png','image/webp'].indexOf(file.type)===-1){reject(new Error('Dozwolone są zdjęcia JPG, PNG i WebP.'));return}
   if(file.size>12*1024*1024){reject(new Error('Plik źródłowy jest za duży (maks. 12 MB).'));return}
   var reader=new FileReader();
   reader.onerror=function(){reject(new Error('Nie udało się odczytać zdjęcia.'))};
@@ -589,13 +589,19 @@ function compressAnnouncementPhoto(file){
    img.onerror=function(){reject(new Error('Nie udało się otworzyć zdjęcia.'))};
    img.onload=function(){
     var scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
-    var canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-    var ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    canvas.toBlob(function(blob){
-     if(!blob){reject(new Error('Przeglądarka nie może skompresować zdjęcia.'));return}
-     if(blob.size>2*1024*1024){reject(new Error('Po kompresji zdjęcie nadal przekracza 2 MB. Wybierz mniejsze zdjęcie.'));return}
-     resolve(blob);
-    },'image/jpeg',0.82);
+    var width=Math.max(1,Math.round(img.naturalWidth*scale)),height=Math.max(1,Math.round(img.naturalHeight*scale));
+    function encode(w,h,quality){
+     var canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+     var ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+     canvas.toBlob(function(blob){
+      if(!blob){reject(new Error('Przeglądarka nie może skompresować zdjęcia.'));return}
+      if(blob.size<=2*1024*1024){resolve(blob);return}
+      if(quality>0.60){encode(w,h,quality-0.12);return}
+      if(Math.max(w,h)>800){var factor=800/Math.max(w,h);encode(Math.max(1,Math.round(w*factor)),Math.max(1,Math.round(h*factor)),0.72);return}
+      reject(new Error('Nie udało się zmniejszyć zdjęcia do 2 MB.'));
+     },'image/jpeg',quality);
+    }
+    encode(width,height,0.82);
    };
    img.src=reader.result;
   };
@@ -619,6 +625,7 @@ function submitAnnouncement(e){
  var form=el('nrAnnouncementForm'),phoneInput=el('nrAnnPhone'),phone=phoneInput.value.trim(),show=el('nrAnnShowPhone').checked,photoInput=el('nrAnnPhotos'),files=photoInput?photoInput.files:[];
  phoneInput.required=false;phoneInput.removeAttribute('required');
  if(files.length>3){status('nrAnnSubmitStatus','Możesz dodać maksymalnie 3 zdjęcia.',true);return}
+ for(var fi=0;fi<files.length;fi++){if(['image/jpeg','image/png','image/webp'].indexOf(files[fi].type)===-1||files[fi].size>12*1024*1024){status('nrAnnSubmitStatus','Każde zdjęcie musi być w formacie JPG, PNG lub WebP i mieć maksymalnie 12 MB przed kompresją.',true);return}}
  var publicPhone=(show&&phone)?phone:null;
  var data={p_type:el('nrAnnType').value,p_category:el('nrAnnCategory').value,p_title:el('nrAnnTitle').value.trim(),p_body:el('nrAnnBody').value.trim(),p_contact_name:el('nrAnnContactName').value.trim(),p_contact_email:el('nrAnnEmail').value.trim(),p_contact_phone:phone||null,p_public_phone:publicPhone,p_consent:el('nrAnnConsent').checked,p_event_date:el('nrAnnEventDate').value||null,p_event_place:el('nrAnnEventPlace').value.trim()||null};
  status('nrAnnSubmitStatus','Wysyłanie zgłoszenia do weryfikacji…');
