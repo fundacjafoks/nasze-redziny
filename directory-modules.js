@@ -110,7 +110,7 @@
       query("companies", "id,name,category_id,description,address,postal_code,city,phone,email,website,facebook,facebook_url,logo_url,latitude,longitude,status"),
       query("health_places", "id,name,type,address,postal_code,city,country,phone,email,website,facebook_url,opening_hours,description,latitude,longitude,status"),
       query("ngo_entries", "id,name,category,url,description,address,postal_code,city,phone,email,contact_person,logo_url,facebook_url,latitude,longitude,status"),
-      fetch(BASE + "/rest/v1/categories?select=id,name&limit=1000", { cache: "no-store", headers: { apikey: KEY, Accept: "application/json" } }).then(function (r) { if (!r.ok) throw new Error("Nie udało się pobrać kategorii firm (" + r.status + ")."); return r.json(); })
+      fetch(BASE + "/rest/v1/categories?select=id,name&limit=1000", { cache: "no-store", headers: { apikey: KEY, Accept: "application/json" } }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
     ]).then(function (results) {
       data.categories = results[3] || [];
       var cats = {};
