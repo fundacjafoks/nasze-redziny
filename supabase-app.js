@@ -3,7 +3,7 @@
 var BASE=window.NR_SUPABASE_URL, KEY=window.NR_SUPABASE_KEY, token=null, refreshToken=null, user=null, isOwner=false;
 function el(id){return document.getElementById(id)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function headers(extra){return Object.assign({'apikey':KEY,'Content-Type':'application/json'},token?{'Authorization':'Bearer '+token}:{'Authorization':'Bearer '+KEY},extra||{})}
+function headers(extra){var h=Object.assign({'apikey':KEY,'Content-Type':'application/json'},extra||{});if(token)h.Authorization='Bearer '+token;else delete h.Authorization;return h}
 function saveAdminSession(d){token=d.access_token;refreshToken=d.refresh_token;user=d.user;try{localStorage.setItem('nr_admin_session',JSON.stringify({access_token:token,refresh_token:refreshToken,user:user}))}catch(e){}}
 function clearAdminSession(){token=null;refreshToken=null;user=null;isOwner=false;try{localStorage.removeItem('nr_admin_session')}catch(e){}}
 function refreshAdminAccess(){if(!refreshToken)return Promise.reject(new Error('Sesja wygasła. Zaloguj się ponownie.'));return fetch(BASE+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refreshToken})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.msg||d.message||'Nie można odnowić sesji.');saveAdminSession(d);return d})}).catch(function(err){clearAdminSession();throw err})}
