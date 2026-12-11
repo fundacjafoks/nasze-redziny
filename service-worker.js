@@ -59,7 +59,8 @@ self.addEventListener("fetch", function (event) {
   var isNavigation = request.mode === "navigate";
   var isAppScript = request.destination === "script" &&
     (url.pathname.endsWith("/supabase-app.js") ||
-     url.pathname.endsWith("/supabase-config.js"));
+     url.pathname.endsWith("/supabase-config.js") ||
+     url.pathname.endsWith("/directory-modules.js"));
 
   if (isNavigation || isAppScript) {
     event.respondWith(
