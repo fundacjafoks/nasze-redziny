@@ -106,23 +106,39 @@
     if (busy || !BASE || !KEY) return Promise.resolve();
     busy = true;
     Object.keys(tables).forEach(function (k) { status(tables[k].node, "Łączenie z bazą SQL…"); });
+    var categoryPromise = fetch(BASE + "/rest/v1/categories?select=id,name&limit=1000", {
+      cache: "no-store", headers: { apikey: KEY, Accept: "application/json" }
+    }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+    function loadOne(kind, table, fields) {
+      return query(table, fields).then(function (rows) {
+        rows = rows || [];
+        if (kind === "companies") {
+          return categoryPromise.then(function (categories) {
+            data.categories = categories || [];
+            var cats = {};
+            data.categories.forEach(function (c) { cats[c.id] = c.name; });
+            data.companies = rows.map(function (r) {
+              r.category_name = cats[r.category_id] || "Firma / usługa";
+              return r;
+            });
+            render("companies");
+          });
+        }
+        data[kind] = rows;
+        render(kind);
+      }).catch(function (error) {
+        status(tables[kind].node, "Nie udało się pobrać danych tego katalogu z bazy SQL. " + error.message, true);
+      });
+    }
     return Promise.all([
-      query("companies", "id,name,category_id,description,address,postal_code,city,phone,email,website,facebook,facebook_url,logo_url,latitude,longitude,status"),
-      query("health_places", "id,name,type,address,postal_code,city,country,phone,email,website,facebook_url,opening_hours,description,latitude,longitude,status"),
-      query("ngo_entries", "id,name,category,url,description,address,postal_code,city,phone,email,contact_person,logo_url,facebook_url,latitude,longitude,status"),
-      fetch(BASE + "/rest/v1/categories?select=id,name&limit=1000", { cache: "no-store", headers: { apikey: KEY, Accept: "application/json" } }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
-    ]).then(function (results) {
-      data.categories = results[3] || [];
-      var cats = {};
-      data.categories.forEach(function (c) { cats[c.id] = c.name; });
-      data.companies = (results[0] || []).map(function (r) { r.category_name = cats[r.category_id] || "Firma / usługa"; return r; });
-      data.health = results[1] || [];
-      data.ngo = results[2] || [];
-      Object.keys(tables).forEach(render);
+      loadOne("companies", "companies", "id,name,category_id,description,address,postal_code,city,phone,email,website,facebook,facebook_url,logo_url,latitude,longitude,status"),
+      loadOne("health", "health_places", "id,name,type,address,postal_code,city,country,phone,email,website,facebook_url,opening_hours,description,latitude,longitude,status"),
+      loadOne("ngo", "ngo_entries", "id,name,category,url,description,address,postal_code,city,phone,email,contact_person,logo_url,facebook_url,latitude,longitude,status")
+    ]).then(function () {
       lastLoad = Date.now();
-      window.dispatchEvent(new CustomEvent("nr-directories-loaded", { detail: { companies: data.companies.length, health: data.health.length, ngo: data.ngo.length } }));
-    }).catch(function (error) {
-      Object.keys(tables).forEach(function (k) { status(tables[k].node, "Nie udało się pobrać danych z bazy SQL. " + error.message, true); });
+      window.dispatchEvent(new CustomEvent("nr-directories-loaded", { detail: {
+        companies: data.companies.length, health: data.health.length, ngo: data.ngo.length
+      } }));
     }).finally(function () { busy = false; });
   }
   function bind() {
