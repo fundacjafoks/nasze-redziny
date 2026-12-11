@@ -132,7 +132,7 @@
     }
     return Promise.all([
       loadOne("companies", "companies", "id,name,category_id,description,address,postal_code,city,phone,email,website,facebook,facebook_url,logo_url,latitude,longitude,status"),
-      loadOne("health", "health_places", "id,name,type,address,postal_code,city,country,phone,email,website,facebook_url,opening_hours,description,latitude,longitude,status"),
+      loadOne("health", "health_places", "id,name,type,address,postal_code,city,country,phone,email,website,facebook_url,opening_hours,description,logo_url,latitude,longitude,status"),
       loadOne("ngo", "ngo_entries", "id,name,category,url,description,address,postal_code,city,phone,email,contact_person,logo_url,facebook_url,latitude,longitude,status")
     ]).then(function () {
       lastLoad = Date.now();
