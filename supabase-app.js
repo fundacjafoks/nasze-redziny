@@ -555,7 +555,7 @@ function deleteParishSchedule(id){
 var ANN_FILTER='all';
 function signedAnnouncementPhoto(path){
  var safePath=String(path||'').split('/').map(encodeURIComponent).join('/');
- return fetch(BASE+'/storage/v1/object/sign/announcement-photos/'+safePath,{method:'POST',headers:headers(),body:JSON.stringify({expiresIn:3600})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.message||'Nie udało się otworzyć zdjęcia.');var u=d.signedURL||'';if(/^https?:\\/\\//i.test(u))return u;if(u.indexOf('/storage/v1/')===0)return BASE+u;if(u.charAt(0)==='/')return BASE+'/storage/v1'+u;return BASE+'/storage/v1/'+u;})});
+ return fetch(BASE+'/storage/v1/object/sign/announcement-photos/'+safePath,{method:'POST',headers:headers(),body:JSON.stringify({expiresIn:3600})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.message||'Nie udało się otworzyć zdjęcia.');var u=d.signedURL||'';if((u.indexOf('https://')===0||u.indexOf('http://')===0))return u;if(u.indexOf('/storage/v1/')===0)return BASE+u;if(u.charAt(0)==='/')return BASE+'/storage/v1'+u;return BASE+'/storage/v1/'+u;})});
 }
 function renderAnnouncements(){
  var box=el('nrAnnouncementsList');if(!box)return;
@@ -580,7 +580,7 @@ function renderAnnouncements(){
 function loadAnnouncements(){renderAnnouncements()}
 function compressAnnouncementPhoto(file){
  return new Promise(function(resolve,reject){
-  if(!file||!/^image\\/(jpeg|png|webp)$/.test(file.type)){reject(new Error('Dozwolone są zdjęcia JPG, PNG i WebP.'));return}
+  if(!file||['image/jpeg','image/png','image/webp'].indexOf(file.type)===-1){reject(new Error('Dozwolone są zdjęcia JPG, PNG i WebP.'));return}
   if(file.size>12*1024*1024){reject(new Error('Plik źródłowy jest za duży (maks. 12 MB).'));return}
   var reader=new FileReader();
   reader.onerror=function(){reject(new Error('Nie udało się odczytać zdjęcia.'))};
