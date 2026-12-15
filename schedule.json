@@ -516,14 +516,10 @@
    "period": "styczeń–luty 2027",
    "start": "2027-01-04",
    "end": "2027-02-26",
-   "months": [
-    "2027-01",
-    "2027-02"
-   ],
    "folder": "2026/12",
    "pdfs": [
-    "https://redziny.pl/wp-content/uploads/2026/12/Karolina-Koscielec-Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
     "https://redziny.pl/wp-content/uploads/2026/12/Konin.pdf",
+    "https://redziny.pl/wp-content/uploads/2026/12/Karolina-Koscielec-Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
     "https://redziny.pl/wp-content/uploads/2026/12/Koscielec-Madalin.pdf",
     "https://redziny.pl/wp-content/uploads/2026/12/Marianka-Redzinska-Rudniki-ul.-Willowa.pdf",
     "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Baczynskiego-Zeromskiego.pdf",
@@ -536,32 +532,6 @@
     "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Lesna-Sloneczna-Warszawska.pdf"
    ],
    "groups": [
-    {
-     "name": "Karolina; Kościelec ul. Krótka, Miodowa, Ogrodowa, Wiatra…",
-     "streets": "Karolina; Kościelec ul. Krótka, Miodowa, Ogrodowa, Wiatrakowa,; Wolności, Żabia; Rudniki ul. Glinianki, Wojska Polskiego, Wodnica",
-     "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Karolina-Koscielec-Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
-     "dates": {
-      "z": [
-       "2027-01-25",
-       "2027-02-19"
-      ],
-      "w": [
-       "2027-01-07",
-       "2027-02-08"
-      ],
-      "s": [
-       "2027-01-14"
-      ],
-      "b": [
-       "2027-01-04",
-       "2027-02-01"
-      ],
-      "p": [
-       "2027-01-13",
-       "2027-02-10"
-      ]
-     }
-    },
     {
      "name": "Konin",
      "streets": "Konin",
@@ -589,8 +559,34 @@
      }
     },
     {
-     "name": "Kościelec ul. Jana Pawła II, Madalińska, Młyńska,; Mykano…",
-     "streets": "Kościelec ul. Jana Pawła II, Madalińska, Młyńska,; Mykanowska, Nowa, Radostkowska, Warszawska;; Madalin",
+     "name": "Kościelec, Karolina i Rudniki – Glinianki",
+     "streets": "Karolina; Kościelec ul. Krótka, Miodowa, Ogrodowa, Wiatrakowa, Wolności, Żabia; Rudniki ul. Glinianki, Wojska Polskiego, Wodnica",
+     "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Karolina-Koscielec-Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
+     "dates": {
+      "z": [
+       "2027-01-25",
+       "2027-02-19"
+      ],
+      "w": [
+       "2027-01-07",
+       "2027-02-08"
+      ],
+      "s": [
+       "2027-01-14"
+      ],
+      "b": [
+       "2027-01-04",
+       "2027-02-01"
+      ],
+      "p": [
+       "2027-01-13",
+       "2027-02-10"
+      ]
+     }
+    },
+    {
+     "name": "Kościelec i Madalin",
+     "streets": "Kościelec ul. Jana Pawła II, Madalińska, Młyńska, Mykanowska, Nowa, Radostkowska, Warszawska; Madalin",
      "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Koscielec-Madalin.pdf",
      "dates": {
       "z": [
@@ -615,8 +611,8 @@
      }
     },
     {
-     "name": "Marianka Rędzińska ul. Kwiatowa, Prosta, Sosnowa,; Srebrn…",
-     "streets": "Marianka Rędzińska ul. Kwiatowa, Prosta, Sosnowa,; Srebrna, Wiśniowa; Rudniki ul. Willowa",
+     "name": "Marianka Rędzińska i Rudniki – Willowa",
+     "streets": "Marianka Rędzińska ul. Kwiatowa, Prosta, Sosnowa, Srebrna, Wiśniowa; Rudniki ul. Willowa",
      "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Marianka-Redzinska-Rudniki-ul.-Willowa.pdf",
      "dates": {
       "z": [
@@ -641,8 +637,8 @@
      }
     },
     {
-     "name": "Rędziny ul. Baczyńskiego, Brzozowa, Dębowa, Herberta,; Ja…",
-     "streets": "Rędziny ul. Baczyńskiego, Brzozowa, Dębowa, Herberta,; Jabłoniowa, Jaskrowska, Kocha, Lipowa, Miłosza, Mstowska,; Nałkowskiej, Ołowianka, Orzeszkowej, Polna, Prusa,; Reymonta, Sienkiewicza, Słowackiego, Szkolna,; Wyspiańskiego, Zapolskiej, Żeromskiego",
+     "name": "Rędziny – Baczyńskiego do Żeromskiego",
+     "streets": "Rędziny ul. Baczyńskiego, Brzozowa, Dębowa, Herberta, Jabłoniowa, Jaskrowska, Kocha, Lipowa, Miłosza, Mstowska, Nałkowskiej, Ołowianka, Orzeszkowej, Polna, Prusa, Reymonta, Sienkiewicza, Słowackiego, Szkolna, Wyspiańskiego, Zapolskiej, Żeromskiego",
      "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Baczynskiego-Zeromskiego.pdf",
      "dates": {
       "z": [
@@ -667,8 +663,8 @@
      }
     },
     {
-     "name": "Rędziny ul. Bankowa, Cmentarna, Łąkowa, Okupnicka,; Piask…",
-     "streets": "Rędziny ul. Bankowa, Cmentarna, Łąkowa, Okupnicka,; Piaskowa, Stawowa, Wolności, Wrzosowa, Żabia",
+     "name": "Rędziny – Bankowa do Żabiej",
+     "streets": "Rędziny ul. Bankowa, Cmentarna, Łąkowa, Okupnicka, Piaskowa, Stawowa, Wolności, Wrzosowa, Żabia",
      "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Bankowa-Zabia.pdf",
      "dates": {
       "z": [
@@ -693,8 +689,8 @@
      }
     },
     {
-     "name": "Rędziny ul. Cicha, Działkowiczów, Fabryczna,; Konwaliowa…",
-     "streets": "Rędziny ul. Cicha, Działkowiczów, Fabryczna,; Konwaliowa, Morelowa, Nowa, Pogodna, Radosna,; Spokojna, Wesoła, Witosa, Wiznera; Rudniki ul. Częstochowska, Lipówka, Mstowska,; Rolnicza, Strażacka, Witosa",
+     "name": "Rędziny – Cicha do Wiznera i Rudniki – Częstochowska",
+     "streets": "Rędziny ul. Cicha, Działkowiczów, Fabryczna, Konwaliowa, Morelowa, Nowa, Pogodna, Radosna, Spokojna, Wesoła, Witosa, Wiznera; Rudniki ul. Częstochowska, Lipówka, Mstowska, Rolnicza, Strażacka, Witosa",
      "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Cicha-Wiznera-Rudniki-ul.-Czestochowska-Witosa.pdf",
      "dates": {
       "z": [
@@ -719,7 +715,7 @@
      }
     },
     {
-     "name": "Rędziny ul. Kościuszki",
+     "name": "Rędziny – Kościuszki",
      "streets": "Rędziny ul. Kościuszki",
      "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Kosciuszki.pdf",
      "dates": {
@@ -745,7 +741,7 @@
      }
     },
     {
-     "name": "Rudniki ul. Dolna, Grzybowska, Polna, Stawowa",
+     "name": "Rudniki – Dolna, Grzybowska, Polna, Stawowa",
      "streets": "Rudniki ul. Dolna, Grzybowska, Polna, Stawowa",
      "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Dolna-Grzybowska-Polna-Stawowa.pdf",
      "dates": {
@@ -771,7 +767,7 @@
      }
     },
     {
-     "name": "Rudniki ul. Dworcowa, Ogrodowa, Pocztowa, Szkolna",
+     "name": "Rudniki – Dworcowa, Ogrodowa, Pocztowa, Szkolna",
      "streets": "Rudniki ul. Dworcowa, Ogrodowa, Pocztowa, Szkolna",
      "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Dworcowa-Ogrodowa-Pocztowa-Szkolna.pdf",
      "dates": {
@@ -797,8 +793,8 @@
      }
     },
     {
-     "name": "Rudniki ul. Lawendowa, Miła, Podkolejowa, Stalowa,; Wesoła",
-     "streets": "Rudniki ul. Lawendowa, Miła, Podkolejowa, Stalowa,; Wesoła",
+     "name": "Rudniki – Lawendowa, Miła, Podkolejowa, Stalowa, Wesoła",
+     "streets": "Rudniki ul. Lawendowa, Miła, Podkolejowa, Stalowa, Wesoła",
      "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Lawendowa-Mila-Podklolejowa-Stalowa-Wesola.pdf",
      "dates": {
       "z": [
@@ -823,7 +819,7 @@
      }
     },
     {
-     "name": "Rudniki ul. Leśna, Słoneczna, Warszawska",
+     "name": "Rudniki – Leśna, Słoneczna, Warszawska",
      "streets": "Rudniki ul. Leśna, Słoneczna, Warszawska",
      "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Lesna-Sloneczna-Warszawska.pdf",
      "dates": {
@@ -860,8 +856,8 @@
  "end": "2027-02-26",
  "folder": "2026/12",
  "pdfs": [
-  "https://redziny.pl/wp-content/uploads/2026/12/Karolina-Koscielec-Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
   "https://redziny.pl/wp-content/uploads/2026/12/Konin.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/12/Karolina-Koscielec-Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
   "https://redziny.pl/wp-content/uploads/2026/12/Koscielec-Madalin.pdf",
   "https://redziny.pl/wp-content/uploads/2026/12/Marianka-Redzinska-Rudniki-ul.-Willowa.pdf",
   "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Baczynskiego-Zeromskiego.pdf",
@@ -874,32 +870,6 @@
   "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Lesna-Sloneczna-Warszawska.pdf"
  ],
  "groups": [
-  {
-   "name": "Karolina; Kościelec ul. Krótka, Miodowa, Ogrodowa, Wiatra…",
-   "streets": "Karolina; Kościelec ul. Krótka, Miodowa, Ogrodowa, Wiatrakowa,; Wolności, Żabia; Rudniki ul. Glinianki, Wojska Polskiego, Wodnica",
-   "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Karolina-Koscielec-Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
-   "dates": {
-    "z": [
-     "2027-01-25",
-     "2027-02-19"
-    ],
-    "w": [
-     "2027-01-07",
-     "2027-02-08"
-    ],
-    "s": [
-     "2027-01-14"
-    ],
-    "b": [
-     "2027-01-04",
-     "2027-02-01"
-    ],
-    "p": [
-     "2027-01-13",
-     "2027-02-10"
-    ]
-   }
-  },
   {
    "name": "Konin",
    "streets": "Konin",
@@ -927,8 +897,34 @@
    }
   },
   {
-   "name": "Kościelec ul. Jana Pawła II, Madalińska, Młyńska,; Mykano…",
-   "streets": "Kościelec ul. Jana Pawła II, Madalińska, Młyńska,; Mykanowska, Nowa, Radostkowska, Warszawska;; Madalin",
+   "name": "Kościelec, Karolina i Rudniki – Glinianki",
+   "streets": "Karolina; Kościelec ul. Krótka, Miodowa, Ogrodowa, Wiatrakowa, Wolności, Żabia; Rudniki ul. Glinianki, Wojska Polskiego, Wodnica",
+   "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Karolina-Koscielec-Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
+   "dates": {
+    "z": [
+     "2027-01-25",
+     "2027-02-19"
+    ],
+    "w": [
+     "2027-01-07",
+     "2027-02-08"
+    ],
+    "s": [
+     "2027-01-14"
+    ],
+    "b": [
+     "2027-01-04",
+     "2027-02-01"
+    ],
+    "p": [
+     "2027-01-13",
+     "2027-02-10"
+    ]
+   }
+  },
+  {
+   "name": "Kościelec i Madalin",
+   "streets": "Kościelec ul. Jana Pawła II, Madalińska, Młyńska, Mykanowska, Nowa, Radostkowska, Warszawska; Madalin",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Koscielec-Madalin.pdf",
    "dates": {
     "z": [
@@ -953,8 +949,8 @@
    }
   },
   {
-   "name": "Marianka Rędzińska ul. Kwiatowa, Prosta, Sosnowa,; Srebrn…",
-   "streets": "Marianka Rędzińska ul. Kwiatowa, Prosta, Sosnowa,; Srebrna, Wiśniowa; Rudniki ul. Willowa",
+   "name": "Marianka Rędzińska i Rudniki – Willowa",
+   "streets": "Marianka Rędzińska ul. Kwiatowa, Prosta, Sosnowa, Srebrna, Wiśniowa; Rudniki ul. Willowa",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Marianka-Redzinska-Rudniki-ul.-Willowa.pdf",
    "dates": {
     "z": [
@@ -979,8 +975,8 @@
    }
   },
   {
-   "name": "Rędziny ul. Baczyńskiego, Brzozowa, Dębowa, Herberta,; Ja…",
-   "streets": "Rędziny ul. Baczyńskiego, Brzozowa, Dębowa, Herberta,; Jabłoniowa, Jaskrowska, Kocha, Lipowa, Miłosza, Mstowska,; Nałkowskiej, Ołowianka, Orzeszkowej, Polna, Prusa,; Reymonta, Sienkiewicza, Słowackiego, Szkolna,; Wyspiańskiego, Zapolskiej, Żeromskiego",
+   "name": "Rędziny – Baczyńskiego do Żeromskiego",
+   "streets": "Rędziny ul. Baczyńskiego, Brzozowa, Dębowa, Herberta, Jabłoniowa, Jaskrowska, Kocha, Lipowa, Miłosza, Mstowska, Nałkowskiej, Ołowianka, Orzeszkowej, Polna, Prusa, Reymonta, Sienkiewicza, Słowackiego, Szkolna, Wyspiańskiego, Zapolskiej, Żeromskiego",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Baczynskiego-Zeromskiego.pdf",
    "dates": {
     "z": [
@@ -1005,8 +1001,8 @@
    }
   },
   {
-   "name": "Rędziny ul. Bankowa, Cmentarna, Łąkowa, Okupnicka,; Piask…",
-   "streets": "Rędziny ul. Bankowa, Cmentarna, Łąkowa, Okupnicka,; Piaskowa, Stawowa, Wolności, Wrzosowa, Żabia",
+   "name": "Rędziny – Bankowa do Żabiej",
+   "streets": "Rędziny ul. Bankowa, Cmentarna, Łąkowa, Okupnicka, Piaskowa, Stawowa, Wolności, Wrzosowa, Żabia",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Bankowa-Zabia.pdf",
    "dates": {
     "z": [
@@ -1031,8 +1027,8 @@
    }
   },
   {
-   "name": "Rędziny ul. Cicha, Działkowiczów, Fabryczna,; Konwaliowa…",
-   "streets": "Rędziny ul. Cicha, Działkowiczów, Fabryczna,; Konwaliowa, Morelowa, Nowa, Pogodna, Radosna,; Spokojna, Wesoła, Witosa, Wiznera; Rudniki ul. Częstochowska, Lipówka, Mstowska,; Rolnicza, Strażacka, Witosa",
+   "name": "Rędziny – Cicha do Wiznera i Rudniki – Częstochowska",
+   "streets": "Rędziny ul. Cicha, Działkowiczów, Fabryczna, Konwaliowa, Morelowa, Nowa, Pogodna, Radosna, Spokojna, Wesoła, Witosa, Wiznera; Rudniki ul. Częstochowska, Lipówka, Mstowska, Rolnicza, Strażacka, Witosa",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Cicha-Wiznera-Rudniki-ul.-Czestochowska-Witosa.pdf",
    "dates": {
     "z": [
@@ -1057,7 +1053,7 @@
    }
   },
   {
-   "name": "Rędziny ul. Kościuszki",
+   "name": "Rędziny – Kościuszki",
    "streets": "Rędziny ul. Kościuszki",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Kosciuszki.pdf",
    "dates": {
@@ -1083,7 +1079,7 @@
    }
   },
   {
-   "name": "Rudniki ul. Dolna, Grzybowska, Polna, Stawowa",
+   "name": "Rudniki – Dolna, Grzybowska, Polna, Stawowa",
    "streets": "Rudniki ul. Dolna, Grzybowska, Polna, Stawowa",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Dolna-Grzybowska-Polna-Stawowa.pdf",
    "dates": {
@@ -1109,7 +1105,7 @@
    }
   },
   {
-   "name": "Rudniki ul. Dworcowa, Ogrodowa, Pocztowa, Szkolna",
+   "name": "Rudniki – Dworcowa, Ogrodowa, Pocztowa, Szkolna",
    "streets": "Rudniki ul. Dworcowa, Ogrodowa, Pocztowa, Szkolna",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Dworcowa-Ogrodowa-Pocztowa-Szkolna.pdf",
    "dates": {
@@ -1135,8 +1131,8 @@
    }
   },
   {
-   "name": "Rudniki ul. Lawendowa, Miła, Podkolejowa, Stalowa,; Wesoła",
-   "streets": "Rudniki ul. Lawendowa, Miła, Podkolejowa, Stalowa,; Wesoła",
+   "name": "Rudniki – Lawendowa, Miła, Podkolejowa, Stalowa, Wesoła",
+   "streets": "Rudniki ul. Lawendowa, Miła, Podkolejowa, Stalowa, Wesoła",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Lawendowa-Mila-Podklolejowa-Stalowa-Wesola.pdf",
    "dates": {
     "z": [
@@ -1161,7 +1157,7 @@
    }
   },
   {
-   "name": "Rudniki ul. Leśna, Słoneczna, Warszawska",
+   "name": "Rudniki – Leśna, Słoneczna, Warszawska",
    "streets": "Rudniki ul. Leśna, Słoneczna, Warszawska",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Lesna-Sloneczna-Warszawska.pdf",
    "dates": {
