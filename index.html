@@ -350,7 +350,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <p class="meta" id="streets" style="margin:8px 0 0"></p>
   <div class="card" id="nextList" style="margin-top:14px"></div>
   <a class="btn full" id="pdf" target="_blank" rel="noopener" href="#">Pełny harmonogram (PDF)</a>
-  <p class="note">Daty z oficjalnego harmonogramu gminy na październik–grudzień 2026. Worki żółty i niebieski mają w tabeli wspólny termin. Przy rozbieżności obowiązuje PDF.</p>
+  <p class="note" id="scheduleMeta">Daty z oficjalnego harmonogramu gminy. Worki żółty i niebieski mają wspólny termin. Przy rozbieżności obowiązuje PDF.</p>
   <h2>Worki i pojemniki</h2>
   <div class="card">
     <div class="row"><span class="sw"><svg class="ico" style="background:#f2c200;color:#2a2000" aria-hidden="true" focusable="false"><use href="#i-w"/></svg>Żółty</span><span class="meta">metal, tworzywa, wielomateriałowe</span></div>
@@ -854,7 +854,7 @@ function renderHome(){
 }
 function fillSel(){$("#grp").innerHTML=SCHED.map(function(g,i){return'<option value="'+i+'">'+g.name+'</option>'}).join("");var v=null;try{v=localStorage.getItem("grp")}catch(e){}if(v!==null&&SCHED[v])$("#grp").value=v;renderNext()}
 $("#grp").addEventListener("change",renderNext);fillSel();
-fetch(BASE+"schedule.json?"+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(d&&Array.isArray(d.groups)&&d.groups.length>=10&&good(d.groups)&&(hasFut(d.groups)||!hasFut(SCHED))){SCHED=d.groups;fillSel()}}).catch(function(){});
+fetch(BASE+"schedule.json?"+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(!d||!Array.isArray(d.groups)||d.groups.length<10||!good(d.groups))throw 0;if(hasFut(d.groups)||!hasFut(SCHED)){SCHED=d.groups;fillSel()}var m=$("#scheduleMeta");if(m){var p=d.period?" · okres: "+d.period:"";m.textContent="Oficjalny harmonogram gminy"+p+(d.updated?" · dane zaktualizowano: "+d.updated:"")+". Worki żółty i niebieski mają wspólny termin. Przy rozbieżności obowiązuje PDF."}}).catch(function(){var m=$("#scheduleMeta");if(m)m.textContent="Nie udało się odświeżyć danych. Wyświetlane terminy mogą być nieaktualne — sprawdź oficjalny PDF.";});
 function setMail(){
  var s=encodeURIComponent("Zgłoszenie: "+$("#cat").value);
  var b=encodeURIComponent("Miejsce: "+$("#where").value+"\n\nOpis: "+$("#desc").value+"\n\n(wysłane z aplikacji mieszkańca – wersja pokazowa)");
