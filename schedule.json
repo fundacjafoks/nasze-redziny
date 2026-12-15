@@ -4,8 +4,8 @@
  "source": "https://redziny.pl/harmonogram-odbioru-odpadow-styczen-luty-2027/",
  "folder": "2026/12",
  "pdfs": [
-  "https://redziny.pl/wp-content/uploads/2026/12/Konin.pdf",
   "https://redziny.pl/wp-content/uploads/2026/12/Karolina-Koscielec-Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
+  "https://redziny.pl/wp-content/uploads/2026/12/Konin.pdf",
   "https://redziny.pl/wp-content/uploads/2026/12/Koscielec-Madalin.pdf",
   "https://redziny.pl/wp-content/uploads/2026/12/Marianka-Redzinska-Rudniki-ul.-Willowa.pdf",
   "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Baczynskiego-Zeromskiego.pdf",
@@ -18,6 +18,32 @@
   "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Lesna-Sloneczna-Warszawska.pdf"
  ],
  "groups": [
+  {
+   "name": "Karolina Kościelec ul. Krótka, Miodowa, Ogrodowa, Wiatrak…",
+   "streets": "Karolina Kościelec ul. Krótka, Miodowa, Ogrodowa, Wiatrakowa, Wolności, Żabia Rudniki ul. Glinianki, Wojska Polskiego, Wodnica",
+   "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Karolina-Koscielec-Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
+   "dates": {
+    "z": [
+     "2027-01-25",
+     "2027-02-19"
+    ],
+    "w": [
+     "2027-01-07",
+     "2027-02-08"
+    ],
+    "s": [
+     "2027-01-14"
+    ],
+    "b": [
+     "2027-01-04",
+     "2027-02-01"
+    ],
+    "p": [
+     "2027-01-13",
+     "2027-02-10"
+    ]
+   }
+  },
   {
    "name": "Konin",
    "streets": "Konin",
@@ -45,33 +71,7 @@
    }
   },
   {
-   "name": "Kościelec, Karolina i Rudniki – Glinianki",
-   "streets": "Karolina; Kościelec ul. Krótka, Miodowa, Ogrodowa, Wiatrakowa, Wolności, Żabia; Rudniki ul. Glinianki, Wojska Polskiego, Wodnica",
-   "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Karolina-Koscielec-Rudniki-ul.-Glinianki-WP-Wodnica.pdf",
-   "dates": {
-    "z": [
-     "2027-01-25",
-     "2027-02-19"
-    ],
-    "w": [
-     "2027-01-07",
-     "2027-02-08"
-    ],
-    "s": [
-     "2027-01-14"
-    ],
-    "b": [
-     "2027-01-04",
-     "2027-02-01"
-    ],
-    "p": [
-     "2027-01-13",
-     "2027-02-10"
-    ]
-   }
-  },
-  {
-   "name": "Kościelec i Madalin",
+   "name": "Kościelec ul. Jana Pawła II, Madalińska, Młyńska, Mykanow…",
    "streets": "Kościelec ul. Jana Pawła II, Madalińska, Młyńska, Mykanowska, Nowa, Radostkowska, Warszawska; Madalin",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Koscielec-Madalin.pdf",
    "dates": {
@@ -97,34 +97,8 @@
    }
   },
   {
-   "name": "Marianka Rędzińska i Rudniki – Willowa",
-   "streets": "Marianka Rędzińska ul. Kwiatowa, Prosta, Sosnowa, Srebrna, Wiśniowa; Rudniki ul. Willowa",
-   "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Marianka-Redzinska-Rudniki-ul.-Willowa.pdf",
-   "dates": {
-    "z": [
-     "2027-01-27",
-     "2027-02-24"
-    ],
-    "w": [
-     "2027-01-13",
-     "2027-02-11"
-    ],
-    "s": [
-     "2027-01-27"
-    ],
-    "b": [
-     "2027-01-08",
-     "2027-02-04"
-    ],
-    "p": [
-     "2027-01-19",
-     "2027-02-18"
-    ]
-   }
-  },
-  {
-   "name": "Rędziny – Baczyńskiego do Żeromskiego",
-   "streets": "Rędziny ul. Baczyńskiego, Brzozowa, Dębowa, Herberta, Jabłoniowa, Jaskrowska, Kocha, Lipowa, Miłosza, Mstowska, Nałkowskiej, Ołowianka, Orzeszkowej, Polna, Prusa, Reymonta, Sienkiewicza, Słowackiego, Szkolna, Wyspiańskiego, Zapolskiej, Żeromskiego",
+   "name": "Rędziny ul. Baczyńskiego, Brzozowa, Dębowa, Herberta, Jab…",
+   "streets": "Rędziny ul. Baczyńskiego, Brzozowa, Dębowa, Herberta, Jabłoniowa, Jaskrowska, Kocha, Lipowa, Miłosza, Mstowska, Nałkowskiej, Ołowianka, Orzeszkowej, Polna, Prusa, Reymonta, Sienkiewicza, Słowackiego, Szkolna, Wyspiańskiego, Zapolskiej, Żeromskiego RĘDZINY Gdzie i jak można dokonać wpłaty? 1. Na indywidualny numer konta bankowego (zarówno przy opłatach miesięcznych, jak i kwartalnych). 2. W kasie Urzędu Gminy Rędziny (miesięcznie i kwartalnie). 3. W opłatomacie znajdującym się w holu Urzędu Gminy Rędziny – płatność gotówką, kartą",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Baczynskiego-Zeromskiego.pdf",
    "dates": {
     "z": [
@@ -149,7 +123,7 @@
    }
   },
   {
-   "name": "Rędziny – Bankowa do Żabiej",
+   "name": "Rędziny ul. Bankowa, Cmentarna, Łąkowa, Okupnicka, Piasko…",
    "streets": "Rędziny ul. Bankowa, Cmentarna, Łąkowa, Okupnicka, Piaskowa, Stawowa, Wolności, Wrzosowa, Żabia",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Bankowa-Zabia.pdf",
    "dates": {
@@ -175,8 +149,8 @@
    }
   },
   {
-   "name": "Rędziny – Cicha do Wiznera i Rudniki – Częstochowska",
-   "streets": "Rędziny ul. Cicha, Działkowiczów, Fabryczna, Konwaliowa, Morelowa, Nowa, Pogodna, Radosna, Spokojna, Wesoła, Witosa, Wiznera; Rudniki ul. Częstochowska, Lipówka, Mstowska, Rolnicza, Strażacka, Witosa",
+   "name": "Rędziny ul. Cicha, Działkowiczów, Fabryczna, Konwaliowa…",
+   "streets": "Rędziny ul. Cicha, Działkowiczów, Fabryczna, Konwaliowa, Morelowa, Nowa, Pogodna, Radosna, Spokojna, Wesoła, Witosa, Wiznera Rudniki ul. Częstochowska, Lipówka, Mstowska, Rolnicza, Strażacka, Witosa RĘDZINY Gdzie i jak można dokonać wpłaty? 1. Na indywidualny numer konta bankowego (zarówno przy opłatach miesięcznych, jak i kwartalnych). 2. W kasie Urzędu Gminy Rędziny (miesięcznie i kwartalnie). 3. W opłatomacie znajdującym się w holu Urzędu Gminy Rędziny – płatność gotówką, kartą",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Cicha-Wiznera-Rudniki-ul.-Czestochowska-Witosa.pdf",
    "dates": {
     "z": [
@@ -201,7 +175,7 @@
    }
   },
   {
-   "name": "Rędziny – Kościuszki",
+   "name": "Rędziny ul. Kościuszki",
    "streets": "Rędziny ul. Kościuszki",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Redziny-ul.-Kosciuszki.pdf",
    "dates": {
@@ -227,7 +201,7 @@
    }
   },
   {
-   "name": "Rudniki – Dolna, Grzybowska, Polna, Stawowa",
+   "name": "Rudniki ul. Dolna, Grzybowska, Polna, Stawowa",
    "streets": "Rudniki ul. Dolna, Grzybowska, Polna, Stawowa",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Dolna-Grzybowska-Polna-Stawowa.pdf",
    "dates": {
@@ -253,33 +227,7 @@
    }
   },
   {
-   "name": "Rudniki – Dworcowa, Ogrodowa, Pocztowa, Szkolna",
-   "streets": "Rudniki ul. Dworcowa, Ogrodowa, Pocztowa, Szkolna",
-   "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Dworcowa-Ogrodowa-Pocztowa-Szkolna.pdf",
-   "dates": {
-    "z": [
-     "2027-01-28",
-     "2027-02-25"
-    ],
-    "w": [
-     "2027-01-19",
-     "2027-02-15"
-    ],
-    "s": [
-     "2027-01-28"
-    ],
-    "b": [
-     "2027-01-11",
-     "2027-02-08"
-    ],
-    "p": [
-     "2027-01-20",
-     "2027-02-18"
-    ]
-   }
-  },
-  {
-   "name": "Rudniki – Lawendowa, Miła, Podkolejowa, Stalowa, Wesoła",
+   "name": "Rudniki ul. Lawendowa, Miła, Podkolejowa, Stalowa, Wesoła",
    "streets": "Rudniki ul. Lawendowa, Miła, Podkolejowa, Stalowa, Wesoła",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Lawendowa-Mila-Podklolejowa-Stalowa-Wesola.pdf",
    "dates": {
@@ -305,7 +253,7 @@
    }
   },
   {
-   "name": "Rudniki – Leśna, Słoneczna, Warszawska",
+   "name": "Rudniki ul. Leśna, Słoneczna, Warszawska",
    "streets": "Rudniki ul. Leśna, Słoneczna, Warszawska",
    "pdf": "https://redziny.pl/wp-content/uploads/2026/12/Rudniki-ul.-Lesna-Sloneczna-Warszawska.pdf",
    "dates": {
