@@ -140,30 +140,65 @@ def parse_pdf(url):
     }
 
 
+def period_label(first, last):
+    period = MONTH_NAMES[first.month - 1]
+    if first.year != last.year or first.month != last.month:
+        period += "–" + MONTH_NAMES[last.month - 1]
+    period += " " + str(first.year) if first.year == last.year else " " + str(first.year) + "–" + str(last.year)
+    return period
+
+
+def schedule_months(item):
+    months = item.get("months")
+    if months:
+        return tuple(months)
+    values = [v for group in item.get("groups", [])
+              for dates in group.get("dates", {}).values() for v in dates]
+    return tuple(sorted({value[:7] for value in values}))
+
+
 def main():
     folder, urls = discover_pdfs()
-    groups = []
+    parsed_groups = []
     for url in urls:
         try:
             group = parse_pdf(url)
-            groups.append(group)
+            parsed_groups.append(group)
             print("OK:", group["name"])
         except Exception as exc:
             print("Pominięto PDF:", url, str(exc))
         time.sleep(0.3)
-    if len(groups) != len(urls):
-        raise RuntimeError(f"Odczytano {len(groups)} z {len(urls)} PDF-ów. Nie zmieniam zapisanych harmonogramów.")
-    all_dates = [value for group in groups for values in group["dates"].values() for value in values]
-    if not all_dates:
-        raise RuntimeError("Nie znaleziono żadnych dat odbioru; nie zmieniam zapisanych harmonogramów.")
-    parsed_dates = sorted(datetime.date.fromisoformat(value) for value in all_dates)
-    first, last = parsed_dates[0], parsed_dates[-1]
-    period = MONTH_NAMES[first.month - 1]
-    if first.month != last.month:
-        period += "–" + MONTH_NAMES[last.month - 1]
-    period += " " + str(first.year)
-    incoming = {"period": period, "start": first.isoformat(), "end": last.isoformat(),
-                "folder": folder, "pdfs": urls, "groups": groups}
+    if len(parsed_groups) != len(urls):
+        raise RuntimeError(f"Odczytano {len(parsed_groups)} z {len(urls)} PDF-ów. Nie zmieniam zapisanych harmonogramów.")
+
+    # Rozdziel zestawy z jednego folderu po miesiącach zapisanych w PDF-ach.
+    # Dzięki temu dwa okresy opublikowane jednocześnie nie zostaną scalone.
+    buckets = {}
+    for group in parsed_groups:
+        values = [value for dates in group["dates"].values() for value in dates]
+        months = tuple(sorted({value[:7] for value in values}))
+        if not months:
+            raise RuntimeError("PDF nie zawiera dat odbioru; nie zmieniam zapisanych harmonogramów.")
+        buckets.setdefault(months, []).append(group)
+    if not buckets or any(len(items) < 10 for items in buckets.values()):
+        summary = {", ".join(key): len(items) for key, items in buckets.items()}
+        raise RuntimeError(f"Znaleziono niekompletne zestawy PDF: {summary}. Zachowuję poprzednie harmonogramy.")
+
+    incoming_schedules = []
+    for months, groups in sorted(buckets.items()):
+        all_dates = [value for group in groups for dates in group["dates"].values() for value in dates]
+        parsed_dates = sorted(datetime.date.fromisoformat(value) for value in all_dates)
+        first, last = parsed_dates[0], parsed_dates[-1]
+        incoming_schedules.append({
+            "period": period_label(first, last),
+            "start": first.isoformat(),
+            "end": last.isoformat(),
+            "months": list(months),
+            "folder": folder,
+            "pdfs": [group["pdf"] for group in groups],
+            "groups": groups,
+        })
+
     try:
         with open("schedule.json", encoding="utf-8") as file:
             previous = json.load(file)
@@ -175,28 +210,46 @@ def main():
         if isinstance(previous.get("groups"), list) and previous["groups"]:
             old_dates = [v for g in previous["groups"] for values in g.get("dates", {}).values() for v in values]
             if old_dates:
-                schedules.append({"period": previous.get("period", "Poprzedni harmonogram"),
-                                  "start": min(old_dates), "end": max(old_dates),
-                                  "folder": previous.get("folder", ""), "pdfs": previous.get("pdfs", []),
-                                  "groups": previous["groups"]})
-    key = (incoming["start"], incoming["end"])
-    existing_index = next((i for i, item in enumerate(schedules)
-                           if (item.get("start"), item.get("end")) == key), None)
-    if existing_index is None:
-        schedules.append(incoming)
-        print("Dodano nowy okres:", period)
-    elif folder > str(schedules[existing_index].get("folder", "")):
-        schedules[existing_index] = incoming
-        print("Zaktualizowano dokumenty dla okresu:", period)
-    else:
-        print("Okres już zapisany; zachowuję istniejące dane:", period)
+                old_months = sorted({value[:7] for value in old_dates})
+                schedules.append({
+                    "period": previous.get("period", "Poprzedni harmonogram"),
+                    "start": min(old_dates), "end": max(old_dates), "months": old_months,
+                    "folder": previous.get("folder", ""), "pdfs": previous.get("pdfs", []),
+                    "groups": previous["groups"],
+                })
+
+    for incoming in incoming_schedules:
+        key = tuple(incoming["months"])
+        existing_index = next((i for i, item in enumerate(schedules)
+                               if schedule_months(item) == key), None)
+        if existing_index is None:
+            schedules.append(incoming)
+            print("Dodano nowy okres:", incoming["period"])
+        elif schedules[existing_index].get("groups") != incoming["groups"]:
+            schedules[existing_index] = incoming
+            print("Zaktualizowano oficjalne dane okresu:", incoming["period"])
+        else:
+            print("Bez zmian dla okresu:", incoming["period"])
+
     schedules.sort(key=lambda item: (item.get("start", ""), item.get("end", "")))
     current = schedules[-1]
-    output = {"updated": datetime.date.today().isoformat(), "source": PAGE, "schedules": schedules,
-              "period": current.get("period", ""), "start": current.get("start", ""),
-              "end": current.get("end", ""), "folder": current.get("folder", ""),
-              "pdfs": current.get("pdfs", []), "groups": current.get("groups", [])}
+    output = {
+        "updated": datetime.date.today().isoformat(),
+        "source": PAGE,
+        "schedules": schedules,
+        # Pola legacy pozostają dla starszych klientów.
+        "period": current.get("period", ""),
+        "start": current.get("start", ""),
+        "end": current.get("end", ""),
+        "folder": current.get("folder", ""),
+        "pdfs": current.get("pdfs", []),
+        "groups": current.get("groups", []),
+    }
     with open("schedule.json", "w", encoding="utf-8") as file:
         json.dump(output, file, ensure_ascii=False, indent=1)
-        file.write("\n")
+        file.write("\\n")
     print("Zapisano harmonogramów:", len(schedules), "| najnowszy:", current.get("period"))
+
+
+if __name__ == "__main__":
+    main()
