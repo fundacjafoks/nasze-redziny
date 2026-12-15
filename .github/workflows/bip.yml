@@ -76,17 +76,23 @@ jobs:
                   super().close()
                   self.finish()
           req = urllib.request.Request(URL, headers=HEADERS)
+          raw = None
           last = None
-          for attempt in range(3):
+          # BIP bywa chwilowo nieosiągalny z runnerów GitHub Actions.
+          # W takiej sytuacji zachowujemy ostatni poprawny bip-news.json.
+          for attempt in range(4):
               try:
-                  with urllib.request.urlopen(req, timeout=40) as response:
+                  with urllib.request.urlopen(req, timeout=25) as response:
                       raw = response.read().decode("utf-8", "replace")
                   break
               except Exception as exc:
                   last = exc
-                  time.sleep(3 * (attempt + 1))
-          else:
-              raise last
+                  print(f"::warning::Nie udało się połączyć z BIP (próba {attempt + 1}/4): {exc}")
+                  if attempt < 3:
+                      time.sleep(5 * (attempt + 1))
+          if raw is None:
+              print(f"::warning::BIP jest chwilowo niedostępny ({last}). Zachowuję poprzedni plik bip-news.json; kolejna synchronizacja spróbuje ponownie.")
+              raise SystemExit(0)
           parser = Parser()
           parser.feed(raw)
           items = []
