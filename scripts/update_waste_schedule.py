@@ -32,15 +32,23 @@ class LinkParser(html.parser.HTMLParser):
                 self.links.append(href)
 
 
-def get(url, timeout=90):
+def get(url, timeout=60):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as response:
-        return response.read()
+    last_error = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                return response.read()
+        except Exception as exc:
+            last_error = exc
+            if attempt < 2:
+                time.sleep(3 * (attempt + 1))
+    raise last_error
 
 
 def discover_pdfs():
     found = []
-    for page in (PAGE, NEWS):
+    for page in (PAGE,):
         try:
             parser = LinkParser()
             parser.feed(get(page).decode("utf-8", "replace"))
@@ -113,13 +121,13 @@ def parse_pdf(url):
     if start is not None:
         for index in range(start, min(start + 12, len(lines))):
             line = lines[index]
-            if index > start and not line.strip():
+            if index > start and (not line.strip() or re.search(r"📌|OPŁATY|Gdzie i jak", line, re.I)):
                 break
             value = first_column(line)
             value = re.sub(r"^Dotyczy:\s*", "", value, flags=re.I).strip()
             if value and not value.startswith(("📌", "OPŁATY")):
                 streets.append(value)
-    street_text = " ".join(streets).strip()
+    street_text = "; ".join(streets).strip()
     if not street_text:
         street_text = urllib.parse.unquote(urllib.parse.urlparse(url).path.rsplit("/", 1)[-1]).replace(".pdf", "").replace("-", " ")
     street_text = re.sub(r"\s+", " ", street_text)
@@ -143,8 +151,8 @@ def main():
         except Exception as exc:
             print("Pominięto PDF:", url, str(exc))
         time.sleep(0.3)
-    if len(groups) < 10:
-        raise RuntimeError(f"Odczytano tylko {len(groups)} grup. Nie nadpisuję poprzedniego harmonogramu.")
+    if len(groups) != len(urls):
+        raise RuntimeError(f"Odczytano {len(groups)} z {len(urls)} PDF-ów. Nie nadpisuję poprzedniego harmonogramu.")
     all_dates = [value for group in groups for values in group["dates"].values() for value in values]
     if not all_dates:
         raise RuntimeError("Nie znaleziono żadnych dat odbioru; nie nadpisuję harmonogramu.")
@@ -157,7 +165,7 @@ def main():
     output = {
         "updated": datetime.date.today().isoformat(),
         "period": period,
-        "source": NEWS,
+        "source": PAGE,
         "folder": folder,
         "pdfs": urls,
         "groups": groups,
