@@ -152,29 +152,51 @@ def main():
             print("Pominięto PDF:", url, str(exc))
         time.sleep(0.3)
     if len(groups) != len(urls):
-        raise RuntimeError(f"Odczytano {len(groups)} z {len(urls)} PDF-ów. Nie nadpisuję poprzedniego harmonogramu.")
+        raise RuntimeError(f"Odczytano {len(groups)} z {len(urls)} PDF-ów. Nie zmieniam zapisanych harmonogramów.")
     all_dates = [value for group in groups for values in group["dates"].values() for value in values]
     if not all_dates:
-        raise RuntimeError("Nie znaleziono żadnych dat odbioru; nie nadpisuję harmonogramu.")
-    first = datetime.date.fromisoformat(min(all_dates))
-    last = datetime.date.fromisoformat(max(all_dates))
+        raise RuntimeError("Nie znaleziono żadnych dat odbioru; nie zmieniam zapisanych harmonogramów.")
+    parsed_dates = sorted(datetime.date.fromisoformat(value) for value in all_dates)
+    first, last = parsed_dates[0], parsed_dates[-1]
     period = MONTH_NAMES[first.month - 1]
     if first.month != last.month:
         period += "–" + MONTH_NAMES[last.month - 1]
     period += " " + str(first.year)
-    output = {
-        "updated": datetime.date.today().isoformat(),
-        "period": period,
-        "source": PAGE,
-        "folder": folder,
-        "pdfs": urls,
-        "groups": groups,
-    }
+    incoming = {"period": period, "start": first.isoformat(), "end": last.isoformat(),
+                "folder": folder, "pdfs": urls, "groups": groups}
+    try:
+        with open("schedule.json", encoding="utf-8") as file:
+            previous = json.load(file)
+    except (OSError, ValueError):
+        previous = {}
+    schedules = previous.get("schedules")
+    if not isinstance(schedules, list):
+        schedules = []
+        if isinstance(previous.get("groups"), list) and previous["groups"]:
+            old_dates = [v for g in previous["groups"] for values in g.get("dates", {}).values() for v in values]
+            if old_dates:
+                schedules.append({"period": previous.get("period", "Poprzedni harmonogram"),
+                                  "start": min(old_dates), "end": max(old_dates),
+                                  "folder": previous.get("folder", ""), "pdfs": previous.get("pdfs", []),
+                                  "groups": previous["groups"]})
+    key = (incoming["start"], incoming["end"])
+    existing_index = next((i for i, item in enumerate(schedules)
+                           if (item.get("start"), item.get("end")) == key), None)
+    if existing_index is None:
+        schedules.append(incoming)
+        print("Dodano nowy okres:", period)
+    elif folder > str(schedules[existing_index].get("folder", "")):
+        schedules[existing_index] = incoming
+        print("Zaktualizowano dokumenty dla okresu:", period)
+    else:
+        print("Okres już zapisany; zachowuję istniejące dane:", period)
+    schedules.sort(key=lambda item: (item.get("start", ""), item.get("end", "")))
+    current = schedules[-1]
+    output = {"updated": datetime.date.today().isoformat(), "source": PAGE, "schedules": schedules,
+              "period": current.get("period", ""), "start": current.get("start", ""),
+              "end": current.get("end", ""), "folder": current.get("folder", ""),
+              "pdfs": current.get("pdfs", []), "groups": current.get("groups", [])}
     with open("schedule.json", "w", encoding="utf-8") as file:
         json.dump(output, file, ensure_ascii=False, indent=1)
-        file.write("\n")
-    print("Zapisano harmonogram:", period, "grup:", len(groups))
-
-
-if __name__ == "__main__":
-    main()
+        file.write("\\n")
+    print("Zapisano harmonogramów:", len(schedules), "| najnowszy:", current.get("period"))
