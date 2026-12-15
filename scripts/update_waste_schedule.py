@@ -198,5 +198,5 @@ def main():
               "pdfs": current.get("pdfs", []), "groups": current.get("groups", [])}
     with open("schedule.json", "w", encoding="utf-8") as file:
         json.dump(output, file, ensure_ascii=False, indent=1)
-        file.write("\\n")
+        file.write("\n")
     print("Zapisano harmonogramów:", len(schedules), "| najnowszy:", current.get("period"))
