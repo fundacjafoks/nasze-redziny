@@ -225,11 +225,11 @@ def main():
         if existing_index is None:
             schedules.append(incoming)
             print("Dodano nowy okres:", incoming["period"])
-        elif schedules[existing_index].get("groups") != incoming["groups"]:
+        elif folder > str(schedules[existing_index].get("folder", "")):
             schedules[existing_index] = incoming
-            print("Zaktualizowano oficjalne dane okresu:", incoming["period"])
+            print("Zaktualizowano oficjalne dane z nowszego folderu:", incoming["period"])
         else:
-            print("Bez zmian dla okresu:", incoming["period"])
+            print("Zachowuję już opublikowany okres i sprawdzone dane:", incoming["period"])
 
     schedules.sort(key=lambda item: (item.get("start", ""), item.get("end", "")))
     current = schedules[-1]
