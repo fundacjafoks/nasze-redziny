@@ -1,8 +1,11 @@
 name: Harmonogram odpadów
 on:
   schedule:
-    - cron: "0 5 * * 1"
+    - cron: "0 5 * * *"
   workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/schedule.yml"
 permissions:
   contents: write
 concurrency:
@@ -25,6 +28,7 @@ jobs:
                  "sierpień":8,"wrzesień":9,"październik":10,"listopad":11,"grudzień":12}
           KEYS = ["z", "w", "s", "b", "p"]
           PAGE = "https://redziny.pl/dla-mieszkancow/odpady/"
+          NEWS = "https://redziny.pl/harmonogram-odbioru-odpadow-styczen-luty-2027/"
           TIMEOUT = 300
           TRIES = 5
 
@@ -88,8 +92,19 @@ jobs:
               raise RuntimeError("scrape nieudany: " + url)
 
           def main():
-              links = scrape(PAGE, ["links"]).get("links", [])
-              pdfs = [l for l in links if re.search(r"/uploads/\d{4}/\d{2}/[^/]+\.pdf$", l)]
+              links = []
+              for source in (PAGE, NEWS):
+                  try:
+                      found = scrape(source, ["links"]).get("links", [])
+                      print("Linki z", source, ":", len(found))
+                      links.extend(found)
+                  except Exception as e:
+                      print("Nie udało się odczytać", source, e)
+              pdfs = []
+              for link in links:
+                  clean_url = link.split("#", 1)[0].split("?", 1)[0]
+                  if re.search(r"/uploads/\d{4}/\d{2}/[^/]+\.pdf$", clean_url):
+                      pdfs.append(clean_url)
               by = {}
               for l in pdfs:
                   by.setdefault(re.search(r"/uploads/(\d{4}/\d{2})/", l).group(1), []).append(l)
@@ -123,8 +138,15 @@ jobs:
               if len(groups) < 10:
                   print("::warning::Za mało grup (%d), zostawiam poprzedni plik" % len(groups))
                   return
-              out = {"updated": datetime.date.today().isoformat(), "folder": latest,
-                     "pdfs": urls, "groups": groups}
+              all_dates = [x for g in groups for vals in g["dates"].values() for x in vals]
+              period = ""
+              if all_dates:
+                  lo = datetime.date.fromisoformat(min(all_dates))
+                  hi = datetime.date.fromisoformat(max(all_dates))
+                  months = ["styczeń","luty","marzec","kwiecień","maj","czerwiec","lipiec","sierpień","wrzesień","październik","listopad","grudzień"]
+                  period = (months[lo.month-1] if lo.month == hi.month else months[lo.month-1] + "–" + months[hi.month-1]) + " " + str(lo.year)
+              out = {"updated": datetime.date.today().isoformat(), "period": period,
+                     "source": NEWS, "folder": latest, "pdfs": urls, "groups": groups}
               json.dump(out, open("schedule.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
               print("Zapisano grup:", len(groups))
 
