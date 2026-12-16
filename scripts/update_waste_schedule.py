@@ -48,7 +48,9 @@ def get(url, timeout=60):
 
 def discover_pdfs():
     found = []
-    # Najnowsze harmonogramy są publikowane jako osobny wpis aktualności;\n    # strona działu Odpady może nie zawierać jeszcze linków do nowych PDF-ów.\n    for page in (NEWS, PAGE):
+    # Najnowsze harmonogramy są publikowane jako osobny wpis aktualności;
+    # strona działu Odpady może nie zawierać jeszcze linków do nowych PDF-ów.
+    for page in (NEWS, PAGE):
         try:
             parser = LinkParser()
             parser.feed(get(page).decode("utf-8", "replace"))
