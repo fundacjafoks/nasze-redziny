@@ -946,7 +946,7 @@ function gzkLoadPdfJs(){
 }
 function gzkParsePdfText(items,pageWidth){
  var words=items.map(function(it){return {t:String(it.str||"").trim(),x:Number(it.transform&&it.transform[4]||0),y:Number(it.transform&&it.transform[5]||0),w:Number(it.width||0)}}).filter(function(x){return x.t});
- var hourLabel=words.find(function(x){return /^Godz\\.?$/i.test(x.t)});
+ var hourLabel=words.find(function(x){return /^Godz\.?$/i.test(x.t)});
  var dayAnchors=words.filter(function(x){return /^(Dni robocze|SOBOTY|NIEDZIELE)$/i.test(x.t)}).sort(function(a,b){return a.x-b.x});
  var weekday=dayAnchors.filter(function(x){return /^Dni robocze$/i.test(x.t)});
  var sat=dayAnchors.find(function(x){return /^SOBOTY$/i.test(x.t)});
@@ -968,7 +968,7 @@ function gzkParsePdfText(items,pageWidth){
   var hour=String(Number(line.items[hi].t)).padStart(2,"0");
   var cells=[[],[],[],[]];
   line.items.forEach(function(w,idx){if(idx===hi||w.x<bounds[0])return;var col=0;while(col<3&&w.x>=bounds[col+1])col++;cells[col].push(w.t)});
-  ["school","saturday","sunday","summer"].forEach(function(key,i){var value=cells[i].join(" ").replace(/\\s+/g," ").trim();if(value)rows[key][hour]=value});
+  ["school","saturday","sunday","summer"].forEach(function(key,i){var value=cells[i].join(" ").replace(/\s+/g," ").trim();if(value)rows[key][hour]=value});
  });
  if(!Object.keys(rows.school).length&&!Object.keys(rows.saturday).length&&!Object.keys(rows.sunday).length&&!Object.keys(rows.summer).length)throw new Error("Nie udało się odczytać godzin z tablicy PDF");
  return rows;
@@ -977,7 +977,7 @@ async function gzkReadPdf(url){
  if(NR_GZK_CACHE[url])return NR_GZK_CACHE[url];
  var pdfjs=await gzkLoadPdfJs(),doc=await pdfjs.getDocument({url:url}).promise,page=await doc.getPage(1),vp=page.getViewport({scale:1}),content=await page.getTextContent();
  var parsed=gzkParsePdfText(content.items,vp.width);
- var legend=content.items.map(function(x){return x.str||""}).join(" ").replace(/\\s+/g," ");
+ var legend=content.items.map(function(x){return x.str||""}).join(" ").replace(/\s+/g," ");
  var result={columns:parsed,legend:legend};
  NR_GZK_CACHE[url]=result;return result;
 }
