@@ -1,0 +1,79 @@
+name: Build GZK 2027 timetable data
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "gzk-2027/**"
+      - "gzk-2027.json"
+      - "gzk-2027-timetable.json"
+      - "scripts/build_gzk_2027_timetable.py"
+      - "index.html"
+      - "service-worker.js"
+      - ".github/workflows/gzk-2027-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF text extractor
+        run: python -m pip install --disable-pip-version-check "PyMuPDF>=1.24,<2"
+      - name: Check embedded JavaScript syntax
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", html, flags=re.I)
+          count = 0
+          for attrs, body in scripts:
+              if re.search(r"\bsrc\s*=", attrs, flags=re.I):
+                  continue
+              Path(f"/tmp/nr-inline-{count}.js").write_text(body, encoding="utf-8")
+              count += 1
+          print(f"Prepared {count} inline JavaScript blocks for syntax checking")
+          PY
+          for file in /tmp/nr-inline-*.js; do node --check "$file"; done
+      - name: Build all native timetable tables from source PDFs
+        run: python scripts/build_gzk_2027_timetable.py
+      - name: Validate generated timetable data
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("gzk-2027-timetable.json").read_text(encoding="utf-8"))
+          assert data["validFrom"] == "2027-01-01"
+          assert len(data["directions"]) == 2
+          assert sum(len(d["stops"]) for d in data["directions"]) == 87
+          keys = {"school", "saturday", "sunday", "summer"}
+          total = 0
+          for direction in data["directions"]:
+              for stop in direction["stops"]:
+                  assert set(stop["departures"]) == keys, stop["name"]
+                  for values in stop["departures"].values():
+                      for item in values:
+                          assert len(item["time"]) == 5 and item["time"][2] == ":"
+                          total += 1
+          assert total > 6000, total
+          print(f"OK: 87 przystanków, {total} odjazdów, 4 kolumny w każdym rozkładzie")
+          PY
+      - name: Commit generated table data to this pull request
+        if: github.event_name == 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gzk-2027-timetable.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Generate native GZK 2027 timetable tables"
+            git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
+          else
+            echo "Generated timetable data is already up to date."
+          fi
