@@ -1,0 +1,454 @@
+{
+  "source": "Oficjalny serwis Gminy Rędziny – rozkład całoroczny GZK",
+  "validFrom": "2027-01-01",
+  "updated": "2026-12-29",
+  "directions": [
+    {
+      "id": "to-czestochowa",
+      "label": "Kierunek Częstochowa",
+      "stops": [
+        {
+          "number": 1,
+          "name": "KAROLINA",
+          "pdf": "./gzk-2027/1.-KAROLINA (1).pdf"
+        },
+        {
+          "number": 2,
+          "name": "KAROLINA I",
+          "pdf": "./gzk-2027/2.-KAROLINA-I (1).pdf"
+        },
+        {
+          "number": 3,
+          "name": "KOŚCIELEC MADALIŃSKA",
+          "pdf": "./gzk-2027/3.-KOSCIELEC-MADALINSKA.pdf"
+        },
+        {
+          "number": 4,
+          "name": "KOŚCIELEC CMENTARZ",
+          "pdf": "./gzk-2027/4.-KOSCIELEC-CMENTARZ.pdf"
+        },
+        {
+          "number": 5,
+          "name": "KOŚCIELEC PRZYCHODNIA",
+          "pdf": "./gzk-2027/5.-KOSCIELEC-PRZYCHODNIA.pdf"
+        },
+        {
+          "number": 6,
+          "name": "KOŚCIELEC STRAŻ",
+          "pdf": "./gzk-2027/6.-KOSCIELEC-STRAZ.pdf"
+        },
+        {
+          "number": 7,
+          "name": "KOŚCIELEC WIATRAKOWA",
+          "pdf": "./gzk-2027/7.-KOSCIELEC-WIATRAKOWA.pdf"
+        },
+        {
+          "number": 8,
+          "name": "RUDNIKI NOWE I",
+          "pdf": "./gzk-2027/8.-RUDNIKI-NOWE-I (1).pdf"
+        },
+        {
+          "number": 9,
+          "name": "RUDNIKI NOWE II",
+          "pdf": "./gzk-2027/9.-RUDNIKI-NOWE-II (1).pdf"
+        },
+        {
+          "number": 10,
+          "name": "RUDNIKI NOWE III",
+          "pdf": "./gzk-2027/10-.-RUDNIKI-NOWE-III (1).pdf"
+        },
+        {
+          "number": 11,
+          "name": "RUDNIKI MOST",
+          "pdf": "./gzk-2027/11.-RUDNIKI-MOST (1).pdf"
+        },
+        {
+          "number": 12,
+          "name": "RUDNIKI KSIĘGARNIA",
+          "pdf": "./gzk-2027/12.-RUDNIKI-KSIEGARNIA.pdf"
+        },
+        {
+          "number": 13,
+          "name": "RUDNIKI LIPÓWKA",
+          "pdf": "./gzk-2027/13.-RUDNIKI-LIPOWKA.pdf"
+        },
+        {
+          "number": 14,
+          "name": "OSIEDLE",
+          "pdf": "./gzk-2027/14.-OSIEDLE (1).pdf"
+        },
+        {
+          "number": 15,
+          "name": "OKUPNICKA",
+          "pdf": "./gzk-2027/15.-OKUPNICKA (1).pdf"
+        },
+        {
+          "number": 16,
+          "name": "RĘDZINY KOŚCIÓŁ",
+          "pdf": "./gzk-2027/16.-REDZINY-KOSCIOL.pdf"
+        },
+        {
+          "number": 17,
+          "name": "URZĄD GMINY",
+          "pdf": "./gzk-2027/17.-URZAD-GMINY (1).pdf"
+        },
+        {
+          "number": 18,
+          "name": "WOLNOŚCI (GÓRKA)",
+          "pdf": "./gzk-2027/18.-WOLNOSCI-GORKA (1).pdf"
+        },
+        {
+          "number": 19,
+          "name": "TENISOWA",
+          "pdf": "./gzk-2027/19.-TENISOWA (1).pdf"
+        },
+        {
+          "number": 20,
+          "name": "WYCZERPY GÓRNE",
+          "pdf": "./gzk-2027/20.-WYCZERPY-GORNE (1).pdf"
+        },
+        {
+          "number": 21,
+          "name": "WYCZERPY DOLNE",
+          "pdf": "./gzk-2027/21.-WYCZERPY-DOLNE (1).pdf"
+        },
+        {
+          "number": 22,
+          "name": "HUBERMANA",
+          "pdf": "./gzk-2027/22.-HUBERMANA (1).pdf"
+        },
+        {
+          "number": 23,
+          "name": "DICKENSA",
+          "pdf": "./gzk-2027/23.-DICKENSA (1).pdf"
+        },
+        {
+          "number": 24,
+          "name": "CMENTARNA",
+          "pdf": "./gzk-2027/24.-CMENTARNA (1).pdf"
+        },
+        {
+          "number": 25,
+          "name": "III KRZYŻY",
+          "pdf": "./gzk-2027/25.-III-KRZYZY (1).pdf"
+        },
+        {
+          "number": 26,
+          "name": "PL. DASZYŃSKIEGO",
+          "pdf": "./gzk-2027/26.-PL.-DASZYNSKIEGO (1).pdf"
+        },
+        {
+          "number": 27,
+          "name": "KONIN SZKOLNA",
+          "pdf": "./gzk-2027/27.-KONIN-SZKOLNA.pdf"
+        },
+        {
+          "number": 28,
+          "name": "SŁONECZNA",
+          "pdf": "./gzk-2027/28.-SLONECZNA.pdf"
+        },
+        {
+          "number": 29,
+          "name": "SPACEROWA",
+          "pdf": "./gzk-2027/29.-SPACEROWA.pdf"
+        },
+        {
+          "number": 30,
+          "name": "LEŚNA",
+          "pdf": "./gzk-2027/30.-LESNA.pdf"
+        },
+        {
+          "number": 31,
+          "name": "KONIN WAPIENNA",
+          "pdf": "./gzk-2027/31.-KONIN-WAPIENNA.pdf"
+        },
+        {
+          "number": 32,
+          "name": "KONIN STRAŻ",
+          "pdf": "./gzk-2027/32.-KONIN-STRAZ.pdf"
+        },
+        {
+          "number": 33,
+          "name": "CEMENTOWNIA",
+          "pdf": "./gzk-2027/33.-CEMENTOWNIA.pdf"
+        },
+        {
+          "number": 34,
+          "name": "MARIANKA",
+          "pdf": "./gzk-2027/34.-MARIANKA.pdf"
+        },
+        {
+          "number": 35,
+          "name": "MARIANKA I",
+          "pdf": "./gzk-2027/35.-MARIANKA-I.pdf"
+        },
+        {
+          "number": 36,
+          "name": "MARIANKA II",
+          "pdf": "./gzk-2027/36.-MARIANKA-II.pdf"
+        },
+        {
+          "number": 37,
+          "name": "MARIANKA BLOKI",
+          "pdf": "./gzk-2027/37.-MARIANKA-BLOKI.pdf"
+        },
+        {
+          "number": 38,
+          "name": "RĘDZINY PRZEJAZD",
+          "pdf": "./gzk-2027/38.-REDZINY-PRZEJAZD.pdf"
+        },
+        {
+          "number": 39,
+          "name": "RĘDZINY KOŚCIUSZKI",
+          "pdf": "./gzk-2027/39.-REDZINY-KOSCIUSZKI.pdf"
+        },
+        {
+          "number": 40,
+          "name": "RĘDZINY WESOŁA",
+          "pdf": "./gzk-2027/40.-REDZINY-WESOLA.pdf"
+        },
+        {
+          "number": 41,
+          "name": "OSIEDLE (UL. WESOŁA)",
+          "pdf": "./gzk-2027/41.-OSIEDLE-UL.WESOLA.pdf"
+        },
+        {
+          "number": 42,
+          "name": "RĘDZINY DZIAŁKOWICZÓW",
+          "pdf": "./gzk-2027/42.-REDZINY-DZIALKOWICZOW.pdf"
+        },
+        {
+          "number": 43,
+          "name": "RĘDZINY MSTOWSKA I",
+          "pdf": "./gzk-2027/43.-REDZINY-MSTOWSKA-I.pdf"
+        },
+        {
+          "number": 44,
+          "name": "RĘDZINY MSTOWSKA II",
+          "pdf": "./gzk-2027/44.-REDZINY-MSTOWSKA-II.pdf"
+        }
+      ]
+    },
+    {
+      "id": "to-redziny",
+      "label": "Kierunek Rędziny",
+      "stops": [
+        {
+          "number": 1,
+          "name": "CZĘSTOCHOWA PIŁSUDSKIEGO",
+          "pdf": "./gzk-2027/1.-Czestochowa-Pilsudskiego (1).pdf"
+        },
+        {
+          "number": 2,
+          "name": "CZĘSTOCHOWA STARY RYNEK",
+          "pdf": "./gzk-2027/2.-Czestochowa-Stary-Rynek (1).pdf"
+        },
+        {
+          "number": 3,
+          "name": "CZĘSTOCHOWA RONDO III KRZYŻY",
+          "pdf": "./gzk-2027/3.-Czestochowa-Rondo-III-Krzyzy (1).pdf"
+        },
+        {
+          "number": 4,
+          "name": "CZĘSTOCHOWA CMENTARNA",
+          "pdf": "./gzk-2027/4.-Czestochowa-Cmentarna (1).pdf"
+        },
+        {
+          "number": 5,
+          "name": "CZĘSTOCHOWA DICKENSA",
+          "pdf": "./gzk-2027/5.-Czestochowa-Dickensa (1).pdf"
+        },
+        {
+          "number": 6,
+          "name": "CZĘSTOCHOWA HUBERMANA",
+          "pdf": "./gzk-2027/6.-Czestochowa-Hubermana (1).pdf"
+        },
+        {
+          "number": 7,
+          "name": "CZĘSTOCHOWA WYCZERPY DOLNE",
+          "pdf": "./gzk-2027/7.-Czestochowa-Wyczerpy-Dolne (1).pdf"
+        },
+        {
+          "number": 8,
+          "name": "CZĘSTOCHOWA WYCZERPY GÓRNE",
+          "pdf": "./gzk-2027/8.-Czestochowa-Wyczerpy-Gorne (1).pdf"
+        },
+        {
+          "number": 9,
+          "name": "RĘDZINY STREFA",
+          "pdf": "./gzk-2027/9.-Redziny-Strefa (1).pdf"
+        },
+        {
+          "number": 10,
+          "name": "RĘDZINY WOLNOŚCI (GÓRKA)",
+          "pdf": "./gzk-2027/10.-Redziny-Wolnosci-Gorka (1).pdf"
+        },
+        {
+          "number": 11,
+          "name": "RĘDZINY URZĄD GMINY",
+          "pdf": "./gzk-2027/11.-Redziny-Urzad-Gminy (1).pdf"
+        },
+        {
+          "number": 12,
+          "name": "RĘDZINY KOŚCIÓŁ",
+          "pdf": "./gzk-2027/12.-Redziny-Kosciol (1).pdf"
+        },
+        {
+          "number": 13,
+          "name": "RĘDZINY OKUPNICKA",
+          "pdf": "./gzk-2027/13.-Redziny-Okupnicka (1).pdf"
+        },
+        {
+          "number": 14,
+          "name": "RĘDZINY OSIEDLE",
+          "pdf": "./gzk-2027/14.-Redziny-Osiedle (1).pdf"
+        },
+        {
+          "number": 15,
+          "name": "RUDNIKI LIPÓWKA",
+          "pdf": "./gzk-2027/15.-Rudniki-Lipowka.pdf"
+        },
+        {
+          "number": 16,
+          "name": "RUDNIKI KSIĘGARNIA",
+          "pdf": "./gzk-2027/16.-Rudniki-Ksiegarnia (1).pdf"
+        },
+        {
+          "number": 17,
+          "name": "RUDNIKI MOST",
+          "pdf": "./gzk-2027/17.-Rudniki-Most (1).pdf"
+        },
+        {
+          "number": 18,
+          "name": "RUDNIKI NOWE III",
+          "pdf": "./gzk-2027/18.-Rudniki-Nowe-III (1).pdf"
+        },
+        {
+          "number": 19,
+          "name": "RUDNIKI NOWE II",
+          "pdf": "./gzk-2027/19.-Rudniki-Nowe-II (1).pdf"
+        },
+        {
+          "number": 20,
+          "name": "RUDNIKI NOWE I",
+          "pdf": "./gzk-2027/20.-Rudniki-Nowe-I (1).pdf"
+        },
+        {
+          "number": 21,
+          "name": "KOŚCIELEC WIATRAKOWA",
+          "pdf": "./gzk-2027/21.-Koscielec-Wiatrakowa (1).pdf"
+        },
+        {
+          "number": 22,
+          "name": "KOŚCIELEC STRAŻ",
+          "pdf": "./gzk-2027/22.-Koscielec-Straz (1).pdf"
+        },
+        {
+          "number": 23,
+          "name": "KOŚCIELEC PRZYCHODNIA",
+          "pdf": "./gzk-2027/23.-Koscielec-Przychodnia.pdf"
+        },
+        {
+          "number": 24,
+          "name": "KOŚCIELEC CMENTARZ",
+          "pdf": "./gzk-2027/24.-Koscielec-Cmentarz-Kierunek-Karolina.pdf"
+        },
+        {
+          "number": 25,
+          "name": "KOŚCIELEC MADALIŃSKA",
+          "pdf": "./gzk-2027/25.-Koscielec-Madalinska.pdf"
+        },
+        {
+          "number": 26,
+          "name": "KAROLINA I",
+          "pdf": "./gzk-2027/26.-Karolina-I.pdf"
+        },
+        {
+          "number": 27,
+          "name": "RUDNIKI CEMENTOWNIA",
+          "pdf": "./gzk-2027/27.-Rudniki-Cementownia.pdf"
+        },
+        {
+          "number": 28,
+          "name": "KONIN STRAŻ",
+          "pdf": "./gzk-2027/28.-Konin-Straz.pdf"
+        },
+        {
+          "number": 29,
+          "name": "KONIN WAPIENNA",
+          "pdf": "./gzk-2027/29.-Konin-Wapienna.pdf"
+        },
+        {
+          "number": 30,
+          "name": "LATOSÓWKA LEŚNA",
+          "pdf": "./gzk-2027/30.-Latosowka-Lesna.pdf"
+        },
+        {
+          "number": 31,
+          "name": "LATOSÓWKA SPACEROWA",
+          "pdf": "./gzk-2027/31.-Latosowka-Spacerowa.pdf"
+        },
+        {
+          "number": 32,
+          "name": "LATOSÓWKA SŁONECZNA",
+          "pdf": "./gzk-2027/32.-Latosowka-Sloneczna.pdf"
+        },
+        {
+          "number": 33,
+          "name": "KONIN SZKOLNA",
+          "pdf": "./gzk-2027/33.-Konin-Szkolna.pdf"
+        },
+        {
+          "number": 34,
+          "name": "RĘDZINY MSTOWSKA II",
+          "pdf": "./gzk-2027/34.-Redziny-Mstowska-II.pdf"
+        },
+        {
+          "number": 35,
+          "name": "RĘDZINY MSTOWSKA I",
+          "pdf": "./gzk-2027/35.-Redziny-Mstowska-I.pdf"
+        },
+        {
+          "number": 36,
+          "name": "RĘDZINY DZIAŁKOWICZÓW",
+          "pdf": "./gzk-2027/36.-Redziny-Dzialkowiczow.pdf"
+        },
+        {
+          "number": 37,
+          "name": "RĘDZINY OSIEDLE – UL. WESOŁA",
+          "pdf": "./gzk-2027/37.-Redziny-Osiedle-ul.-Wesola.pdf"
+        },
+        {
+          "number": 38,
+          "name": "RĘDZINY WESOŁA",
+          "pdf": "./gzk-2027/38.-Redziny-Wesola.pdf"
+        },
+        {
+          "number": 39,
+          "name": "RĘDZINY KOŚCIUSZKI",
+          "pdf": "./gzk-2027/39.-Redziny-Kosciuszki (1).pdf"
+        },
+        {
+          "number": 40,
+          "name": "RĘDZINY PRZEJAZD",
+          "pdf": "./gzk-2027/40.-Redziny-Przejazd.pdf"
+        },
+        {
+          "number": 41,
+          "name": "MARIANKA BLOKI",
+          "pdf": "./gzk-2027/41.-Marianka-Bloki.pdf"
+        },
+        {
+          "number": 42,
+          "name": "MARIANKA II",
+          "pdf": "./gzk-2027/42.-Marianka-II.pdf"
+        },
+        {
+          "number": 43,
+          "name": "MARIANKA I",
+          "pdf": "./gzk-2027/43.-Marianka-I.pdf"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+name: Import GZK 2027 PDF tables from Release
+
+on:
+  push:
+    branches:
+      - "feature/gzk-rozkład-2027-01-01"
+    paths:
+      - ".github/workflows/import_gzk_release.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-gzk-2027
+  cancel-in-progress: false
+
+jobs:
+  import-pdfs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: "feature/gzk-rozkład-2027-01-01"
+
+      - name: Download the published archive
+        env:
+          ARCHIVE_URL: https://github.com/fundacjafoks/nasze-redziny/releases/download/gzk-2027-source/gzk-2027-komplet-87-tablic.zip
+          EXPECTED_SHA256: 2c3a51ace3d9132dd682f61c6511e26c2830eaa7a7a082198ed1c155a7d3d604
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 "$ARCHIVE_URL" --output /tmp/gzk-2027.zip
+          echo "$EXPECTED_SHA256  /tmp/gzk-2027.zip" | sha256sum --check -
+
+      - name: Validate and stage the 87 PDF tables
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/gzk-release
+          unzip -q /tmp/gzk-2027.zip -d /tmp/gzk-release
+
+          SOURCE_DIR="/tmp/gzk-release/gzk-2027"
+          test -d "$SOURCE_DIR" || {
+            echo "::error::Archive does not contain the expected gzk-2027/ directory."
+            exit 1
+          }
+
+          PDF_COUNT="$(find "$SOURCE_DIR" -maxdepth 1 -type f -iname '*.pdf' | wc -l | tr -d ' ')"
+          if [ "$PDF_COUNT" != "87" ]; then
+            echo "::error::Expected exactly 87 PDF files, found $PDF_COUNT."
+            exit 1
+          fi
+
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("/tmp/gzk-release/gzk-2027")
+          pdfs = sorted(p for p in root.iterdir() if p.is_file() and p.suffix.lower() == ".pdf")
+          for path in pdfs:
+              with path.open("rb") as stream:
+                  if stream.read(5) != b"%PDF-":
+                      raise SystemExit(f"Invalid PDF signature: {path.name}")
+          print(f"Validated {len(pdfs)} PDF files.")
+          PY
+
+          rm -rf gzk-2027
+          mkdir -p gzk-2027
+          cp "$SOURCE_DIR"/*.pdf gzk-2027/
+
+      - name: Commit imported PDFs to the PR branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A gzk-2027
+          if git diff --cached --quiet; then
+            echo "The PDF set is already up to date."
+            exit 0
+          fi
+          git commit -m "Dodaj 87 tablic PDF GZK na 2027 rok"
+          git push origin "HEAD:feature/gzk-rozkład-2027-01-01"
+
+# Trigger import run after publishing the source archive.
