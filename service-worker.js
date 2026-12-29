@@ -1,5 +1,5 @@
 "use strict";
-var CACHE_NAME = "nasze-redziny-app-v17";
+var CACHE_NAME = "nasze-redziny-app-v18";
 var CORE_ASSETS = ["./index.html"];
 var OPTIONAL_ASSETS = [
   "./supabase-config.js",
