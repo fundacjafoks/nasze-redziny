@@ -1,0 +1,27 @@
+name: Audit GZK 2027 PDF layouts
+on:
+  pull_request:
+    paths:
+      - "gzk-2027/**"
+      - "gzk-2027.json"
+      - "scripts/audit_gzk_2027.py"
+      - ".github/workflows/gzk-2027-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --disable-pip-version-check "PyMuPDF>=1.24,<2"
+      - name: Extract all 2027 source tables for audit
+        run: python scripts/audit_gzk_2027.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gzk-2027-pdf-layout-audit
+          path: gzk-2027-audit.json
+          retention-days: 7
