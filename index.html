@@ -1045,12 +1045,12 @@ function nrGzkNextForHome(){
  var group=NR_GZK_TIMETABLE.directions.find(function(x){return x.id===dir.value});
  var stop=group&&(group.stops||[]).find(function(x){return String(x.number)===stopSel.value});
  if(!stop){out.textContent="Wybierz przystanek.";return}
- var now=new Date(),valid=new Date(2027,0,1,0,0,0,0);
- if(now<valid){out.innerHTML="<strong>Nowy rozkład zaczyna obowiązywać 1 stycznia 2027 r.</strong>";return}
- var next=null;
+ var now=new Date(),valid=new Date(2027,0,1,0,0,0,0),preview=now<valid;
+ // Przed 1 stycznia pokaż pierwszy kurs nowego rozkładu, zamiast ukrywać godziny.
+ var searchFrom=preview?valid:now,next=null;
  for(var offset=0;offset<8&&!next;offset++){
-  var date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);
-  var key=(offset===0&&daySel.value!=="auto")?daySel.value:nrGzkAutoDayKey(date);
+  var date=new Date(searchFrom.getFullYear(),searchFrom.getMonth(),searchFrom.getDate()+offset);
+  var key=(!preview&&offset===0&&daySel.value!=="auto")?daySel.value:nrGzkAutoDayKey(date);
   var items=(stop.departures&&stop.departures[key])||[];
   items.slice().sort(function(a,b){return Number(a.hour)*60+Number(a.minute)-Number(b.hour)*60-Number(b.minute)}).some(function(item){
    var when=new Date(date.getFullYear(),date.getMonth(),date.getDate(),Number(item.hour),Number(item.minute),0,0);
@@ -1061,7 +1061,7 @@ function nrGzkNextForHome(){
  var diff=Math.max(0,Math.ceil((next.when-now)/60000)),countdown=diff<60?"Za "+diff+" min":("Za "+Math.floor(diff/60)+" godz. "+String(diff%60).padStart(2,"0")+" min");
  if(diff===0)countdown="Odjazd teraz";
  var dateLabel=next.when.toLocaleDateString("pl-PL",{weekday:"long",day:"2-digit",month:"2-digit"});
- out.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Najbliższy odjazd</strong><span class="pill">'+gzkEsc(countdown)+'</span></div><div style="font-size:1.45rem;font-weight:800;line-height:1.3;margin-top:4px">'+gzkEsc(next.item.time)+'</div><div>'+gzkEsc(stop.name)+' · '+gzkEsc(group.label)+'</div><div class="meta">'+gzkEsc(dateLabel)+(next.item.route?' · '+gzkEsc(next.item.route):'')+'</div>';
+ out.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>'+(preview?'Pierwszy odjazd nowego rozkładu':'Najbliższy odjazd')+'</strong><span class="pill">'+gzkEsc(countdown)+'</span></div><div style="font-size:1.45rem;font-weight:800;line-height:1.3;margin-top:4px">'+gzkEsc(next.item.time)+'</div><div>'+gzkEsc(stop.name)+' · '+gzkEsc(group.label)+'</div><div class="meta">'+gzkEsc(dateLabel)+(next.item.route?' · '+gzkEsc(next.item.route):'')+(preview?' · Nowy rozkład od 01.01.2027':'')+'</div>';
 }
 function nrGzkInitHome(){
  var dir=document.getElementById("homeBusDirection"),stopSel=document.getElementById("homeBusStop"),daySel=document.getElementById("homeBusDayType");
