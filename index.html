@@ -264,9 +264,24 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
         <div id="homeMassInfo" style="font-size:.875rem;margin-top:5px">Wybierz parafię powyżej, aby zobaczyć najbliższą godzinę Mszy.</div>
       </div>
       <div class="s" id="homeBusInfo" style="display:block">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Nowy rozkład jazdy GZK</b><span class="pill">01.01.2027</span></div>
-        <div style="font-size:.8125rem;margin-top:5px">Sprawdź aktualne godziny dla 87 przystanków w obu kierunkach.</div>
-        <button class="btn sm" type="button" data-go="autobusy" style="margin-top:9px">Otwórz rozkład jazdy</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Najbliższy autobus GZK</b><span class="pill">Rozkład 2027</span></div>
+        <label for="homeBusDirection" style="margin-top:10px">Kierunek</label>
+        <select id="homeBusDirection">
+          <option value="to-czestochowa">Do Częstochowy</option>
+          <option value="to-redziny">Do Rędzin</option>
+        </select>
+        <label for="homeBusStop">Wybierz przystanek</label>
+        <select id="homeBusStop"><option value="">Wczytywanie przystanków…</option></select>
+        <label for="homeBusDayType">Rodzaj dnia</label>
+        <select id="homeBusDayType">
+          <option value="auto">Automatycznie według kalendarza</option>
+          <option value="school">Dzień roboczy szkolny</option>
+          <option value="summer">Dzień roboczy wakacyjny</option>
+          <option value="saturday">Sobota</option>
+          <option value="sunday">Niedziela / święto</option>
+        </select>
+        <div id="homeBusNext" aria-live="polite" style="margin-top:10px;font-size:.9rem">Wybierz przystanek, aby zobaczyć najbliższy odjazd.</div>
+        <button class="btn sm" type="button" data-go="autobusy" style="margin-top:10px">Pełna tabela odjazdów</button>
       </div>
     </div>
   </div>
@@ -995,6 +1010,7 @@ function loadGzkTimetable(){
  fetch("gzk-2027-timetable.json",{cache:"no-cache"}).then(function(response){if(!response.ok)throw new Error("Nie udało się pobrać tabel odjazdów");return response.json()}).then(function(data){
   if(data.schemaVersion!==1||!Array.isArray(data.directions)||data.directions.reduce(function(n,d){return n+(d.stops||[]).length},0)!==87)throw new Error("Dane rozkładu są niekompletne");
   NR_GZK_TIMETABLE=data;
+  nrGzkInitHome();
   var dir=document.getElementById("gzkDirectionSelect"),search=document.getElementById("gzkStopSearch"),select=document.getElementById("gzkStopSelect");
   if(!dir||!search||!select)return;
   dir.addEventListener("change",renderGzkStopList);
@@ -1011,6 +1027,62 @@ function loadGzkTimetable(){
  });
 }
 loadGzkTimetable();
+
+var NR_GZK_HOME_TIMER=null;
+function nrGzkAutoDayKey(date){
+ var day=date.getDay(),month=date.getMonth();
+ var y=date.getFullYear(),m=String(month+1).padStart(2,"0"),d=String(date.getDate()).padStart(2,"0");
+ var iso=y+"-"+m+"-"+d;
+ // Dni ustawowo wolne od pracy w Polsce w 2027 r. – rozkład świąteczny GZK.
+ var holidays=["2027-01-01","2027-01-06","2027-03-28","2027-03-29","2027-05-01","2027-05-03","2027-05-27","2027-08-15","2027-11-01","2027-11-11","2027-12-25","2027-12-26"];
+ if(day===0||day===6||holidays.indexOf(iso)!==-1)return "sunday";
+ return (month===6||month===7)?"summer":"school";
+}
+function nrGzkNextForHome(){
+ var out=document.getElementById("homeBusNext"),dir=document.getElementById("homeBusDirection"),stopSel=document.getElementById("homeBusStop"),daySel=document.getElementById("homeBusDayType");
+ if(!out||!dir||!stopSel||!daySel)return;
+ if(!NR_GZK_TIMETABLE){out.textContent="Wczytywanie nowego rozkładu GZK…";return}
+ var group=NR_GZK_TIMETABLE.directions.find(function(x){return x.id===dir.value});
+ var stop=group&&(group.stops||[]).find(function(x){return String(x.number)===stopSel.value});
+ if(!stop){out.textContent="Wybierz przystanek.";return}
+ var now=new Date(),valid=new Date(2027,0,1,0,0,0,0);
+ if(now<valid){out.innerHTML="<strong>Nowy rozkład zaczyna obowiązywać 1 stycznia 2027 r.</strong>";return}
+ var next=null;
+ for(var offset=0;offset<8&&!next;offset++){
+  var date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset);
+  var key=(offset===0&&daySel.value!=="auto")?daySel.value:nrGzkAutoDayKey(date);
+  var items=(stop.departures&&stop.departures[key])||[];
+  items.slice().sort(function(a,b){return Number(a.hour)*60+Number(a.minute)-Number(b.hour)*60-Number(b.minute)}).some(function(item){
+   var when=new Date(date.getFullYear(),date.getMonth(),date.getDate(),Number(item.hour),Number(item.minute),0,0);
+   if(when>now){next={when:when,item:item,key:key};return true}return false;
+  });
+ }
+ if(!next){out.textContent="Brak kolejnych odjazdów w najbliższych 8 dniach dla tego przystanku.";return}
+ var diff=Math.max(0,Math.ceil((next.when-now)/60000)),countdown=diff<60?"Za "+diff+" min":("Za "+Math.floor(diff/60)+" godz. "+String(diff%60).padStart(2,"0")+" min");
+ if(diff===0)countdown="Odjazd teraz";
+ var dateLabel=next.when.toLocaleDateString("pl-PL",{weekday:"long",day:"2-digit",month:"2-digit"});
+ out.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Najbliższy odjazd</strong><span class="pill">'+gzkEsc(countdown)+'</span></div><div style="font-size:1.45rem;font-weight:800;line-height:1.3;margin-top:4px">'+gzkEsc(next.item.time)+'</div><div>'+gzkEsc(stop.name)+' · '+gzkEsc(group.label)+'</div><div class="meta">'+gzkEsc(dateLabel)+(next.item.route?' · '+gzkEsc(next.item.route):'')+'</div>';
+}
+function nrGzkInitHome(){
+ var dir=document.getElementById("homeBusDirection"),stopSel=document.getElementById("homeBusStop"),daySel=document.getElementById("homeBusDayType");
+ if(!dir||!stopSel||!daySel)return;
+ try{dir.value=localStorage.getItem("nrGzkHomeDirection")||dir.value;daySel.value=localStorage.getItem("nrGzkHomeDayType")||"auto"}catch(e){}
+ function fillStops(){
+  if(!NR_GZK_TIMETABLE)return;
+  var group=NR_GZK_TIMETABLE.directions.find(function(x){return x.id===dir.value})||NR_GZK_TIMETABLE.directions[0];
+  var previous="";try{previous=localStorage.getItem("nrGzkHomeStop")||""}catch(e){}
+  stopSel.innerHTML=(group.stops||[]).map(function(x){return '<option value="'+gzkEsc(x.number)+'">'+gzkEsc(x.name)+'</option>'}).join("");
+  if((group.stops||[]).some(function(x){return String(x.number)===previous}))stopSel.value=previous;
+  nrGzkNextForHome();
+ }
+ dir.addEventListener("change",function(){try{localStorage.setItem("nrGzkHomeDirection",dir.value)}catch(e){}fillStops()});
+ stopSel.addEventListener("change",function(){try{localStorage.setItem("nrGzkHomeStop",stopSel.value)}catch(e){}nrGzkNextForHome()});
+ daySel.addEventListener("change",function(){try{localStorage.setItem("nrGzkHomeDayType",daySel.value)}catch(e){}nrGzkNextForHome()});
+ if(NR_GZK_TIMETABLE)fillStops();
+ if(NR_GZK_HOME_TIMER)clearInterval(NR_GZK_HOME_TIMER);
+ NR_GZK_HOME_TIMER=setInterval(nrGzkNextForHome,30000);
+}
+
 function poiEsc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function poiText(v){return String(v==null?"":v).trim()}
 function poiSearchMap(p){var q=[p.name,p.address,p.city,"Polska"].filter(Boolean).join(" ");return q?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q):""}
