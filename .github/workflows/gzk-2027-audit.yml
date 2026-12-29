@@ -32,10 +32,10 @@ jobs:
           import re
           from pathlib import Path
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b([^>]*)>([\\s\\S]*?)</script>", html, flags=re.I)
+          scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script>", html, flags=re.I)
           count = 0
           for attrs, body in scripts:
-              if re.search(r"\\bsrc\\s*=", attrs, flags=re.I):
+              if re.search(r"\bsrc\s*=", attrs, flags=re.I):
                   continue
               Path(f"/tmp/nr-inline-{count}.js").write_text(body, encoding="utf-8")
               count += 1
