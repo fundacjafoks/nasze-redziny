@@ -240,11 +240,10 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Najbliższa Msza Święta</b><span id="homeMassCountdown" class="pill off">Wybierz parafię</span></div>
         <div id="homeMassInfo" style="font-size:.875rem;margin-top:5px">Wybierz parafię powyżej, aby zobaczyć najbliższą godzinę Mszy.</div>
       </div>
-      <div class="s" style="display:block">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b><svg aria-hidden="true" style="width:19px;height:19px;vertical-align:-4px;margin-right:5px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12M5 14h14M8 18v2m8-2v2M8 8h8"/></svg>Najbliższy autobus</b><span id="homeBusCountdown" class="pill">Wczytywanie…</span></div>
-        <div id="homeBusInfo" style="font-size:.8125rem;margin-top:5px">Wczytywanie rozkładu…</div>
-        <label for="homeBusStop" style="display:block;font-size:.75rem;margin-top:8px">Twój przystanek</label>
-        <select id="homeBusStop" style="width:100%;margin-top:3px"><option>Wczytywanie przystanków…</option></select>
+      <div class="s" id="homeBusInfo" style="display:block">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Nowy rozkład jazdy GZK</b><span class="pill">01.01.2027</span></div>
+        <div style="font-size:.8125rem;margin-top:5px">Sprawdź aktualne godziny dla 87 przystanków w obu kierunkach.</div>
+        <button class="btn sm" type="button" data-go="autobusy" style="margin-top:9px">Otwórz rozkład jazdy</button>
       </div>
     </div>
   </div>
@@ -253,7 +252,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   <h2>Na skróty</h2>
   <div class="grid">
     <button class="tile" data-go="odpady"><svg class="ti" aria-hidden="true" focusable="false"><use href="#i-z"/></svg><strong>Odpady</strong><span>Harmonogram i PSZOK</span></button>
-    <button class="tile" data-go="autobusy"><svg class="ti" aria-hidden="true" focusable="false"><path d="M5 18V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12M5 14h14M8 18v2m8-2v2M8 8h8"/></svg><strong>Autobusy GZK</strong><span>Rozkład 74 przystanków offline</span></button>
+    <button class="tile" data-go="autobusy"><svg class="ti" aria-hidden="true" focusable="false"><path d="M5 18V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12M5 14h14M8 18v2m8-2v2M8 8h8"/></svg><strong>Autobusy GZK</strong><span>Nowy rozkład od 01.01.2027 · 87 przystanków</span></button>
     <button class="tile" data-go="zdrowie"><svg class="ti" aria-hidden="true" focusable="false"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/><path d="M12 8v7M8.5 11.5h7"/></svg><strong>Zdrowie i bezpieczeństwo</strong><span>Apteki, placówki medyczne i ważne punkty bezpieczeństwa</span></button>
     <button class="tile" data-go="firmy"><svg class="ti" aria-hidden="true" focusable="false"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.1M15 10h.1M9 14h.1M15 14h.1M10 21v-4h4v4"/></svg><strong>Firmy i usługi</strong><span>Lokalne sklepy, usługi i przedsiębiorstwa</span></button>
     <button class="tile" data-go="ogloszenia"><svg class="ti" aria-hidden="true" focusable="false"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 17h5"/></svg><strong>Ogłoszenia i komunikaty</strong><span>Sprzedam, oddam, usługi, praca i ważne informacje</span></button>
@@ -383,27 +382,22 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 <section class="view" id="v-autobusy">
   <button class="btn sm" type="button" data-go="start" aria-label="Wróć do ekranu głównego">← Wróć</button>
   <h1 class="pg">Autobusy GZK Rędziny</h1>
-  <p class="src">Rozkład zapisany w aplikacji – działa bez internetu. Dane z rozkładów GZK, ważne od 1 lipca 2026 r.</p>
-  <label for="gzkSearch">Wyszukaj przystanek</label>
-  <input id="gzkSearch" type="search" placeholder="Wpisz nazwę przystanku…" autocomplete="off">
-  <label for="gzkStop">Wybierz przystanek</label>
-  <select id="gzkStop"><option>Wczytywanie rozkładów…</option></select>
-  <div class="card" style="margin-top:12px">
-    <div class="meta" id="gzkDirection"></div>
-    <label for="gzkDay">Rodzaj dnia</label>
-    <select id="gzkDay">
-      <option value="school">Dni robocze – rok szkolny (1.IX–30.VI)</option>
-      <option value="saturday">Soboty</option>
-      <option value="sunday">Niedziele i święta</option>
-      <option value="summer">Dni robocze – wakacje (1.VII–31.VIII)</option>
-    </select>
-    <div id="gzkTable" aria-live="polite" style="margin-top:10px"></div>
+  <p class="src"><strong>Nowy rozkład obowiązuje od 1 stycznia 2027 r.</strong> W aplikacji znajduje się komplet oficjalnych tablic PDF dla wszystkich przystanków w obu kierunkach.</p>
+  <label for="gzkDirectionSelect">Kierunek</label>
+  <select id="gzkDirectionSelect">
+    <option value="to-czestochowa">Kierunek Częstochowa</option>
+    <option value="to-redziny">Kierunek Rędziny</option>
+  </select>
+  <label for="gzkPdfSearch">Wyszukaj przystanek</label>
+  <input id="gzkPdfSearch" type="search" placeholder="Wpisz nazwę przystanku…" autocomplete="off">
+  <div id="gzkPdfMeta" class="meta" role="status" style="margin:12px 0"></div>
+  <div id="gzkPdfList" aria-live="polite">
+    <p class="meta">Wczytywanie oficjalnych rozkładów…</p>
   </div>
   <div class="card">
-    <b>Informacje o rozkładzie</b>
-    <p class="meta">Godziny i oznaczenia kursów przepisano z tablic GZK. Oznaczenia literowe i gwiazdki zachowano zgodnie z materiałem źródłowym – sprawdź ich objaśnienia na oficjalnej tablicy, jeśli dotyczą wybranego kursu.</p>
-    <p class="meta">Źródło: GZK Rędziny / Urząd Gminy Rędziny. Rozkład ważny od 01.07.2026 r. W razie zmian pierwszeństwo ma aktualny komunikat przewoźnika.</p>
-    <a class="btn full" target="_blank" rel="noopener" href="https://redziny.pl/dla-mieszkancow/gminny-zaklad-komunikacji/rozklad-jazdy-caloroczny/">Oficjalne rozkłady GZK</a>
+    <b>Źródło i ważność</b>
+    <p class="meta">Źródło: Urząd Gminy Rędziny / Gminny Zakład Komunikacji. Rozkłady obowiązują od 01.01.2027 r. Każdy przycisk otwiera oryginalną tablicę PDF opublikowaną przez gminę. Do otwarcia dokumentu potrzebne jest połączenie z internetem.</p>
+    <a class="btn full" target="_blank" rel="noopener" href="https://redziny.pl/dla-mieszkancow/gminny-zaklad-komunikacji/rozklad-jazdy-caloroczny/">Oficjalna strona GZK – wszystkie rozkłady</a>
     <a class="btn full" target="_blank" rel="noopener" href="https://redziny.kiedyprzyjedzie.pl/">Gdzie jest autobus? – GPS na żywo</a>
   </div>
 </section>
@@ -929,60 +923,27 @@ function nrInitPickers(){
  document.addEventListener("keydown",function(e){if(e.key==="Escape"){var shade=document.querySelector(".nr-picker-shade");if(shade)shade.remove()}});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",nrInitPickers);else nrInitPickers();
-function gzkDirectionBadge(direction){var label=String(direction||"").trim();return '<span class="nr-direction"><i class="nr-dir-dot"></i> Kierunek: '+gzkEsc(label||"nieokreślony")+'</span>'}
 function gzkEsc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
-function gzkCell(v,h){
- if(!v)return "";
- var matches=String(v).match(/\d{2}[A-Za-z][A-Za-z0-9*\/\-]*/g)||[];
- if(!matches.length)return gzkEsc(v);
- return matches.map(function(t){var m=t.match(/^(\d{2})([A-Za-z].*)$/);return m?String(h).padStart(2,"0")+":"+m[1]+" <small>"+gzkEsc(m[2])+"</small>":gzkEsc(t)}).join(" · ");
-}
-function renderGzk(){
- var sel=$("#gzkStop"),day=$("#gzkDay"),idx=Number(sel.value),g=GZK[idx];
- if(!g){$("#gzkTable").innerHTML='<p class="gzk-empty">Nie udało się wczytać rozkładów. Spróbuj ponownie po uruchomieniu aplikacji.</p>';return}
- $("#gzkDirection").innerHTML=gzkDirectionBadge(g.direction)+' <span class="meta">Kierunek na tablicy: '+gzkEsc(g.direction)+'</span>';
- var col=g.columns[day.value]||{},hours=Object.keys(col).map(Number).sort(function(a,b){return a-b});
- $("#gzkTable").innerHTML=hours.length?hours.map(function(h){return'<div class="gzk-row"><span class="gzk-hour">'+String(h).padStart(2,"0")+':00</span><span class="gzk-times">'+gzkCell(col[String(h)],h)+'</span></div>'}).join(""):'<p class="gzk-empty">Brak kursów w wybranym rodzaju dnia.</p>';
- try{localStorage.setItem("gzkStop",g.id);localStorage.setItem("gzkDay",day.value)}catch(e){}
-}
-function homeBusDay(){
- var n=new Date(),d=n.getDay(),m=n.getMonth()+1;
- if(d===0)return "sunday";if(d===6)return "saturday";
- return (m>=7&&m<=8)?"summer":"school";
-}
-function renderHomeBus(){
- var sel=$("#homeBusStop"),info=$("#homeBusInfo"),count=$("#homeBusCountdown");
- if(!sel||!GZK.length)return;
- var g=GZK[Number(sel.value)],now=new Date();
- if(!g){info.textContent="Wybierz przystanek, aby zobaczyć odjazdy.";count.textContent="";return}
- var col=g.columns[homeBusDay()]||{},nowMin=now.getHours()*60+now.getMinutes(),next=null;
- Object.keys(col).map(Number).sort(function(a,b){return a-b}).forEach(function(h){
-  var raw=String(col[String(h)]||""),re=/([0-5]\d)([A-Za-z][A-Za-z0-9*\/\-]*)?/g,m;
-  while((m=re.exec(raw))!==null){
-   var mins=h*60+Number(m[1]);
-   if(mins>=nowMin&&(!next||mins<next.minutes))next={minutes:mins,time:String(h).padStart(2,"0")+":"+m[1],mark:m[2]||""};
-  }
- });
- if(!next){info.textContent="Brak kolejnych odjazdów dzisiaj. Sprawdź rozkład jazdy.";count.textContent="";return}
- var diff=next.minutes-nowMin;
- info.innerHTML="Przystanek: "+gzkEsc(g.stop)+" · "+gzkDirectionBadge(g.direction)+"<br>Odjazd "+next.time+(next.mark?" ("+gzkEsc(next.mark)+")":"");
- count.textContent=diff===0?"Teraz":diff<60?"Za "+diff+" min":"Za "+Math.floor(diff/60)+" godz. "+(diff%60)+" min";
- try{localStorage.setItem("homeBusStop",g.id)}catch(e){}
+function renderGzkPdfList(){
+ var data=window.NR_GZK_2027,dir=$("#gzkDirectionSelect"),search=$("#gzkPdfSearch"),list=$("#gzkPdfList"),meta=$("#gzkPdfMeta");
+ if(!data||!Array.isArray(data.directions)){list.innerHTML='<p class="gzk-empty">Nie udało się wczytać listy rozkładów. Odśwież aplikację po połączeniu z internetem.</p>';return}
+ var group=data.directions.find(function(x){return x.id===dir.value})||data.directions[0];
+ var q=(search.value||"").trim().toLocaleLowerCase("pl");
+ var rows=(group.stops||[]).filter(function(x){return !q||x.name.toLocaleLowerCase("pl").includes(q)});
+ meta.textContent=group.label+" · "+rows.length+" z "+group.stops.length+" przystanków · ważne od 01.01.2027";
+ list.innerHTML=rows.length?rows.map(function(x){return '<article class="card"><div class="meta">Przystanek '+x.number+'</div><h3>'+gzkEsc(x.name)+'</h3><a class="btn sm" href="'+gzkEsc(x.pdf)+'" target="_blank" rel="noopener noreferrer">Otwórz rozkład PDF</a></article>'}).join(""):'<p class="gzk-empty">Nie znaleziono przystanku. Zmień wyszukiwaną nazwę.</p>';
 }
 function loadGzk(){
- fetch("gzk-data.json").then(function(r){if(!r.ok)throw new Error("offline-data");return r.json()}).then(function(d){
-  GZK=Array.isArray(d.timetables)?d.timetables:[];
-  var search=$("#gzkSearch"),sel=$("#gzkStop"),saved=null;try{saved=localStorage.getItem("gzkStop")}catch(e){}
-  var homeSel=$("#homeBusStop"),homeSaved=null;try{homeSaved=localStorage.getItem("homeBusStop")||saved}catch(e){}
-  function fill(){var q=search.value.trim().toLocaleLowerCase("pl");var filtered=GZK.map(function(g,i){return{g:g,i:i}}).filter(function(x){return !q||(x.g.stop+" "+x.g.direction).toLocaleLowerCase("pl").includes(q)});
-   sel.innerHTML=filtered.map(function(x){return'<option value="'+x.i+'">'+('● '+gzkEsc(x.g.direction||"Kierunek nieokreślony"))+' · '+gzkEsc(x.g.stop)+' – '+gzkEsc(x.g.direction)+'</option>'}).join("");
-   var found=filtered.find(function(x){return x.g.id===saved});if(found)sel.value=String(found.i);renderGzk();
-  }
-  if(homeSel){homeSel.innerHTML=GZK.map(function(g,i){return'<option value="'+i+'">'+('● '+gzkEsc(g.direction||"Kierunek nieokreślony"))+' · '+gzkEsc(g.stop)+' – '+gzkEsc(g.direction)+'</option>'}).join("");var hf=GZK.findIndex(function(g){return g.id===homeSaved});homeSel.value=String(hf>=0?hf:0);homeSel.addEventListener("change",renderHomeBus);}
-  renderHomeBus();setInterval(renderHomeBus,30000);
-  var sd=null;try{sd=localStorage.getItem("gzkDay")}catch(e){}if(sd&&Array.from($("#gzkDay").options).some(function(o){return o.value===sd}))$("#gzkDay").value=sd;nrRefreshPicker($("#gzkDay"));
-  search.addEventListener("input",fill);sel.addEventListener("change",renderGzk);$("#gzkDay").addEventListener("change",renderGzk);fill();
- }).catch(function(){$("#gzkStop").innerHTML='<option>Brak lokalnego pliku rozkładów</option>';$("#gzkTable").textContent="Dane rozkładów nie zostały znalezione w pakiecie aplikacji."});
+ fetch("gzk-2027.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("Nie udało się pobrać danych");return r.json()}).then(function(d){
+  window.NR_GZK_2027=d;
+  var dir=$("#gzkDirectionSelect"),search=$("#gzkPdfSearch");
+  if(!dir||!search) return;
+  dir.addEventListener("change",renderGzkPdfList);
+  search.addEventListener("input",renderGzkPdfList);
+  renderGzkPdfList();
+ }).catch(function(){
+  var list=$("#gzkPdfList");if(list)list.innerHTML='<p class="gzk-empty">Lista rozkładów jest chwilowo niedostępna. Sprawdź połączenie z internetem i odśwież aplikację.</p>';
+ });
 }
 loadGzk();
 function poiEsc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
