@@ -1010,6 +1010,7 @@ function loadGzkTimetable(){
  fetch("gzk-2027-timetable.json",{cache:"no-cache"}).then(function(response){if(!response.ok)throw new Error("Nie udało się pobrać tabel odjazdów");return response.json()}).then(function(data){
   if(data.schemaVersion!==1||!Array.isArray(data.directions)||data.directions.reduce(function(n,d){return n+(d.stops||[]).length},0)!==87)throw new Error("Dane rozkładu są niekompletne");
   NR_GZK_TIMETABLE=data;
+  nrGzkInitHome();
   var dir=document.getElementById("gzkDirectionSelect"),search=document.getElementById("gzkStopSearch"),select=document.getElementById("gzkStopSelect");
   if(!dir||!search||!select)return;
   dir.addEventListener("change",renderGzkStopList);
@@ -1079,7 +1080,6 @@ function nrGzkInitHome(){
  NR_GZK_HOME_TIMER=setInterval(nrGzkNextForHome,30000);
 }
 
-nrGzkInitHome();
 function poiEsc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function poiText(v){return String(v==null?"":v).trim()}
 function poiSearchMap(p){var q=[p.name,p.address,p.city,"Polska"].filter(Boolean).join(" ");return q?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q):""}
