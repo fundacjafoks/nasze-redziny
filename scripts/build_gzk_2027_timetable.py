@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-import fitz
+import pymupdf
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "gzk-2027.json"
@@ -24,7 +24,7 @@ def build_stop(stop):
     pdf_path = ROOT / stop["pdf"].removeprefix("./")
     if not pdf_path.is_file():
         raise ValueError(f"Brak pliku źródłowego: {stop['pdf']}")
-    with fitz.open(pdf_path) as doc:
+    with pymupdf.open(pdf_path) as doc:
         if doc.page_count != 1:
             raise ValueError(f"{stop['name']}: oczekiwano 1 strony, jest {doc.page_count}")
         page = doc[0]
