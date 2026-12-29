@@ -952,9 +952,9 @@ function gzkParsePdfText(items,pageWidth){
  var sat=dayAnchors.find(function(x){return /^SOBOTY$/i.test(x.t)});
  var sun=dayAnchors.find(function(x){return /^NIEDZIELE$/i.test(x.t)});
  if(weekday.length<2||!sat||!sun)throw new Error("Nie rozpoznano czterech kolumn rozkładu w tablicy PDF");
- var anchors=[weekday[0].x,sat.x,sun.x,weekday[1].x].sort(function(a,b){return a-b});
+ var anchors=[weekday[0].x+weekday[0].w/2,sat.x+sat.w/2,sun.x+sun.w/2,weekday[1].x+weekday[1].w/2].sort(function(a,b){return a-b});
  if(anchors.some(function(x,i){return i&&x-anchors[i-1]<35}))throw new Error("Nagłówki kolumn PDF są niejednoznaczne");
- var bounds=[(hourLabel?hourLabel.x:0+anchors[0])/2];
+ var bounds=[hourLabel?hourLabel.x+hourLabel.w+4:anchors[0]-100];
  for(var i=0;i<3;i++)bounds.push((anchors[i]+anchors[i+1])/2);
  bounds.push(pageWidth+20);
  var rows={school:{},saturday:{},sunday:{},summer:{}};
