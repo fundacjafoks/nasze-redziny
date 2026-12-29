@@ -189,6 +189,12 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 <style>
 .report-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}.report-choice{min-height:150px;padding:18px 12px;border:1px solid var(--line);border-radius:18px;background:var(--surf);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;cursor:pointer;font:inherit;box-shadow:0 2px 8px #0000000a}.report-choice svg{width:42px;height:42px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.report-choice strong{font-size:1rem}.report-choice span{font-size:.82rem;opacity:.78;line-height:1.35}.report-panel[hidden],.report-menu[hidden]{display:none!important}.report-back{margin:8px 0 14px}@media(max-width:620px){.report-choice-grid{grid-template-columns:1fr;gap:10px}.report-choice{min-height:108px;display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto;justify-items:start;text-align:left;padding:14px 16px}.report-choice svg{grid-row:1/3;width:40px;height:40px}.report-choice strong,.report-choice span{grid-column:2}}
 </style>
+<style>
+/* GZK 2027 timetable */
+.gzk-timetable th,.gzk-timetable td{border-bottom:1px solid var(--border,#ddd)}
+.gzk-timetable tbody tr:nth-child(even){background:var(--surface-2,rgba(0,0,0,.025))}
+.gzk-timetable tbody th{z-index:1}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -382,7 +388,7 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
 <section class="view" id="v-autobusy">
   <button class="btn sm" type="button" data-go="start" aria-label="Wróć do ekranu głównego">← Wróć</button>
   <h1 class="pg">Autobusy GZK Rędziny</h1>
-  <p class="src"><strong>Nowy rozkład obowiązuje od 1 stycznia 2027 r.</strong> W aplikacji znajduje się komplet oficjalnych tablic PDF dla wszystkich przystanków w obu kierunkach.</p>
+  <p class="src"><strong>Rozkład obowiązuje od 1 stycznia 2027 r.</strong> Godziny są odczytywane bezpośrednio z oficjalnych tablic PDF GZK.</p>
   <label for="gzkDirectionSelect">Kierunek</label>
   <select id="gzkDirectionSelect">
     <option value="to-czestochowa">Kierunek Częstochowa</option>
@@ -390,13 +396,14 @@ nav button[aria-current="page"]{border-top:3px solid currentColor}
   </select>
   <label for="gzkPdfSearch">Wyszukaj przystanek</label>
   <input id="gzkPdfSearch" type="search" placeholder="Wpisz nazwę przystanku…" autocomplete="off">
+  <label for="gzkStopSelect">Przystanek</label>
+  <select id="gzkStopSelect"></select>
   <div id="gzkPdfMeta" class="meta" role="status" style="margin:12px 0"></div>
-  <div id="gzkPdfList" aria-live="polite">
-    <p class="meta">Wczytywanie oficjalnych rozkładów…</p>
-  </div>
+  <div id="gzkTablePanel" aria-live="polite"><p class="meta">Wczytywanie oficjalnych rozkładów…</p></div>
   <div class="card">
-    <b>Źródło i ważność</b>
-    <p class="meta">Źródło: Urząd Gminy Rędziny / Gminny Zakład Komunikacji. Rozkłady obowiązują od 01.01.2027 r. Każdy przycisk otwiera oryginalną tablicę PDF opublikowaną przez gminę. Do otwarcia dokumentu potrzebne jest połączenie z internetem.</p>
+    <b>Oznaczenia i źródło</b>
+    <p class="meta">Tabela zachowuje oznaczenia kursów, przesiadek i warianty dni z oryginalnej tablicy. W razie wątpliwości otwórz oryginalny PDF danego przystanku.</p>
+    <div id="gzkLegend" class="meta"></div>
     <a class="btn full" target="_blank" rel="noopener" href="https://redziny.pl/dla-mieszkancow/gminny-zaklad-komunikacji/rozklad-jazdy-caloroczny/">Oficjalna strona GZK – wszystkie rozkłady</a>
     <a class="btn full" target="_blank" rel="noopener" href="https://redziny.kiedyprzyjedzie.pl/">Gdzie jest autobus? – GPS na żywo</a>
   </div>
@@ -924,26 +931,95 @@ function nrInitPickers(){
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",nrInitPickers);else nrInitPickers();
 function gzkEsc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
+var NR_GZK_PDFJS=null,NR_GZK_CACHE={};
+function gzkLoadPdfJs(){
+ if(NR_GZK_PDFJS)return NR_GZK_PDFJS;
+ NR_GZK_PDFJS=new Promise(function(resolve,reject){
+  if(window.pdfjsLib){resolve(window.pdfjsLib);return}
+  var script=document.createElement("script");
+  script.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  script.onload=function(){if(!window.pdfjsLib){reject(new Error("Nie udało się uruchomić czytnika PDF"));return}window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";resolve(window.pdfjsLib)};
+  script.onerror=function(){reject(new Error("Nie można pobrać czytnika PDF. Sprawdź połączenie z internetem."))};
+  document.head.appendChild(script);
+ });
+ return NR_GZK_PDFJS;
+}
+function gzkParsePdfText(items,pageWidth){
+ var words=items.map(function(it){return {t:String(it.str||"").trim(),x:Number(it.transform&&it.transform[4]||0),y:Number(it.transform&&it.transform[5]||0),w:Number(it.width||0)}}).filter(function(x){return x.t});
+ var hourLabel=words.find(function(x){return /^Godz\.?$/i.test(x.t)});
+ var dayAnchors=words.filter(function(x){return /^(Dni robocze|SOBOTY|NIEDZIELE)$/i.test(x.t)}).sort(function(a,b){return a.x-b.x});
+ var weekday=dayAnchors.filter(function(x){return /^Dni robocze$/i.test(x.t)});
+ var sat=dayAnchors.find(function(x){return /^SOBOTY$/i.test(x.t)});
+ var sun=dayAnchors.find(function(x){return /^NIEDZIELE$/i.test(x.t)});
+ if(weekday.length<2||!sat||!sun)throw new Error("Nie rozpoznano czterech kolumn rozkładu w tablicy PDF");
+ var anchors=[weekday[0].x+weekday[0].w/2,sat.x+sat.w/2,sun.x+sun.w/2,weekday[1].x+weekday[1].w/2].sort(function(a,b){return a-b});
+ if(anchors.some(function(x,i){return i&&x-anchors[i-1]<35}))throw new Error("Nagłówki kolumn PDF są niejednoznaczne");
+ var bounds=[hourLabel?hourLabel.x+hourLabel.w+4:anchors[0]-100];
+ for(var i=0;i<3;i++)bounds.push((anchors[i]+anchors[i+1])/2);
+ bounds.push(pageWidth+20);
+ var rows={school:{},saturday:{},sunday:{},summer:{}};
+ var lines=[];
+ words.forEach(function(w){var line=lines.find(function(l){return Math.abs(l.y-w.y)<2.2});if(!line){line={y:w.y,items:[]};lines.push(line)}line.items.push(w)});
+ lines.sort(function(a,b){return b.y-a.y});
+ lines.forEach(function(line){
+  line.items.sort(function(a,b){return a.x-b.x});
+  var hi=line.items.findIndex(function(w){return /^(?:[0-9]|1[0-9]|2[0-3])$/.test(w.t)&&w.x<anchors[0]});
+  if(hi<0)return;
+  var hour=String(Number(line.items[hi].t)).padStart(2,"0");
+  var cells=[[],[],[],[]];
+  line.items.forEach(function(w,idx){if(idx===hi||w.x<bounds[0])return;var col=0;while(col<3&&w.x>=bounds[col+1])col++;cells[col].push(w.t)});
+  ["school","saturday","sunday","summer"].forEach(function(key,i){var value=cells[i].join(" ").replace(/\s+/g," ").trim();if(value)rows[key][hour]=value});
+ });
+ if(!Object.keys(rows.school).length&&!Object.keys(rows.saturday).length&&!Object.keys(rows.sunday).length&&!Object.keys(rows.summer).length)throw new Error("Nie udało się odczytać godzin z tablicy PDF");
+ return rows;
+}
+async function gzkReadPdf(url){
+ if(NR_GZK_CACHE[url])return NR_GZK_CACHE[url];
+ var pdfjs=await gzkLoadPdfJs(),doc=await pdfjs.getDocument({url:url}).promise,page=await doc.getPage(1),vp=page.getViewport({scale:1}),content=await page.getTextContent();
+ var parsed=gzkParsePdfText(content.items,vp.width);
+ var legend=content.items.map(function(x){return x.str||""}).join(" ").replace(/\s+/g," ");
+ var result={columns:parsed,legend:legend};
+ NR_GZK_CACHE[url]=result;return result;
+}
+function gzkRenderTable(stop){
+ var panel=document.getElementById("gzkTablePanel"),meta=document.getElementById("gzkPdfMeta");
+ if(!stop){panel.innerHTML='<p class="meta">Wybierz przystanek.</p>';return}
+ panel.innerHTML='<p class="meta">Odczytuję godziny z oficjalnej tablicy PDF…</p>';
+ meta.textContent=stop.name+" · ważne od 01.01.2027";
+ gzkReadPdf(stop.pdf).then(function(data){
+  var cols=data.columns,keys=["school","saturday","sunday","summer"],labels=["Dni robocze szkolne","Soboty","Niedziele i święta","Dni robocze wakacyjne"],hours=Array.from(new Set(keys.flatMap(function(k){return Object.keys(cols[k]||{})}))).sort(function(a,b){return Number(a)-Number(b)});
+  var html='<div class="meta" style="margin-bottom:8px">Przystanek: <strong>'+gzkEsc(stop.name)+'</strong> · Kierunek: <strong>'+gzkEsc(stop.directionLabel)+'</strong></div><div style="overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border,#ddd);border-radius:12px"><table class="gzk-timetable" style="border-collapse:collapse;width:100%;min-width:680px;font-size:14px"><thead><tr style="background:var(--surface-2,#f2f4f6)"><th style="position:sticky;left:0;background:var(--surface-2,#f2f4f6);padding:10px;text-align:left">Godz.</th>'+labels.map(function(x){return '<th style="padding:10px;text-align:left;min-width:145px">'+x+'</th>'}).join("")+'</tr></thead><tbody>';
+  hours.forEach(function(h){html+='<tr><th style="position:sticky;left:0;background:var(--surface,#fff);padding:9px;border-top:1px solid var(--border,#ddd);text-align:left">'+Number(h)+'</th>'+keys.map(function(k){return '<td style="padding:9px;border-top:1px solid var(--border,#ddd);vertical-align:top">'+gzkEsc(cols[k][h]||"—")+'</td>'}).join("")+'</tr>'});
+  html+='</tbody></table></div><p class="meta">Godziny i oznaczenia przepisane z tablicy PDF. Przewiń tabelę poziomo, aby zobaczyć wszystkie rodzaje dni.</p><a class="btn full" target="_blank" rel="noopener noreferrer" href="'+gzkEsc(stop.pdf)+'">Otwórz oryginalną tablicę PDF</a>';
+  panel.innerHTML=html;
+  var legend=document.getElementById("gzkLegend"),parts=[];
+  (data.legend.match(/(?:RkC?|RL|Rm|R-Rm|\\/Rm\\*?|\\/Rk)[^A-Z]{0,100}/g)||[]).forEach(function(x){if(parts.indexOf(x.trim())<0)parts.push(x.trim())});
+  legend.textContent="Oznaczenia kursów pozostawiono zgodnie z PDF. Pełne objaśnienia znajdują się w oryginalnej tablicy.";
+ }).catch(function(err){
+  panel.innerHTML='<p class="meta">Nie udało się automatycznie odczytać tabeli: '+gzkEsc(err.message||err)+'. Oryginalny dokument pozostaje dostępny poniżej.</p><a class="btn full" target="_blank" rel="noopener noreferrer" href="'+gzkEsc(stop.pdf)+'">Otwórz oryginalną tablicę PDF</a>';
+ });
+}
 function renderGzkPdfList(){
- var data=window.NR_GZK_2027,dir=$("#gzkDirectionSelect"),search=$("#gzkPdfSearch"),list=$("#gzkPdfList"),meta=$("#gzkPdfMeta");
- if(!data||!Array.isArray(data.directions)){list.innerHTML='<p class="gzk-empty">Nie udało się wczytać listy rozkładów. Odśwież aplikację po połączeniu z internetem.</p>';return}
- var group=data.directions.find(function(x){return x.id===dir.value})||data.directions[0];
- var q=(search.value||"").trim().toLocaleLowerCase("pl");
- var rows=(group.stops||[]).filter(function(x){return !q||x.name.toLocaleLowerCase("pl").includes(q)});
+ var data=window.NR_GZK_2027,dir=document.getElementById("gzkDirectionSelect"),search=document.getElementById("gzkPdfSearch"),select=document.getElementById("gzkStopSelect"),meta=document.getElementById("gzkPdfMeta");
+ if(!data||!Array.isArray(data.directions))return;
+ var group=data.directions.find(function(x){return x.id===dir.value})||data.directions[0],q=(search.value||"").trim().toLocaleLowerCase("pl"),rows=(group.stops||[]).filter(function(x){return !q||x.name.toLocaleLowerCase("pl").includes(q)});
+ var current=select.value,opts=rows.map(function(x){return '<option value="'+gzkEsc(x.number)+'">'+x.number+'. '+gzkEsc(x.name)+'</option>'}).join("");
+ select.innerHTML=opts||'<option value="">Brak przystanków</option>';
+ if(rows.some(function(x){return String(x.number)===current}))select.value=current;
  meta.textContent=group.label+" · "+rows.length+" z "+group.stops.length+" przystanków · ważne od 01.01.2027";
- list.innerHTML=rows.length?rows.map(function(x){return '<article class="card"><div class="meta">Przystanek '+x.number+'</div><h3>'+gzkEsc(x.name)+'</h3><a class="btn sm" href="'+gzkEsc(x.pdf)+'" target="_blank" rel="noopener noreferrer">Otwórz rozkład PDF</a></article>'}).join(""):'<p class="gzk-empty">Nie znaleziono przystanku. Zmień wyszukiwaną nazwę.</p>';
+ var stop=rows.find(function(x){return String(x.number)===select.value})||rows[0];
+ if(stop){stop.directionLabel=group.label;select.value=String(stop.number);gzkRenderTable(stop)}else gzkRenderTable(null);
 }
 function loadGzk(){
  fetch("gzk-2027.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("Nie udało się pobrać danych");return r.json()}).then(function(d){
   window.NR_GZK_2027=d;
-  var dir=$("#gzkDirectionSelect"),search=$("#gzkPdfSearch");
-  if(!dir||!search) return;
-  dir.addEventListener("change",renderGzkPdfList);
-  search.addEventListener("input",renderGzkPdfList);
+  var dir=document.getElementById("gzkDirectionSelect"),search=document.getElementById("gzkPdfSearch"),select=document.getElementById("gzkStopSelect");
+  if(!dir||!search||!select)return;
+  dir.addEventListener("change",function(){renderGzkPdfList()});
+  search.addEventListener("input",function(){renderGzkPdfList()});
+  select.addEventListener("change",function(){var group=d.directions.find(function(x){return x.id===dir.value})||d.directions[0],stop=group.stops.find(function(x){return String(x.number)===select.value});if(stop){stop.directionLabel=group.label;gzkRenderTable(stop)}});
   renderGzkPdfList();
- }).catch(function(){
-  var list=$("#gzkPdfList");if(list)list.innerHTML='<p class="gzk-empty">Lista rozkładów jest chwilowo niedostępna. Sprawdź połączenie z internetem i odśwież aplikację.</p>';
- });
+ }).catch(function(){var panel=document.getElementById("gzkTablePanel");if(panel)panel.innerHTML='<p class="meta">Lista rozkładów jest chwilowo niedostępna. Sprawdź połączenie z internetem i odśwież aplikację.</p>'});
 }
 loadGzk();
 function poiEsc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
