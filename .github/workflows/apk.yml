@@ -19,7 +19,7 @@ on:
       - standardy.css
       - standardy.js
       - standardy-tresc.js
-      - gzk-data.json
+      - gzk-2027.json
       - service-worker.js
 permissions:
   contents: write
@@ -116,7 +116,7 @@ jobs:
            "server":{"androidScheme":"https"}}
           EOF
           mkdir www assets
-          for f in index.html supabase-config.js supabase-app.js directory-modules.js splash.jpg news.json schedule.json gzk-data.json \
+          for f in index.html supabase-config.js supabase-app.js directory-modules.js splash.jpg news.json schedule.json gzk-2027.json \
                    informator_gminny.json bip-news.json \
                    senior.html senior.css senior.js \
                    standardy.html standardy.css standardy.js standardy-tresc.js \
