@@ -1,5 +1,20 @@
 [
   {
+    "title": "Decyzja",
+    "link": "https://www.bip.redziny.pl/index.php?job=wiad&idg=10&id=400&x=11&y=0&n_id=5536",
+    "date": "2026-12-30"
+  },
+  {
+    "title": "OBWIESZCZENIE",
+    "link": "https://www.bip.redziny.pl/index.php?job=wiad&idg=10&id=400&x=11&y=0&n_id=5535",
+    "date": "2026-12-30"
+  },
+  {
+    "title": "Zarządzenie Nr 0050.119.2026",
+    "link": "https://www.bip.redziny.pl/index.php?job=wiad&idg=4&id=397&x=20&y=20&n_id=5534",
+    "date": "2026-12-30"
+  },
+  {
     "title": "Ogłoszenie",
     "link": "https://www.bip.redziny.pl/index.php?job=wiad&idg=9&id=398&x=15&y=0&n_id=5509",
     "date": "2026-12-30"
@@ -83,20 +98,5 @@
     "title": "ZAWIADOMIENIE",
     "link": "https://www.bip.redziny.pl/index.php?job=wiad&idg=10&id=400&x=11&y=0&n_id=5515",
     "date": "2026-12-21"
-  },
-  {
-    "title": "Ogłoszenie",
-    "link": "https://www.bip.redziny.pl/index.php?job=wiad&idg=9&id=398&x=15&y=0&n_id=5485",
-    "date": "2026-12-21"
-  },
-  {
-    "title": "Zarządzenie Nr 0050.117.2026",
-    "link": "https://www.bip.redziny.pl/index.php?job=wiad&idg=4&id=397&x=20&y=20&n_id=5514",
-    "date": "2026-12-17"
-  },
-  {
-    "title": "Zarządzenie Nr 0050.113.2026",
-    "link": "https://www.bip.redziny.pl/index.php?job=wiad&idg=4&id=397&x=20&y=20&n_id=5513",
-    "date": "2026-12-17"
   }
 ]
