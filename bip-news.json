@@ -1,5 +1,10 @@
 [
   {
+    "title": "Ogłoszenie",
+    "link": "https://www.bip.redziny.pl/index.php?job=wiad&idg=9&id=398&x=15&y=0&n_id=5509",
+    "date": "2026-12-30"
+  },
+  {
     "title": "Zarządzenie Nr 0050.118.2026",
     "link": "https://www.bip.redziny.pl/index.php?job=wiad&idg=9&id=398&x=15&y=0&n_id=5533",
     "date": "2026-12-29"
@@ -93,10 +98,5 @@
     "title": "Zarządzenie Nr 0050.113.2026",
     "link": "https://www.bip.redziny.pl/index.php?job=wiad&idg=4&id=397&x=20&y=20&n_id=5513",
     "date": "2026-12-17"
-  },
-  {
-    "title": "Ogłoszenie",
-    "link": "https://www.bip.redziny.pl/index.php?job=wiad&idg=9&id=398&x=15&y=0&n_id=5488",
-    "date": "2026-12-16"
   }
 ]
